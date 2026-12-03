@@ -4,10 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
 
 class ProjectRenameTest {
 
@@ -20,7 +22,7 @@ class ProjectRenameTest {
         val target = folder.newFile("new.js").apply { writeText("target") }
 
         assertThrows(FileAlreadyExistsException::class.java) {
-            ProjectImpl._renameMainScript(folder.root, source.name, target.name)
+            ProjectImpl.renameMainScript(folder.root, source.name, target.name)
         }
 
         assertEquals("source", source.readText())
@@ -33,7 +35,7 @@ class ProjectRenameTest {
     fun `a rename moves the script without changing its contents`() {
         val source = folder.newFile("old.js").apply { writeText("script") }
 
-        ProjectImpl._renameMainScript(folder.root, source.name, "new.js")
+        ProjectImpl.renameMainScript(folder.root, source.name, "new.js")
 
         assertFalse(source.exists())
         assertEquals("script", folder.root.resolve("new.js").readText())
@@ -43,9 +45,22 @@ class ProjectRenameTest {
     fun `renaming a script to its current path is a no-op`() {
         val source = folder.newFile("main.js").apply { writeText("script") }
 
-        ProjectImpl._renameMainScript(folder.root, source.name, source.name)
+        ProjectImpl.renameMainScript(folder.root, source.name, source.name)
 
         assertTrue(source.exists())
         assertEquals("script", source.readText())
+    }
+
+    @Test
+    fun `a case-only alias keeps the original script spelling`() {
+        val source = folder.newFile("Bot.js").apply { writeText("script") }
+        val target = folder.root.resolve("bot.js")
+        assumeTrue(target.exists() && Files.isSameFile(source.toPath(), target.toPath()))
+
+        val storedName = ProjectImpl.renameMainScript(folder.root, source.name, target.name)
+
+        assertEquals(source.name, storedName)
+        assertEquals("script", source.readText())
+        assertEquals(listOf(source.name), folder.root.listFiles()!!.map { it.name })
     }
 }

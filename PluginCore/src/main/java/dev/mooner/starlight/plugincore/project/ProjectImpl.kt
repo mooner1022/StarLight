@@ -436,11 +436,8 @@ class ProjectImpl private constructor(
     override fun rename(name: String, preserveMainScript: Boolean) {
         val mainScript = if (preserveMainScript)
             info.mainScript
-        else {
-            val nName = name + "." + lang.fileExtension
-            _renameMainScript(directory, info.mainScript, nName)
-            nName
-        }
+        else
+            renameMainScript(directory, info.mainScript, "$name.${lang.fileExtension}")
         val orgName = info.name
         if (name == orgName && mainScript == info.mainScript)
             return
@@ -575,13 +572,16 @@ class ProjectImpl private constructor(
             prettyPrint = true
         }
 
-        /** @description Rename the main script without replacing an existing target */
-        internal fun _renameMainScript(directory: File, currentName: String, newName: String) {
+        /** @description 실제 메인 스크립트 경로를 유지하며 기존 대상 파일을 덮어쓰지 않고 이름 변경 */
+        internal fun renameMainScript(directory: File, currentName: String, newName: String): String {
             val source = File(directory, currentName).toPath()
             val target = File(directory, newName).toPath()
             if (source.normalize() == target.normalize())
-                return
+                return currentName
+            if (Files.exists(target) && Files.isSameFile(source, target))
+                return currentName
             Files.move(source, target)
+            return newName
         }
 
         fun create(dir: File, info: ProjectInfo, events: Map<String, ProjectEvent>): Project {
