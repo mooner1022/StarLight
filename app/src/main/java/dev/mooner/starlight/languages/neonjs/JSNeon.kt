@@ -371,7 +371,7 @@ class JSNeon: Language() {
         return paths
     }
 
-    private class FileModuleLoader(
+    internal class FileModuleLoader(
         private val paths: List<File>,
         private val isSandboxed: Boolean
     ): NeonModuleLoader {
@@ -399,6 +399,11 @@ class JSNeon: Language() {
             File(key)
                 .takeIf(File::isFile)
                 ?.readText()
+
+        override fun loadBytes(key: String): ByteArray? =
+            File(key)
+                .takeIf(File::isFile)
+                ?.readBytes()
 
         private fun File.findModule(): File? =
             sequenceOf(this, File("$path.js"), resolve(ENTRY_FILE))
