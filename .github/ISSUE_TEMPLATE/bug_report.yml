@@ -1,0 +1,81 @@
+name: Bug report
+description: Report something in StarLight that doesn't work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please search the existing issues first, so the same problem isn't reported twice.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem. Include screenshots or a screen recording if they help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can the problem be reproduced? If a script triggers it, include the smallest script that does.
+      placeholder: |
+        1. Create a project with ...
+        2. Send "..." in a room
+        3. ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: false
+
+  - type: input
+    id: app-version
+    attributes:
+      label: StarLight version
+      description: The full version, including any nightly build suffix.
+      placeholder: e.g. 1.2.0
+    validations:
+      required: true
+
+  - type: input
+    id: android-version
+    attributes:
+      label: Android version
+      description: Add the device model too if you know it.
+      placeholder: e.g. Android 15 (Galaxy S24)
+    validations:
+      required: true
+
+  - type: input
+    id: kakaotalk-version
+    attributes:
+      label: KakaoTalk version
+      description: If the problem involves receiving or sending messages.
+      placeholder: e.g. 26.10.0
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Relevant logs or error messages, such as a script error, a crash's stack trace or StarLight's own logs.
+        Remove anything personal, such as names, room names or message contents, before posting.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that might help, such as the script language or plugins the project uses.
+    validations:
+      required: false
