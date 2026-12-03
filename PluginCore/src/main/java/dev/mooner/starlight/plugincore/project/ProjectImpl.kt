@@ -39,6 +39,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.nio.file.Files
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -437,11 +438,13 @@ class ProjectImpl private constructor(
             info.mainScript
         else {
             val nName = name + "." + lang.fileExtension
-            File(directory, info.mainScript)
-                .renameTo(File(directory, nName))
+            _renameMainScript(directory, info.mainScript, nName)
             nName
         }
         val orgName = info.name
+        if (name == orgName && mainScript == info.mainScript)
+            return
+
         val nInfo = info.copy(
             name       = name,
             mainScript = mainScript
@@ -570,6 +573,15 @@ class ProjectImpl private constructor(
         private val infoJson = Json {
             encodeDefaults = true
             prettyPrint = true
+        }
+
+        /** @description Rename the main script without replacing an existing target */
+        internal fun _renameMainScript(directory: File, currentName: String, newName: String) {
+            val source = File(directory, currentName).toPath()
+            val target = File(directory, newName).toPath()
+            if (source.normalize() == target.normalize())
+                return
+            Files.move(source, target)
         }
 
         fun create(dir: File, info: ProjectInfo, events: Map<String, ProjectEvent>): Project {
