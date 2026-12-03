@@ -7,7 +7,6 @@
 package dev.mooner.starlight.ui.projects.info
 
 import android.content.Context
-import androidx.activity.ComponentActivity
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.InfoState
@@ -19,7 +18,7 @@ import dev.mooner.starlight.R
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.project.ProjectImpl
 import dev.mooner.starlight.plugincore.utils.TimeUtils
-import dev.mooner.starlight.ui.projects.exportProject
+import dev.mooner.starlight.ui.config.ConfigActivity
 import dev.mooner.starlight.utils.findActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
@@ -165,7 +164,7 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 icon = Icon.ARCHIVE
                 iconTintColor = color { "#4568DC" }
                 action {
-                    (context.findActivity() as? ComponentActivity)?.exportProject(project)
+                    (context.findActivity() as? ConfigActivity)?.projectExporter?.export(project)
                 }
             }
         }
