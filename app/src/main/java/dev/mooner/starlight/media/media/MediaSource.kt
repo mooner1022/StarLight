@@ -62,17 +62,19 @@ object MediaSources {
      * @throws InvalidSourceException if a value can't be sent.
      */
     fun parseAll(value: Any?, baseDir: File?): List<MediaSource> {
-        if (ScriptValues.asBytes(value) == null) {
-            val list = ScriptValues.asList(value)
-            if (list != null) {
-                if (list.isEmpty())
-                    throw InvalidSourceException("No files to send: the array is empty")
-                return list.mapIndexed { i, element ->
-                    try {
-                        parse(element, baseDir)
-                    } catch (e: InvalidSourceException) {
-                        throw InvalidSourceException("Item ${i + 1}: ${e.message}")
-                    }
+        val bytes = ScriptValues.asBytes(value)
+        if (bytes != null)
+            return listOf(MediaSource.Bytes(bytes))
+
+        val list = ScriptValues.asList(value)
+        if (list != null) {
+            if (list.isEmpty())
+                throw InvalidSourceException("No files to send: the array is empty")
+            return list.mapIndexed { i, element ->
+                try {
+                    parse(element, baseDir)
+                } catch (e: InvalidSourceException) {
+                    throw InvalidSourceException("Item ${i + 1}: ${e.message}")
                 }
             }
         }
