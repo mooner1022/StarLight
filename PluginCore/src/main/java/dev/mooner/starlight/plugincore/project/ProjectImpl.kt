@@ -572,7 +572,7 @@ class ProjectImpl private constructor(
             prettyPrint = true
         }
 
-        /** @description 실제 메인 스크립트 경로를 유지하며 기존 대상 파일을 덮어쓰지 않고 이름 변경 */
+        /** Renames the current main script without replacing an existing file. */
         internal fun renameMainScript(directory: File, currentName: String, newName: String): String {
             val source = File(directory, currentName).toPath()
             val target = File(directory, newName).toPath()

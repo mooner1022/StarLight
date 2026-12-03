@@ -183,8 +183,8 @@ abstract class Project: CoroutineScope, ProjectLifecycleOwner {
      *
      * @param name you know what this is, right?
      * @param preserveMainScript if false, the main script for the project will also be renamed.
-     * @throws java.nio.file.FileAlreadyExistsException 새 메인 스크립트 이름이 이미 사용 중일 때.
-     * @throws java.io.IOException 메인 스크립트 이름을 변경하지 못했을 때.
+     * @throws java.nio.file.FileAlreadyExistsException if a different file already uses the new name.
+     * @throws java.io.IOException if the main script cannot be renamed.
      * @suppress
      */
     abstract fun rename(name: String, preserveMainScript: Boolean)
