@@ -12,7 +12,6 @@ import dev.mooner.starlight.logging.bindLogNotifier
 import dev.mooner.starlight.plugincore.event.EventHandler
 import dev.mooner.starlight.plugincore.event.on
 import dev.mooner.starlight.plugincore.logger.LoggerFactory
-import dev.mooner.starlight.ui.projects.ProjectExporter
 import dev.mooner.starlight.utils.*
 import dev.mooner.starlight.utils.bindPageHeader
 import dev.mooner.starlight.utils.fitSkyPage
@@ -28,8 +27,6 @@ private val LOG = LoggerFactory.logger {  }
 
 class ConfigActivity : AppCompatActivity() {
 
-    internal val projectExporter = ProjectExporter(this)
-
     val eventHandlerScope: CoroutineScope =
         lifecycleScope
 
@@ -43,7 +40,6 @@ class ConfigActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        projectExporter.selectedProjectId = savedInstanceState?.getString(STATE_EXPORT_PROJECT_ID)
         binding = ActivityConfigBinding.inflate(layoutInflater)
         setContentView(binding.root)
         fitSkyPage(binding.root, binding.skyHeader, binding.scroll, binding.leave)
@@ -118,11 +114,6 @@ class ConfigActivity : AppCompatActivity() {
         }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString(STATE_EXPORT_PROJECT_ID, projectExporter.selectedProjectId)
-        super.onSaveInstanceState(outState)
-    }
-
     override fun onDestroy() {
         // Only a screen that is closed tells so and lets go of what it was made of. One Android takes down to make
         // anew, on a rotation or a theme change, comes back with the same id: telling of its end would close the
@@ -146,9 +137,5 @@ class ConfigActivity : AppCompatActivity() {
             LOG.verbose { "Finishing config activity with ID: ${event.uuid}" }
             finish()
         }
-    }
-
-    private companion object {
-        const val STATE_EXPORT_PROJECT_ID = "export_project_id"
     }
 }
