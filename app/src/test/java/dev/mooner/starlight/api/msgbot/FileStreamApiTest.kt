@@ -111,6 +111,19 @@ class FileStreamApiTest {
     }
 
     @Test
+    fun `copying the same file through identical and aliased paths preserves content`() {
+        val source = path("same.txt")
+        fs.write(source, "keep this content")
+
+        assertTrue(fs.copyFile(source, source))
+        assertEquals("keep this content", fs.read(source))
+
+        val alias = File(tmp.root, "./same.txt").path
+        assertTrue(fs.copyFile(source, alias))
+        assertEquals("keep this content", fs.read(source))
+    }
+
+    @Test
     fun `create, createDir, listFiles and remove`() {
         assertTrue(fs.create(path("n/f.txt")))
         assertFalse(fs.create(path("n/f.txt")))

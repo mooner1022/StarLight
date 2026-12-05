@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.nio.file.Files
 
 @Suppress("unused")
 class FileStreamApi: Api<FileStreamApi.FileStream>() {
@@ -262,6 +263,8 @@ class FileStreamApi: Api<FileStreamApi.FileStream>() {
                 if (!source.exists())
                     throw FileNotFoundException("Source file does not exist: $p1")
                 val target = File(p2)
+                if (target.exists() && Files.isSameFile(source.toPath(), target.toPath()))
+                    return@failing true
                 target.parentFile?.mkdirs()
                 source.copyTo(target, overwrite = true)
                 true
