@@ -42,24 +42,25 @@ class ProjectRenameTest {
     }
 
     @Test
-    fun `renaming a script to its current path is a no-op`() {
+    fun `renaming a script to its current path follows Files move semantics`() {
         val source = folder.newFile("main.js").apply { writeText("script") }
 
-        ProjectImpl.renameMainScript(folder.root, source.name, source.name)
+        val storedName = ProjectImpl.renameMainScript(folder.root, source.name, source.name)
 
+        assertEquals(source.name, storedName)
         assertTrue(source.exists())
         assertEquals("script", source.readText())
     }
 
     @Test
-    fun `a case-only alias keeps the original script spelling`() {
+    fun `a case-only alias follows Files move same-file semantics`() {
         val source = folder.newFile("Bot.js").apply { writeText("script") }
         val target = folder.root.resolve("bot.js")
         assumeTrue(target.exists() && Files.isSameFile(source.toPath(), target.toPath()))
 
         val storedName = ProjectImpl.renameMainScript(folder.root, source.name, target.name)
 
-        assertEquals(source.name, storedName)
+        assertEquals(target.name, storedName)
         assertEquals("script", source.readText())
         assertEquals(listOf(source.name), folder.root.listFiles()!!.map { it.name })
     }

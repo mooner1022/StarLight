@@ -439,9 +439,6 @@ class ProjectImpl private constructor(
         else
             renameMainScript(directory, info.mainScript, "$name.${lang.fileExtension}")
         val orgName = info.name
-        if (name == orgName && mainScript == info.mainScript)
-            return
-
         val nInfo = info.copy(
             name       = name,
             mainScript = mainScript
@@ -576,10 +573,6 @@ class ProjectImpl private constructor(
         internal fun renameMainScript(directory: File, currentName: String, newName: String): String {
             val source = File(directory, currentName).toPath()
             val target = File(directory, newName).toPath()
-            if (source.normalize() == target.normalize())
-                return currentName
-            if (Files.exists(target) && Files.isSameFile(source, target))
-                return currentName
             Files.move(source, target)
             return newName
         }
