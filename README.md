@@ -36,17 +36,6 @@ a variety of script languages and a plugin platform
     <sub>Plugins · Code editor · Debug room</sub>
 </p>
 
-### Build and test
-
-Use JDK 21 and set `ANDROID_HOME` to your Android SDK directory. With the Android SDK command-line tools on your path, install the SDK packages and run the debug build and unit tests from the repository root:
-
-```sh
-sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
-./gradlew :app:assembleFullDebug :app:testFullDebugUnitTest
-```
-
-On Windows, use `sdkmanager.bat` and `.\gradlew.bat`.
-
 # License
 ```
 Designed and developed by 2021 mooner1022 (Minki Moon)
