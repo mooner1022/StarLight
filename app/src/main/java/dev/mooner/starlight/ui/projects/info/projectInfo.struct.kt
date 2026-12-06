@@ -8,6 +8,7 @@ package dev.mooner.starlight.ui.projects.info
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import dev.mooner.configdsl.ConfigAction
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.InfoState
@@ -25,7 +26,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlin.time.Duration.Companion.seconds
 
-fun Context.getProjectInfoItems(project: Project) = config {
+fun Context.getProjectInfoItems(project: Project) = getProjectInfoItems(project) {
+    (context.findActivity() as? ComponentActivity)?.exportProject(project)
+}
+
+internal fun Context.getProjectInfoItems(project: Project, onExport: ConfigAction) = config {
     val defaultColor = getColor(R.color.text_gold)
     val info = project.info
     val lang = project.getLanguage()
@@ -164,9 +169,7 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 description = getString(R.string.project_info_export_desc)
                 icon = Icon.ARCHIVE
                 iconTintColor = color { "#4568DC" }
-                action {
-                    (context.findActivity() as? ComponentActivity)?.exportProject(project)
-                }
+                action(onExport)
             }
         }
     }
