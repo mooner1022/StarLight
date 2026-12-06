@@ -48,6 +48,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
+import java.io.IOException
+import java.nio.file.FileAlreadyExistsException
 import kotlin.properties.Delegates.notNull
 import kotlin.time.Duration.Companion.seconds
 
@@ -558,7 +560,21 @@ class ProjectConfigActivity: AppCompatActivity() {
             positive(R.string.ok, autoDismiss = false) { sheet ->
                 if (name == null)
                     return@positive
-                project.rename(name!!, !updateMainScript)
+                try {
+                    project.rename(name!!, !updateMainScript)
+                } catch (e: FileAlreadyExistsException) {
+                    sheet.setNote(translate {
+                        Locale.ENGLISH { "A main script with that name already exists." }
+                        Locale.KOREAN  { "같은 이름의 메인 스크립트가 이미 있어요." }
+                    }, isError = true)
+                    return@positive
+                } catch (e: IOException) {
+                    sheet.setNote(translate {
+                        Locale.ENGLISH { "Unable to rename the project." }
+                        Locale.KOREAN  { "프로젝트 이름을 변경하지 못했어요." }
+                    }, isError = true)
+                    return@positive
+                }
                 peek(translate {
                     Locale.ENGLISH { "Successfully renamed project." }
                     Locale.KOREAN  { "프로젝트의 이름을 성공적으로 변경했어요." }
