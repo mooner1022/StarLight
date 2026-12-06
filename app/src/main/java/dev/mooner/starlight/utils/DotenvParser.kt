@@ -20,7 +20,7 @@ class DotenvParser {
 
         @JvmStatic
         fun parseString(string: String): EnvMap {
-            val lines = string.split('\n')
+            val lines = string.replace("\r\n", "\n").split('\n')
             var cursor = 0
 
             var state: ParseState = ParseState.NONE
