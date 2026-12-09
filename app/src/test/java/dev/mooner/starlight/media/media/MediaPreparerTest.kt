@@ -10,6 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /** Downloads from a local HTTP server, local files and data, as prepared before sending. */
 class MediaPreparerTest {
@@ -23,6 +24,10 @@ class MediaPreparerTest {
 
     private val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) + ByteArray(200) { 7 }
     private val pdf = "%PDF-1.7\n".toByteArray() + ByteArray(200) { 1 }
+    private val page = "<!DOCTYPE html>\n<html><head><title>403</title></head><body>No hotlinking</body></html>".toByteArray()
+
+    /** What `/flaky.jpg` answers with. */
+    private val flaky = AtomicReference<TestHttpServer.Response>()
 
     private lateinit var cache: MediaCache
     private lateinit var preparer: MediaPreparer
@@ -48,6 +53,20 @@ class MediaPreparerTest {
             respond(200, "$ua|$token".toByteArray(), mapOf("Content-Type" to "text/plain"))
         }
         server.route("/big") { respond(200, ByteArray(4096)) }
+        // What servers send in place of a file, with status 200.
+        server.route("/cat.jpg") { respond(200, page, mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        server.route("/photo") { respond(200, page, mapOf("Content-Type" to "text/html")) }
+        server.route("/empty.png") { respond(200, ByteArray(0), mapOf("Content-Type" to "image/png")) }
+        server.route("/denied.png") { respond(200, """{"error":"forbidden"}""".toByteArray(), mapOf("Content-Type" to "application/json")) }
+        server.route("/flaky.jpg") { flaky.get().let { respond(it.status, it.body, it.headers) } }
+        server.route("/api/image") { respond(302, ByteArray(0), mapOf("Location" to "/login.html")) }
+        server.route("/login.html") { respond(200, page, mapOf("Content-Type" to "text/html")) }
+        // Files that are what they are named, whatever the server calls them.
+        server.route("/page.html") { respond(200, page, mapOf("Content-Type" to "text/html")) }
+        server.route("/template.txt") { respond(200, page, mapOf("Content-Type" to "text/plain")) }
+        server.route("/labelled.jpg") { respond(200, png, mapOf("Content-Type" to "text/html")) }
+        server.route("/data.json") { respond(200, """{"a":1}""".toByteArray(), mapOf("Content-Type" to "text/html")) }
+        server.route("/index.ts") { respond(200, "export const a: number = 1;\n".toByteArray(), mapOf("Content-Type" to "video/mp2t")) }
         server.start()
         base = server.baseUrl
 
@@ -101,6 +120,64 @@ class MediaPreparerTest {
     @Test(expected = Downloader.DownloadException::class)
     fun sizeLimit() {
         preparer.prepare(MediaSource.Remote("$base/big"), null, work(), options.copy(maxBytes = 1024), 1)
+    }
+
+    @Test
+    fun refusesWhatIsntTheFile() {
+        val cases = listOf(
+            "/cat.jpg" to "web page",
+            "/photo" to "web page",
+            // A redirect to a .html page doesn't make the page the file asked for.
+            "/api/image" to "web page",
+            "/empty.png" to "no data",
+            "/denied.png" to "instead of a png file",
+        )
+        for ((path, reason) in cases) {
+            val work = work()
+            try {
+                preparer.prepare(MediaSource.Remote("$base$path"), null, work, options, 1)
+                throw AssertionError("$path was prepared")
+            } catch (e: MediaPreparer.PrepareException) {
+                assertTrue("$path: ${e.message}", e.message!!.contains(reason))
+            }
+            assertTrue("$path left its download behind", work.dir.listFiles().orEmpty().isEmpty())
+        }
+    }
+
+    @Test
+    fun keepsFilesThatAreWhatTheyAreNamed() {
+        // Text files named as such may hold markup.
+        assertEquals("text/html", preparer.prepare(MediaSource.Remote("$base/page.html"), null, work(), options, 1).mime)
+        assertEquals("template.txt", preparer.prepare(MediaSource.Remote("$base/template.txt"), null, work(), options, 1).file.name)
+        // The data's signature wins over what the server calls it.
+        val labelled = preparer.prepare(MediaSource.Remote("$base/labelled.jpg"), null, work(), options, 1)
+        assertEquals("image/png", labelled.mime)
+        assertEquals("labelled.png", labelled.file.name)
+        // Text that isn't markup isn't a web page, whatever the server calls it.
+        assertEquals("data.json", preparer.prepare(MediaSource.Remote("$base/data.json"), null, work(), options, 1).file.name)
+        // .ts names TypeScript as well as video.
+        assertEquals("index.ts", preparer.prepare(MediaSource.Remote("$base/index.ts"), null, work(), options, 1).file.name)
+    }
+
+    @Test
+    fun refusedDownloadsArentCached() {
+        val cached = options.copy(useCache = true)
+        flaky.set(TestHttpServer.Response(200, page, mapOf("Content-Type" to "text/html")))
+        try {
+            preparer.prepare(MediaSource.Remote("$base/flaky.jpg"), null, work(), cached, 1)
+            throw AssertionError("The web page was prepared")
+        } catch (_: MediaPreparer.PrepareException) {
+        }
+        assertEquals(0, cache.usage().items)
+        assertTrue(tmp.root.resolve("cache").listFiles().orEmpty().none { it.name.endsWith(".part") })
+
+        // Once the server sends the file, it is downloaded.
+        flaky.set(TestHttpServer.Response(200, png))
+        val before = hits.get()
+        val prepared = preparer.prepare(MediaSource.Remote("$base/flaky.jpg"), null, work(), cached, 1)
+        assertEquals(before + 1, hits.get())
+        assertEquals("image/png", prepared.mime)
+        assertEquals(1, cache.usage().items)
     }
 
     @Test
