@@ -9,6 +9,7 @@ package dev.mooner.starlight.ui.settings.solver
 import android.content.Context
 import android.os.Build
 import dev.mooner.configdsl.Icon
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.OptionStatus
 import dev.mooner.configdsl.options.info
@@ -37,6 +38,9 @@ internal fun getProblemSolverStruct(context: Context = GlobalApplication.require
                     this.id = "item_$title"
                     this.title = title
                     val state = stateBlock()
+                    // Only what is wrong stands out; a row that is fine keeps the plain icon.
+                    if (!state)
+                        iconTintColor = context.getColor(SlR.color.sl_danger)
                     status = if (state) OptionStatus.OK else OptionStatus.ERROR
                     value = context.getString(if (state) R.string.solver_on else R.string.solver_off)
                 }
@@ -54,7 +58,6 @@ internal fun getProblemSolverStruct(context: Context = GlobalApplication.require
                 status = if (version == null) OptionStatus.WARNING else null
                 copyable = version != null
                 icon = Icon.MARK_CHAT_READ
-                iconTintColor = color { "#fae100" }
             }
         }
     }

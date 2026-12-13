@@ -1,42 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  A plugin in the list. The rows of a category are one card with its header: the surface, the hairline and the
+  corners come from the row's place in the card, set when it is bound (applyListRowPosition).
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_lists_row_middle"
+    android:clipToOutline="true"
+    android:foreground="@drawable/bg_lists_stroke_middle"
     android:orientation="vertical">
 
+    <!-- 58dp with 5dp over and under what it holds, which leaves 48dp: the toggle's box is that tall, so the row is
+         as tall with the toggle as without it. Everything in it is centered. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
+        android:background="@drawable/bg_sl_row"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:minHeight="58dp"
-        android:paddingVertical="7dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="6dp">
+        android:paddingStart="@dimen/sl_row_pad"
+        android:paddingTop="5dp"
+        android:paddingEnd="@dimen/sl_row_pad"
+        android:paddingBottom="5dp">
 
         <FrameLayout
             android:id="@+id/iconFrame"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="@dimen/sl_entity_icon"
+            android:layout_height="@dimen/sl_entity_icon"
+            android:clipChildren="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
+            <!-- The plugin's own icon fills the box; without one, a line icon in gold sits in it. -->
             <ImageView
                 android:id="@+id/icon"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_sl_entity_icon"
+                android:clipToOutline="true"
                 android:importantForAccessibility="no"
-                tools:src="@drawable/ic_round_plugins_24"/>
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                app:tint="@color/sl_text_gold"
+                tools:src="@drawable/ic_sl_plugins"/>
 
+            <!-- The status dot: 13dp with a 2dp border in the surface's color, 2dp past the box's corner. -->
             <FrameLayout
-                android:layout_width="13dp"
-                android:layout_height="13dp"
+                android:layout_width="@dimen/sl_status_dot"
+                android:layout_height="@dimen/sl_status_dot"
                 android:layout_gravity="bottom|end"
+                android:layout_marginEnd="-2dp"
+                android:layout_marginBottom="-2dp"
                 android:background="@drawable/bg_project_status_ring"
                 android:padding="2dp">
 
@@ -45,21 +66,17 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:background="@drawable/bg_project_status"
-                    tools:backgroundTint="@color/card_enabled"/>
+                    tools:backgroundTint="@color/sl_ok_dot"/>
             </FrameLayout>
         </FrameLayout>
 
         <TextView
             android:id="@+id/title"
+            style="@style/SL.RowTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_neo_bold"
-            android:maxLines="1"
-            android:textColor="@color/text"
-            android:textSize="16sp"
+            android:layout_marginStart="@dimen/sl_row_gap"
+            android:layout_marginEnd="@dimen/sl_row_gap"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toTopOf="@+id/subtitle"
             app:layout_constraintEnd_toStartOf="@+id/toggle"
@@ -72,46 +89,37 @@
 
         <TextView
             android:id="@+id/subtitle"
+            style="@style/SL.Lists.RowSub"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="8dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_neo_regular"
-            android:maxLines="2"
-            android:textColor="@color/text_sub"
-            android:textSize="12sp"
+            android:layout_marginTop="3dp"
+            android:layout_marginEnd="@dimen/sl_row_gap"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/toggle"
             app:layout_constraintStart_toStartOf="@+id/title"
             app:layout_constraintTop_toBottomOf="@+id/title"
             tools:text="v1.0.0 · mooner · 3.8 MB"/>
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <!-- Shown while the row is open, as the code decides. -->
+        <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/toggle"
+            style="@style/SL.Switch.Touch"
             android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:minWidth="48dp"
-            android:thumb="@drawable/switch_thumb"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/arrow"
-            app:layout_constraintTop_toTopOf="parent"
-            app:track="@drawable/switch_track_selector"
-            app:useMaterialThemeColors="false"/>
+            app:layout_constraintTop_toTopOf="parent"/>
 
         <ImageView
             android:id="@+id/arrow"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="6dp"
-            android:importantForAccessibility="no"
-            android:padding="4dp"
-            android:src="@drawable/ic_round_keyboard_arrow_down_24"
+            style="@style/SL.Lists.RowChevron"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/text_sub"/>
+            app:layout_constraintTop_toTopOf="parent"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ViewStub
@@ -120,4 +128,11 @@
         android:layout_height="wrap_content"
         android:inflatedId="@+id/actions"
         android:layout="@layout/item_plugin_actions"/>
+
+    <!-- The hairline to the next row of the card: under the text, or across the card under an open tray. -->
+    <View
+        android:id="@+id/divider"
+        style="@style/SL.Hairline"
+        android:layout_marginStart="@dimen/sl_divider_inset_entity"
+        android:layout_marginEnd="@dimen/sl_row_pad"/>
 </LinearLayout>

@@ -10,6 +10,7 @@
     android:paddingBottom="8dp"
     android:theme="@style/Theme.StarLight">
 
+    <!-- One segment for each step, set in code: gold up to the step the user is on. -->
     <LinearLayout
         android:id="@+id/stepBar"
         android:layout_width="match_parent"
@@ -19,36 +20,32 @@
 
     <TextView
         android:id="@+id/stepCounter"
+        style="@style/SL.Text.Code"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
         android:layout_marginTop="14dp"
-        android:fontFamily="@font/nanumsquare_neo_bold"
-        android:textColor="@color/text_gold"
+        android:textColor="@color/sl_text_gold"
         android:textSize="12sp"
         tools:text="1 / 4"/>
 
     <TextView
         android:id="@+id/stepTitle"
+        style="@style/SL.Text.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="4dp"
         android:layout_marginTop="4dp"
-        android:fontFamily="@font/nanumsquare_neo_bold"
-        android:textColor="@color/text"
-        android:textSize="18sp"
         tools:text="@string/new_project_step_name"/>
 
     <TextView
         android:id="@+id/stepDescription"
+        style="@style/SL.Text.Sub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="4dp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="14dp"
-        android:fontFamily="@font/nanumsquare_neo_regular"
-        android:textColor="@color/text_sub"
-        android:textSize="13sp"
         tools:text="@string/project_name_hint"/>
 
     <LinearLayout
@@ -59,52 +56,42 @@
 
         <EditText
             android:id="@+id/newProjectInput"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/configdsl_field_background"
-            android:fontFamily="@font/nanumsquare_neo_regular"
+            style="@style/SL.Input"
             android:hint="@string/project_name_example"
             android:imeOptions="actionNext"
             android:importantForAutofill="no"
             android:inputType="text"
-            android:maxLength="40"
-            android:maxLines="1"
-            android:paddingHorizontal="14dp"
-            android:textColor="@color/text"
-            android:textColorHint="@color/text_sub"
-            android:textSize="16sp"/>
+            android:maxLength="40"/>
 
         <TextView
             android:id="@+id/nameHelper"
+            style="@style/SL.FieldNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             android:layout_marginTop="6dp"
-            android:fontFamily="@font/nanumsquare_neo_regular"
-            android:textColor="@color/text_sub"
-            android:textSize="12sp"
+            android:drawablePadding="5dp"
+            android:gravity="center_vertical"
             tools:text="@string/project_main_file"/>
 
         <!-- Projects exported to a zip come back in through here. -->
         <TextView
             android:id="@+id/importFromFile"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="?attr/selectableItemBackground"
-            android:drawablePadding="6dp"
-            android:fontFamily="@font/nanumsquare_neo_regular"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="4dp"
-            android:paddingVertical="8dp"
+            style="@style/SL.Btn.Ghost"
+            android:layout_marginTop="12dp"
+            android:paddingStart="@dimen/sl_btn_pad_start_icon"
             android:text="@string/project_import_from_file"
-            android:textColor="@color/icon_teal"
-            android:textSize="14sp"
             android:visibility="gone"
-            app:drawableStartCompat="@drawable/ic_round_download_24"
-            app:drawableTint="@color/icon_teal"
+            app:drawableStartCompat="@drawable/ic_sl_download"
             tools:visibility="visible"/>
     </LinearLayout>
+
+    <!-- The icon picker, added in code. -->
+    <FrameLayout
+        android:id="@+id/pageIcon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"/>
 
     <LinearLayout
         android:id="@+id/pageApi"

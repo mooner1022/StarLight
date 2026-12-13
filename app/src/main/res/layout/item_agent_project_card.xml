@@ -21,17 +21,19 @@
             android:id="@+id/main"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/bg_agent_x_card_head"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
             android:paddingTop="12dp"
             android:paddingBottom="8dp">
 
+            <!-- The project's icon in its color, set in code. -->
             <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_agent_tile">
+                android:id="@+id/iconBox"
+                android:layout_width="@dimen/sl_entity_icon"
+                android:layout_height="@dimen/sl_entity_icon"
+                android:background="@drawable/bg_sl_entity_icon">
 
                 <ImageView
                     android:id="@+id/icon"
@@ -39,25 +41,21 @@
                     android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    tools:src="@drawable/ic_round_projects_24"/>
+                    tools:src="@drawable/ic_sl_projects"/>
             </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="@dimen/sl_row_gap"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/name"
+                    style="@style/SL.RowTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFamily="@font/wantedsans_bold"
-                    android:maxLines="1"
-                    android:textColor="@color/agent_text"
-                    android:textSize="14.5sp"
                     tools:text="hello-bot"/>
 
                 <LinearLayout
@@ -69,41 +67,32 @@
 
                     <View
                         android:id="@+id/status"
-                        android:layout_width="7dp"
-                        android:layout_height="7dp"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_project_status"/>
 
                     <TextView
                         android:id="@+id/meta"
+                        style="@style/SL.Text.Caption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
-                        android:fontFamily="@font/wantedsans_regular"
                         android:maxLines="1"
-                        android:textColor="@color/agent_text_faint"
-                        android:textSize="12sp"
                         tools:text="NeonJS · 실행 중"/>
                 </LinearLayout>
             </LinearLayout>
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_round_keyboard_arrow_right_24"
-                app:tint="@color/agent_text_faint"/>
+            <ImageView style="@style/SL.RowChevron"/>
         </LinearLayout>
 
         <TextView
             android:id="@+id/caption"
+            style="@style/SL.Text.Sub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:fontFamily="@font/wantedsans_regular"
-            android:lineSpacingExtra="2dp"
             android:paddingHorizontal="14dp"
-            android:textColor="@color/agent_text_muted"
             android:textSize="13sp"
             android:visibility="gone"
             tools:text="/날씨 명령에 답하는 봇이에요."
@@ -120,19 +109,19 @@
                 android:id="@+id/edit"
                 style="@style/AgentCardAction"
                 android:text="@string/agent_card_edit"
-                app:drawableStartCompat="@drawable/ic_round_edit_24"/>
+                app:drawableStartCompat="@drawable/ic_sl_edit"/>
 
             <TextView
                 android:id="@+id/debug"
                 style="@style/AgentCardAction"
                 android:text="@string/agent_card_debug"
-                app:drawableStartCompat="@drawable/ic_round_insert_comment_24"/>
+                app:drawableStartCompat="@drawable/ic_sl_chat"/>
 
             <TextView
                 android:id="@+id/settings"
                 style="@style/AgentCardAction"
                 android:text="@string/agent_card_settings"
-                app:drawableStartCompat="@drawable/ic_round_settings_24"/>
+                app:drawableStartCompat="@drawable/ic_sl_settings"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

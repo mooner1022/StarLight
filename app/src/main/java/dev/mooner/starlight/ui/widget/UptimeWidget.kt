@@ -32,7 +32,7 @@ val UptimeWidget = widget(WIDGET_UPTIME) {
             setOutAnimation(context, R.anim.text_fade_out)
         }
         ticker(1.seconds) {
-            uptimeText.setText(formatTime(System.currentTimeMillis() - ApplicationSession.initMillis))
+            uptimeText.setText(formatTime(System.currentTimeMillis() - ApplicationSession.initMillis).replace(" : ", ":"))
         }
     }
 }

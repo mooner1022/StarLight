@@ -11,9 +11,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/transparent"
     android:orientation="vertical"
     android:paddingTop="@dimen/fragment_top_padding"
-    tools:background="@color/background"
+    tools:background="@color/sl_canvas"
     tools:context=".ui.logs.LogsFragment">
 
     <HorizontalScrollView
@@ -21,78 +22,66 @@
         android:layout_height="wrap_content"
         android:scrollbars="none">
 
-        <com.google.android.material.chip.ChipGroup
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:paddingHorizontal="@dimen/card_margin_horizontal"
-            app:singleLine="true">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/sl_gutter">
 
-            <com.google.android.material.chip.Chip
+            <!-- How logs are shown: as cards, or as lines of text. -->
+            <LinearLayout
                 android:id="@+id/log_settings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxHeight="48dp"
-                android:minWidth="48dp"
-                android:text="@string/logs_view_mode"
-                android:textColor="@color/text"
-                app:chipBackgroundColor="@color/background_chip"
-                app:chipCornerRadius="18dp"
-                app:chipEndPadding="8dp"
-                app:chipIcon="@drawable/ic_round_layers_24"
-                app:chipIconTint="@color/icon_green"
-                app:chipMinHeight="48dp"
-                app:chipStartPadding="11dp"/>
+                android:background="@drawable/bg_sl_segment_track_canvas"
+                android:contentDescription="@string/logs_view_mode"
+                android:orientation="horizontal"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/log_mode_card"
+                    style="@style/SheetSegmentOption"
+                    android:text="@string/log_type_card"/>
+
+                <TextView
+                    android:id="@+id/log_mode_text"
+                    style="@style/SheetSegmentOption"
+                    android:text="@string/log_type_text"/>
+            </LinearLayout>
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/log_filter"
+                style="@style/Widget.StarLight.LogsChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxHeight="48dp"
-                android:minWidth="48dp"
+                android:layout_marginStart="8dp"
                 android:text="@string/logs_filter"
-                android:textColor="@color/text"
-                app:chipBackgroundColor="@color/background_chip"
-                app:chipCornerRadius="18dp"
-                app:chipEndPadding="8dp"
-                app:chipIcon="@drawable/round_filter_alt_24"
-                app:chipIconTint="@color/icon_slate"
-                app:chipMinHeight="48dp"
-                app:chipStartPadding="11dp"/>
+                app:chipIcon="@drawable/ic_sl_filter"/>
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/log_autoscroll"
+                style="@style/Widget.StarLight.LogsChip.Toggle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxHeight="48dp"
-                android:minWidth="48dp"
-                android:text="@string/logs_auto_scroll"
-                android:textColor="@color/text"
+                android:layout_marginStart="8dp"
                 android:checkable="true"
                 android:checked="true"
-                app:chipBackgroundColor="@color/background_chip"
-                app:chipCornerRadius="18dp"
-                app:chipEndPadding="8dp"
-                app:chipIcon="@drawable/ic_round_download_24"
-                app:chipIconTint="@color/icon_violet"
-                app:chipMinHeight="48dp"
-                app:chipStartPadding="11dp"/>
-
-        </com.google.android.material.chip.ChipGroup>
-
+                android:text="@string/logs_auto_scroll"
+                app:chipIcon="@drawable/ic_sl_arrow_down"/>
+        </LinearLayout>
     </HorizontalScrollView>
 
-    <androidx.cardview.widget.CardView
+    <!-- The list is on the first layer, whole width. -->
+    <FrameLayout
+        android:id="@+id/logsCard"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/card_margin_horizontal"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="@dimen/card_margin_horizontal"
         android:layout_marginBottom="12dp"
-        android:nestedScrollingEnabled="false"
-        app:cardCornerRadius="@dimen/card_radius"
-        app:cardElevation="@dimen/card_elevation"
-        app:cardBackgroundColor="@color/cardview">
+        android:background="@drawable/bg_sl_card">
 
         <!-- Nothing to show: no logs yet, or none that the filter lets through, which it says, with the way out. -->
         <LinearLayout
@@ -106,27 +95,22 @@
 
             <TextView
                 android:id="@+id/textViewNoLogsYet"
+                style="@style/SL.Text.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/nanumsquare_round_bold"
+                android:drawablePadding="10dp"
+                android:fontFamily="@font/wantedsans_medium"
                 android:text="@string/widget_logs_empty"
                 android:textAlignment="center"
-                android:textColor="@color/text"
-                android:textSize="18sp"
-                app:drawableTint="@color/main_bright"
+                android:textColor="@color/sl_text_2"
+                app:drawableTint="@color/sl_text_3"
                 app:drawableTopCompat="@drawable/ic_box_empty"/>
 
-            <com.google.android.material.button.MaterialButton
+            <TextView
                 android:id="@+id/clearFilter"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:fontFamily="@font/nanumsquare_round_bold"
-                android:minHeight="48dp"
+                style="@style/SL.Btn.Tonal"
+                android:layout_marginTop="12dp"
                 android:text="@string/logs_filter_clear"
-                android:textAllCaps="false"
-                android:textColor="@color/text_gold"
                 android:visibility="gone"/>
         </LinearLayout>
 
@@ -139,6 +123,6 @@
             android:paddingTop="12dp"
             android:paddingEnd="12dp"
             android:paddingBottom="6dp"/>
-    </androidx.cardview.widget.CardView>
+    </FrameLayout>
 
 </LinearLayout>

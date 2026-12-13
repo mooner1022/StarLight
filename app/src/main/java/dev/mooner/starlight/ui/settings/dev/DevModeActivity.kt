@@ -13,6 +13,7 @@ import android.content.res.Configuration
 import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
 import dev.mooner.configdsl.Icon
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.OptionStatus
 import dev.mooner.configdsl.options.button
@@ -20,8 +21,8 @@ import dev.mooner.configdsl.options.info
 import dev.mooner.configdsl.options.spinner
 import dev.mooner.configdsl.options.textList
 import dev.mooner.configdsl.options.toggle
-import dev.mooner.starlight.BuildConfig
 import dev.mooner.starlight.R
+import dev.mooner.starlight.BuildConfig
 import dev.mooner.starlight.WIDGET_DEF_STRING
 import dev.mooner.starlight.core.ApplicationSession
 import dev.mooner.starlight.plugincore.Session.pluginManager
@@ -50,7 +51,7 @@ fun Context.startDevModeActivity() {
                         title = "ConfigDSL 미리보기"
                         description = "새로 추가한 설정 요소를 한 화면에서 확인해요"
                         icon = Icon.LAYERS
-                        iconTintColor = color { "#87AAAA" }
+                        iconTintColor = getColor(SlR.color.sl_log_debug)
                         setOnClickListener { view ->
                             view.context.startConfigDslPreview()
                         }
@@ -60,7 +61,6 @@ fun Context.startDevModeActivity() {
                         title = "StarLight AI 문서"
                         description = "에이전트가 읽는 문서를 분류별로 확인해요"
                         icon = Icon.FILE
-                        iconTintColor = color { "#87AAAA" }
                         setOnClickListener { view ->
                             view.context.startActivity(Intent(view.context, AgentDocsActivity::class.java))
                         }
@@ -70,7 +70,6 @@ fun Context.startDevModeActivity() {
                         title = "내부 로그 표시"
                         description = "앱 내부의 디버깅용 로그를 표시합니다."
                         icon = Icon.MARK_CHAT_UNREAD
-                        iconTintColor = color { "#87AAAA" }
                         defaultValue = false
                     }
                     spinner {
@@ -86,7 +85,7 @@ fun Context.startDevModeActivity() {
                         title = "에러 발생"
                         description = "고의적으로 에러를 발생시킵니다."
                         icon = Icon.ERROR
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                         setOnClickListener { _ ->
                             throw Exception("Expected error created from dev mode")
                         }
@@ -96,7 +95,7 @@ fun Context.startDevModeActivity() {
                         title = "초기 설정 초기화"
                         description = "무루무루?"
                         icon = Icon.REFRESH
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                         setOnClickListener { _ ->
                             getSharedPreferences("general", 0).edit {
                                 putBoolean("isFirstOpen", true)
@@ -107,7 +106,6 @@ fun Context.startDevModeActivity() {
                         id = "disable_dev_mode"
                         title = "개발자 모드 비활성화"
                         icon = Icon.DEVELOPER_BOARD_OFF
-                        iconTintColor = color { "#FF8243" }
                         setOnClickListener { _ ->
                             GlobalConfig.edit {
                                 category("dev")["dev_mode"] = false
@@ -127,6 +125,7 @@ fun Context.startDevModeActivity() {
                         title = "주의"
                         description = "아래 설정들은 실험적이며, 사용 시 앱이 작동하지 않거나 기기에 손상을 줄 수 있습니다.\n이 기능들을 사용함으로서 발생하는 문제에 대해 개발자는 책임을 지지 않습니다."
                         icon = Icon.ERROR
+                        iconTintColor = getColor(SlR.color.sl_attn)
                         status = OptionStatus.WARNING
                     }
                     // Play builds may not load dex from outside the app.
@@ -136,7 +135,6 @@ fun Context.startDevModeActivity() {
                             title = "외부 dex 라이브러리 로드"
                             description = "/libs 디렉터리 내부의 .dex 라이브러리를 로드합니다."
                             icon = Icon.CREATE_NEW_FOLDER
-                            iconTintColor = color { "#87AAAA" }
                             defaultValue = false
                         }
                     toggle {
@@ -144,7 +142,6 @@ fun Context.startDevModeActivity() {
                         title = "동시 실행 수 변경"
                         description = "프로젝트의 이벤트를 동시에 몇 개까지 실행할지 정하는 설정을 추가합니다."
                         icon = Icon.COMPRESS
-                        iconTintColor = color { "#87AAAA" }
                         defaultValue = false
                     }
                 }

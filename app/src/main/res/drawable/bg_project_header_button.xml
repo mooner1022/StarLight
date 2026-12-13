@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A square control beside a list's search and sort: L2 with a ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="?attr/colorControlHighlight">
+    android:color="@color/sl_ripple_surface">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="18dp"/>
-            <solid android:color="@color/background_chip"/>
+            <corners android:radius="@dimen/sl_radius_sm"/>
+            <solid android:color="@color/sl_control"/>
         </shape>
     </item>
 </ripple>

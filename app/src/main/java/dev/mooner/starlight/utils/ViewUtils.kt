@@ -1,5 +1,6 @@
 package dev.mooner.starlight.utils
 
+import android.graphics.drawable.LayerDrawable
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
@@ -44,11 +45,24 @@ private val LOG = LoggerFactory.logger {  }
 fun bindPageHeader(scroll: NestedScrollView, header: ViewSkyHeaderBinding, vararg alsoFading: View) {
     header.nightStars?.brightness = 0.75f
 
+    // The page's back button floats over the content: once rows scroll under it, it gets a disc to stand on.
+    val backDisc = (scroll.parent as? android.view.ViewGroup)?.findViewById<View>(R.id.leave)?.let { back ->
+        // A background with insets would replace the button's own padding, and with it the arrow's size.
+        val padding = intArrayOf(back.paddingLeft, back.paddingTop, back.paddingRight, back.paddingBottom)
+        back.setBackgroundResource(R.drawable.bg_page_back)
+        back.setPadding(padding[0], padding[1], padding[2], padding[3])
+        (back.background?.mutate() as? LayerDrawable)?.findDrawableByLayerId(R.id.page_back_chip)
+    }
+    backDisc?.alpha = 0
+    val discFrom = dpToPx(scroll.context, 40f)
+    val discOver = dpToPx(scroll.context, 40f)
+
     scroll.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
         val alpha = (1f - scrollY / 200f).coerceIn(0f, 1f)
         header.root.alpha = alpha
         for (view in alsoFading)
             view.alpha = alpha
+        backDisc?.alpha = (((scrollY - discFrom) / discOver).coerceIn(0f, 1f) * 255).toInt()
     })
 }
 

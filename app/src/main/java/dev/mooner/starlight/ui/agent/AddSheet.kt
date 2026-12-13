@@ -1,10 +1,14 @@
 package dev.mooner.starlight.ui.agent
 
+import android.content.Context
 import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.ApprovalPolicy
@@ -67,13 +71,15 @@ internal object AddSheet {
         lateinit var sheet: Sheet
         sheet = activity.showSheet {
             title = activity.getString(R.string.agent_add_project_title)
-            icon = R.drawable.ic_round_projects_24
+            icon = SlR.drawable.ic_sl_projects
             content { inflater, parent ->
+                val group = optionGroup(activity, parent)
                 fun option(title: String, description: String, selected: Boolean, value: String?) {
-                    val row = ItemAgentOptionBinding.inflate(inflater, parent, true)
+                    val row = ItemAgentOptionBinding.inflate(inflater, group, true)
                     row.title.text = title
                     row.description.text = description
                     row.check.isVisible = selected
+                    row.root.isSelected = selected
                     row.root.setOnClickListener {
                         composer.project = value
                         onPicked()
@@ -110,13 +116,15 @@ internal object AddSheet {
         lateinit var sheet: Sheet
         sheet = activity.showSheet {
             title = activity.getString(R.string.agent_add_approval_title)
-            icon = R.drawable.ic_agent_shield
+            icon = SlR.drawable.ic_sl_shield
             content { inflater, parent ->
+                val group = optionGroup(activity, parent)
                 for ((policy, label, description) in options) {
-                    val row = ItemAgentOptionBinding.inflate(inflater, parent, true)
+                    val row = ItemAgentOptionBinding.inflate(inflater, group, true)
                     row.title.text = label
                     row.description.text = description
                     row.check.isVisible = policy == composer.approval
+                    row.root.isSelected = policy == composer.approval
                     row.root.setOnClickListener {
                         composer.approval = policy
                         onPicked()
@@ -126,6 +134,16 @@ internal object AddSheet {
             }
         }
     }
+
+    /** The group the choices of a sheet sit in: one layer in from the sheet, with room around the picked one's outline. */
+    private fun optionGroup(context: Context, parent: LinearLayout): LinearLayout =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_agent_sheet_group)
+            val padding = AgentUi.dp(context, 4)
+            setPadding(padding, padding, padding, padding)
+            parent.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
 
     fun approvalLabel(activity: android.content.Context, policy: ApprovalPolicy): String = activity.getString(when (policy) {
         ApprovalPolicy.AUTO            -> R.string.agent_approval_auto

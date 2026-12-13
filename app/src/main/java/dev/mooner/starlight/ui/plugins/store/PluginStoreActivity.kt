@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -12,20 +13,23 @@ import android.view.animation.OvershootInterpolator
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.marginBottom
+import androidx.core.view.updatePadding
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dev.mooner.peekalert.PeekAlert
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.databinding.ActivityPluginStoreBinding
 import dev.mooner.starlight.databinding.ItemStoreDependencyBinding
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.utils.createFailurePeek
 import dev.mooner.starlight.utils.createSimplePeek
-import dev.mooner.starlight.utils.fitSystemBars
 import dev.mooner.starlight.utils.isNightMode
 import dev.mooner.starlight.utils.restartApplication
 import dev.mooner.starlight.utils.restartIfNotReady
@@ -49,16 +53,23 @@ class PluginStoreActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityPluginStoreBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        fitSystemBars(binding.root)
-        // The status bar continues the hero under it: a light panel by day, the night sky by night.
+        // Draw behind the status bar so the store's sky header blends seamlessly under the clock.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
+            )
+            view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
+            windowInsets
+        }
         val isNight = isNightMode()
         val systemBars = WindowCompat.getInsetsController(window, binding.root)
-        window.statusBarColor = getColor(R.color.store_hero_surface)
+        window.statusBarColor = Color.TRANSPARENT
         systemBars.isAppearanceLightStatusBars = !isNight
-        // Under the hero the store is an ordinary page, so the navigation bar takes the page's color instead
-        // of the default black. Below Android 8.1 its buttons are always white, so it stays as it is.
+        // The navigation bar takes the page's color too, instead of the default black. Below Android 8.1 its
+        // buttons are always white, so it stays as it is.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            window.navigationBarColor = getColor(R.color.background)
+            window.navigationBarColor = getColor(SlR.color.sl_canvas)
             systemBars.isAppearanceLightNavigationBars = !isNight
         }
 
@@ -85,15 +96,13 @@ class PluginStoreActivity : AppCompatActivity() {
         }
     }
 
-    fun openDetail(pluginId: String, sharedView: View?) {
+    fun openDetail(pluginId: String) {
         supportFragmentManager.commit {
             setReorderingAllowed(true)
-            val name = sharedView?.transitionName
-            if (sharedView != null && name != null)
-                addSharedElement(sharedView, name)
-            else
-                setCustomAnimations(R.anim.store_enter, R.anim.store_exit, R.anim.store_pop_enter, R.anim.store_pop_exit)
-            replace(R.id.storeContainer, StoreDetailFragment.newInstance(pluginId, name))
+            // The page slides in whole. Growing it out of the tapped card showed an empty canvas over the list
+            // until its content faded in.
+            setCustomAnimations(R.anim.store_enter, R.anim.store_exit, R.anim.store_pop_enter, R.anim.store_pop_exit)
+            replace(R.id.storeContainer, StoreDetailFragment.newInstance(pluginId))
             addToBackStack(pluginId)
         }
     }
@@ -120,14 +129,16 @@ class PluginStoreActivity : AppCompatActivity() {
                         icon.loadStoreImage(target?.icon)
                         name.text = target?.name ?: dependency.pluginId
                         version.text = "${dependency.pluginId} · ${dependencyRange(dependency)}"
-                        val (text, color) = when {
-                            target == null                                -> R.string.plugin_store_dep_unknown to R.color.status_error
-                            !dependency.accepts(target.latest.version)    -> R.string.plugin_store_dep_no_compatible to R.color.status_error
-                            viewModel.installedVersionOf(target.id) != null -> R.string.plugin_store_deps_update to R.color.store_gold_deep
-                            else                                          -> R.string.plugin_store_deps_with to R.color.store_gold_deep
+                        // What happens to the dependency, as a pill: gold when it comes along, red when it can't.
+                        val (text, canInstall) = when {
+                            target == null                                  -> R.string.plugin_store_dep_unknown to false
+                            !dependency.accepts(target.latest.version)      -> R.string.plugin_store_dep_no_compatible to false
+                            viewModel.installedVersionOf(target.id) != null -> R.string.plugin_store_deps_update to true
+                            else                                            -> R.string.plugin_store_deps_with to true
                         }
                         status.setText(text)
-                        status.setTextColor(getColor(color))
+                        status.setBackgroundResource(if (canInstall) SlR.drawable.bg_sl_pill_gold else SlR.drawable.bg_sl_pill_err)
+                        status.setTextColor(getColor(if (canInstall) SlR.color.sl_text_gold else SlR.color.sl_danger))
                     }
                 }
             }

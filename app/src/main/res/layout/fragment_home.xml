@@ -6,102 +6,90 @@
     tools:context=".ui.home.HomeFragment"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/transparent"
     android:clipToPadding="false"
     android:orientation="vertical"
     android:paddingTop="@dimen/fragment_top_padding"
     android:paddingBottom="@dimen/bottom_bar_total_height">
 
-    <androidx.cardview.widget.CardView
+    <LinearLayout
         android:id="@+id/editBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/card_margin_horizontal"
         android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_home_edit_bar"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/sl_btn_height"
+        android:orientation="horizontal"
+        android:paddingVertical="6dp"
+        android:paddingStart="11dp"
+        android:paddingEnd="6dp"
         android:visibility="gone"
-        app:cardBackgroundColor="@color/main_dark"
-        app:cardCornerRadius="@dimen/card_radius"
-        app:cardElevation="@dimen/card_elevation"
         tools:visibility="visible">
 
+        <ImageView
+            android:layout_width="@dimen/sl_icon_16"
+            android:layout_height="@dimen/sl_icon_16"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_sl_menu"
+            app:tint="@color/sl_text_gold"/>
+
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/button_height"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="4dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/nanumsquare_round_bold"
-                    android:text="@string/home_edit_title"
-                    android:textColor="@color/white"
-                    android:textSize="15sp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:alpha="0.8"
-                    android:fontFamily="@font/nanumsquare_round_regular"
-                    android:text="@string/home_edit_hint"
-                    android:textColor="@color/white"
-                    android:textSize="12sp"/>
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/buttonEditAdd"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/home_edit_add"
-                android:src="@drawable/ic_round_add_24"
-                app:tint="@color/white"/>
-
-            <ImageButton
-                android:id="@+id/buttonEditSettings"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/home_edit_settings"
-                android:src="@drawable/ic_round_settings_24"
-                android:visibility="gone"
-                app:tint="@color/white"
-                tools:visibility="visible"/>
-
-            <ImageButton
-                android:id="@+id/buttonEditRemove"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/home_edit_remove"
-                android:src="@drawable/ic_round_delete_forever_24"
-                android:visibility="gone"
-                app:tint="@color/white"
-                tools:visibility="visible"/>
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/buttonEditDone"
+                style="@style/Home.EditBarTitle"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackground"
-                android:fontFamily="@font/nanumsquare_round_bold"
-                android:gravity="center"
-                android:paddingHorizontal="12dp"
-                android:text="@string/home_edit_done"
-                android:textColor="@color/white"
-                android:textSize="15sp"/>
+                android:layout_height="wrap_content"
+                android:text="@string/home_edit_title"/>
+
+            <TextView
+                style="@style/Home.EditBarHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/home_edit_hint"/>
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
+
+        <ImageButton
+            android:id="@+id/buttonEditAdd"
+            android:layout_height="40dp"
+            android:layout_width="40dp"
+            style="@style/Home.EditBarIcon"
+            android:contentDescription="@string/home_edit_add"
+            android:src="@drawable/ic_sl_add"/>
+
+        <ImageButton
+            android:id="@+id/buttonEditSettings"
+            android:layout_height="40dp"
+            android:layout_width="40dp"
+            style="@style/Home.EditBarIcon"
+            android:contentDescription="@string/home_edit_settings"
+            android:src="@drawable/ic_sl_settings"
+            android:visibility="gone"
+            tools:visibility="visible"/>
+
+        <ImageButton
+            android:id="@+id/buttonEditRemove"
+            android:layout_height="40dp"
+            android:layout_width="40dp"
+            style="@style/Home.EditBarIcon"
+            android:contentDescription="@string/home_edit_remove"
+            android:src="@drawable/ic_sl_delete"
+            android:visibility="gone"
+            app:tint="@color/sl_danger"
+            tools:visibility="visible"/>
+
+        <TextView
+            android:id="@+id/buttonEditDone"
+            style="@style/SL.Btn.Primary.Sm"
+            android:layout_marginStart="4dp"
+            android:text="@string/home_edit_done"/>
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollWidgets"
@@ -137,56 +125,37 @@
                 tools:visibility="visible">
 
                 <TextView
+                    style="@style/SL.Text.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/nanumsquare_round_bold"
-                    android:text="@string/home_empty_title"
-                    android:textColor="@color/text"
-                    android:textSize="17sp"/>
+                    android:text="@string/home_empty_title"/>
 
                 <TextView
+                    style="@style/SL.Text.Sub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:fontFamily="@font/nanumsquare_round_regular"
                     android:gravity="center"
-                    android:text="@string/home_empty_description"
-                    android:textColor="@color/text_sub"
-                    android:textSize="13sp"/>
+                    android:text="@string/home_empty_description"/>
 
                 <TextView
                     android:id="@+id/buttonEmptyAdd"
-                    android:layout_width="wrap_content"
-                    android:layout_height="@dimen/button_height"
+                    style="@style/SL.Btn.Tonal"
                     android:layout_marginTop="20dp"
-                    android:background="@drawable/bg_home_add_widget"
-                    android:drawablePadding="6dp"
-                    android:fontFamily="@font/nanumsquare_round_bold"
-                    android:gravity="center"
-                    android:paddingHorizontal="24dp"
+                    android:paddingStart="@dimen/sl_btn_pad_start_icon"
                     android:text="@string/home_add_widget"
-                    android:textColor="@color/white"
-                    android:textSize="15sp"
-                    app:drawableStartCompat="@drawable/ic_round_add_24"
-                    app:drawableTint="@color/white"/>
+                    app:drawableStartCompat="@drawable/bg_home_icon_add"/>
             </LinearLayout>
 
             <TextView
                 android:id="@+id/textEditHint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SL.Btn.Ghost.Muted.Sm"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="8dp"
-                android:background="?attr/selectableItemBackground"
-                android:drawablePadding="4dp"
-                android:fontFamily="@font/nanumsquare_round_regular"
-                android:gravity="center_vertical"
-                android:padding="8dp"
+                android:drawablePadding="6dp"
+                android:paddingStart="@dimen/sl_btn_pad_start_icon_sm"
                 android:text="@string/home_edit_entry"
-                android:textColor="@color/text_sub"
-                android:textSize="12sp"
-                app:drawableStartCompat="@drawable/ic_round_edit_24"
-                app:drawableTint="@color/text_sub"/>
+                app:drawableStartCompat="@drawable/bg_home_icon_edit"/>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

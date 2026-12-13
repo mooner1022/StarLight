@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What a sheet connecting a provider holds: the fields for a key or a server, or the ChatGPT sign-in. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="4dp">
+    android:orientation="vertical">
 
     <LinearLayout
         android:id="@+id/keyGroup"
@@ -15,7 +15,7 @@
 
         <TextView
             android:id="@+id/baseUrlLabel"
-            style="@style/AgentRowTitle"
+            style="@style/AgentSectionTitle"
             android:text="@string/agent_base_url"/>
 
         <EditText
@@ -34,31 +34,22 @@
 
             <TextView
                 android:id="@+id/keyLabel"
-                style="@style/AgentRowTitle"
+                style="@style/AgentSectionTitle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:text="@string/agent_api_key"/>
 
             <TextView
                 android:id="@+id/getKey"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackground"
-                android:drawablePadding="4dp"
-                android:fontFamily="@font/wantedsans_medium"
-                android:gravity="center"
-                android:paddingHorizontal="6dp"
+                style="@style/SL.Btn.Ghost.Sm"
                 android:text="@string/agent_get_key"
-                android:textColor="@color/agent_accent"
-                android:textSize="13sp"
-                app:drawableEndCompat="@drawable/ic_agent_open"
-                app:drawableTint="@color/agent_accent"/>
+                app:drawableEndCompat="@drawable/ic_sl_open_in"/>
         </LinearLayout>
 
         <EditText
             android:id="@+id/apiKey"
             style="@style/AgentField"
-            android:fontFamily="@font/jbmono_nl_regular"
+            android:fontFamily="@font/maple_mono_nl_regular"
             android:importantForAutofill="no"
             android:inputType="textPassword"/>
     </LinearLayout>
@@ -76,29 +67,15 @@
 
         <TextView
             android:id="@+id/chatGptSignIn"
+            style="@style/SL.Btn.Primary"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:background="@drawable/bg_agent_button_gold"
-            android:fontFamily="@font/wantedsans_bold"
-            android:gravity="center"
-            android:text="@string/agent_chatgpt_continue"
-            android:textColor="@color/agent_on_gold"
-            android:textSize="15sp"/>
+            android:text="@string/agent_chatgpt_continue"/>
 
         <TextView
             android:id="@+id/manageUsage"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            style="@style/SL.Btn.Ghost.Sm"
             android:layout_marginTop="6dp"
-            android:background="?attr/selectableItemBackground"
-            android:drawablePadding="4dp"
-            android:fontFamily="@font/wantedsans_medium"
-            android:gravity="center"
-            android:paddingHorizontal="4dp"
             android:text="@string/agent_chatgpt_manage_usage"
-            android:textColor="@color/agent_accent"
-            android:textSize="13.5sp"
-            app:drawableEndCompat="@drawable/ic_agent_open"
-            app:drawableTint="@color/agent_accent"/>
+            app:drawableEndCompat="@drawable/ic_sl_open_in"/>
     </LinearLayout>
 </LinearLayout>

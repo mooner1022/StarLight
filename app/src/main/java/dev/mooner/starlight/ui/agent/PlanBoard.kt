@@ -10,6 +10,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.model.Plan
 import dev.mooner.starlight.databinding.ItemAgentPlanStepBinding
@@ -50,6 +51,8 @@ internal class PlanBoard(private val binding: ViewAgentPlanBinding, onGo: () -> 
         get() = if (imeShown) peeking else !collapsed
 
     init {
+        // The header's ripple stays inside the card's rounded corners.
+        binding.root.clipToOutline = true
         binding.planHeader.setOnClickListener {
             if (imeShown) {
                 peeking = !peeking
@@ -115,11 +118,11 @@ internal class PlanBoard(private val binding: ViewAgentPlanBinding, onGo: () -> 
 
     private fun bindStep(row: ItemAgentPlanStepBinding, step: Plan.Step) {
         val (icon, tint, text, font, description) = when (step.status) {
-            Plan.Status.COMPLETED   -> Style(R.drawable.ic_agent_check, R.color.agent_ok, R.color.agent_text_faint,
+            Plan.Status.COMPLETED   -> Style(SlR.drawable.ic_sl_check, SlR.color.sl_ok, SlR.color.sl_text_2,
                 R.font.wantedsans_medium, R.string.agent_plan_step_done)
-            Plan.Status.IN_PROGRESS -> Style(R.drawable.ic_agent_step_doing, R.color.agent_gold, R.color.agent_text,
+            Plan.Status.IN_PROGRESS -> Style(R.drawable.ic_agent_step_doing, SlR.color.sl_text_gold, SlR.color.sl_text_1,
                 R.font.wantedsans_bold, R.string.agent_plan_step_doing)
-            Plan.Status.PENDING     -> Style(R.drawable.ic_agent_step_todo, R.color.agent_text_faint, R.color.agent_text_muted,
+            Plan.Status.PENDING     -> Style(R.drawable.ic_agent_step_todo, SlR.color.sl_text_3, SlR.color.sl_text_1,
                 R.font.wantedsans_medium, R.string.agent_plan_step_todo)
         }
         row.mark.setImageResource(icon)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The space between two key caps in the hot-key bar. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size android:width="5dp" android:height="1dp"/>
+    <solid android:color="@color/transparent"/>
+</shape>

@@ -356,7 +356,6 @@ class JSRhino: Language() {
                         min = 1
                         max = 9
                         icon = Icon.COMPRESS
-                        iconTintColor = color { "#57837B" }
                         defaultValue = DEF_OPTIMIZATION_LEVEL
                     }
                     toggle {
@@ -365,7 +364,6 @@ class JSRhino: Language() {
                         description = "컴파일 시 프로젝트 폴더 내의 모듈을 로드합니다."
                         defaultValue = true
                         icon = Icon.FOLDER
-                        iconTintColor = color { "#C7B198" }
                     }
                     toggle {
                         id = CONF_EXT_MODULE_SANDBOX
@@ -374,7 +372,6 @@ class JSRhino: Language() {
                         description = "/modules 폴더 내의 모듈을 샌드박스 환경에서 실행합니다."
                         defaultValue = DEF_EXT_MODULE_SANDBOX
                         icon = Icon.LOCK
-                        iconTintColor = color { "#F8B400" }
                     }
                     spinner {
                         id = CONF_LANG_VERSION
@@ -393,7 +390,6 @@ class JSRhino: Language() {
                             "DEFAULT",
                         )
                         icon = Icon.LAYERS
-                        iconTintColor = color { "#C6B4CE" }
                         defaultIndex = 9
                     }
                 }

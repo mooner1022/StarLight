@@ -2,6 +2,7 @@ package dev.mooner.starlight.ui.widget
 
 import android.view.View
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.project.ProjectID
@@ -45,7 +46,7 @@ val JobsWidget = widget(WIDGET_JOBS) {
     }
 
     content {
-        val binding = panel(R.drawable.ic_round_refresh_24, R.string.widget_jobs)
+        val binding = panel(SlR.drawable.ic_sl_refresh, R.string.widget_jobs)
         val busyOnly = settings.boolean(SETTING_BUSY_ONLY)
         val busySince: MutableMap<ProjectID, Long> = hashMapOf()
         var lastRendered: List<Any>? = null
@@ -83,19 +84,19 @@ val JobsWidget = widget(WIDGET_JOBS) {
                 stuck > 0 -> binding.setSummary(translate {
                     Locale.ENGLISH { "$stuck may be stuck" }
                     Locale.KOREAN  { "${stuck}개 멈춤 의심" }
-                }, R.color.status_warning)
+                }, Tone.WARN)
                 queued > 0 -> binding.setSummary(translate {
                     Locale.ENGLISH { "$total running · $queued queued" }
                     Locale.KOREAN  { "${total}개 실행 중 · ${queued}개 대기" }
-                }, R.color.main_dark)
+                }, Tone.GOLD)
                 total > 0 -> binding.setSummary(translate {
                     Locale.ENGLISH { "$total running" }
                     Locale.KOREAN  { "${total}개 실행 중" }
-                }, R.color.main_dark)
+                }, Tone.GOLD)
                 else -> binding.setSummary(translate {
                     Locale.ENGLISH { "Idle" }
                     Locale.KOREAN  { "대기 중" }
-                }, R.color.status_ok)
+                }, Tone.OK)
             }
             if (isCompact)
                 return
@@ -127,20 +128,23 @@ val JobsWidget = widget(WIDGET_JOBS) {
                     }
                     else -> state.activeJobs.toString()
                 }
-                val colorRes = when {
-                    state.isStuck        -> R.color.status_warning
-                    state.activeJobs > 0 -> R.color.main_dark
-                    else                 -> R.color.text_sub
+                val tone = when {
+                    state.isStuck        -> Tone.WARN
+                    state.activeJobs > 0 -> Tone.GOLD
+                    else                 -> Tone.MUTED
                 }
                 createRow(
                     title = state.project.info.name,
                     value = value,
-                    valueColorRes = colorRes,
-                    icon = R.drawable.ic_round_projects_24,
+                    tone = tone,
+                    icon = SlR.drawable.ic_sl_projects,
+                    titleColor = SlR.color.sl_text_1,
                     fill = false,
+                    pill = state.isStuck,
+                    mono = !state.isStuck && state.queuedEvents == 0,
                 ).apply {
                     if (state.activeJobs > 0)
-                        setClickAction { view -> confirmStop(view, state.project) }
+                        setTileClickAction { view -> confirmStop(view, state.project) }
                 }
             })
         }

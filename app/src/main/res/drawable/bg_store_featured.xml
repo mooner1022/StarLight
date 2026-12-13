@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- By day a featured card is a light card with the sunset in its corner. The night's is in drawable-night/. -->
+<!-- A featured plugin: the warm celestial card. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/store_hero_surface"/>
+            <gradient android:angle="315" android:startColor="@color/sl_celestial_start" android:endColor="@color/sl_celestial_end"/>
+            <corners android:radius="@dimen/sl_radius_md"/>
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <gradient
-                android:centerColor="#3DC073A0"
-                android:centerX="0.95"
-                android:centerY="0.12"
-                android:endColor="#006455A2"
-                android:gradientRadius="230dp"
-                android:startColor="#80F59193"
-                android:type="radial"/>
+            <gradient android:type="radial" android:centerX="0.94" android:centerY="0.1" android:gradientRadius="200dp" android:startColor="@color/sl_celestial_glow" android:centerColor="@color/sl_celestial_glow_mid" android:endColor="#00000000"/>
+            <corners android:radius="@dimen/sl_radius_md"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000"/>
+            <corners android:radius="@dimen/sl_radius_md"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_border_gold"/>
         </shape>
     </item>
 </layer-list>

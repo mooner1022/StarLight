@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Shows or hides the events a source has that the project's API levels leave out. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:background="@drawable/bg_sl_row"
     android:gravity="center_vertical"
     android:minHeight="44dp"
     android:orientation="horizontal"
-    android:paddingStart="14dp"
-    android:paddingEnd="12dp">
+    android:paddingStart="@dimen/sl_row_pad"
+    android:paddingEnd="@dimen/sl_row_pad">
 
     <TextView
         android:id="@+id/label"
+        style="@style/SL.Text.Sub"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:fontFamily="@font/wantedsans_regular"
-        android:textColor="@color/text_sub"
-        android:textSize="13sp"
+        android:fontFamily="@font/wantedsans_medium"
         tools:text="API 방식에 없는 이벤트 6개"/>
 
     <ImageView
         android:id="@+id/chevron"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="@dimen/sl_row_chevron"
+        android:layout_height="@dimen/sl_row_chevron"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_round_keyboard_arrow_down_24"
-        app:tint="@color/text_sub"/>
+        android:src="@drawable/ic_sl_chevron_down"
+        app:tint="@color/sl_text_3"/>
 </LinearLayout>

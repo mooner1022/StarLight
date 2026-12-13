@@ -3,7 +3,6 @@ package dev.mooner.starlight.ui.agent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.TextPaint
 import android.util.TypedValue
@@ -14,13 +13,14 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toDrawable
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import me.saket.cascade.CascadePopupMenu
 import kotlin.math.ceil
 
 /**
- * The agent screens' drop-down menu: a rounded card that stands out from the page, white with a shadow in the light
- * theme and the night header's charcoal in the dark.
+ * The agent screens' drop-down menu: the raised surface with its ring and rounded corners, which stands out from the
+ * page with a shadow.
  */
 internal object AgentMenu {
 
@@ -33,13 +33,7 @@ internal object AgentMenu {
         val dangerous = items.filter { it.danger }.mapTo(HashSet()) { it.id }
 
         val styler = CascadePopupMenu.Styler(
-            background = {
-                GradientDrawable().apply {
-                    cornerRadius = AgentUi.dp(context, 16).toFloat()
-                    setColor(color(R.color.agent_popup))
-                    setStroke(AgentUi.dp(context, 1), color(R.color.agent_popup_border))
-                }
-            },
+            background = { checkNotNull(ContextCompat.getDrawable(context, SlR.drawable.bg_sl_popup)) },
             menuList = { list ->
                 val padding = AgentUi.dp(context, 6)
                 list.setPadding(0, padding, 0, padding)
@@ -47,16 +41,22 @@ internal object AgentMenu {
             },
             menuItem = { holder ->
                 val danger = holder.model.item.itemId in dangerous
-                val tint = if (danger) color(R.color.agent_popup_danger) else color(R.color.agent_popup_text)
+                val tint = if (danger) color(SlR.color.sl_danger) else color(SlR.color.sl_text_1)
                 holder.titleView.typeface = font
                 holder.titleView.textSize = TITLE_SIZE_SP
+                holder.titleView.includeFontPadding = false
                 // The theme spaces popup titles out a little; without it they are as wide as [fittedWidth] measures.
                 holder.titleView.letterSpacing = 0f
                 holder.titleView.setTextColor(tint)
                 holder.iconView.imageTintList =
-                    ColorStateList.valueOf(if (danger) tint else color(R.color.agent_popup_icon))
-                // The theme's ripple would vanish on charcoal; each theme has its own.
-                holder.setBackground(RippleDrawable(ColorStateList.valueOf(color(R.color.agent_popup_ripple)), null,
+                    ColorStateList.valueOf(if (danger) tint else color(SlR.color.sl_text_2))
+                holder.iconView.layoutParams?.let { params ->
+                    params.width = AgentUi.dp(context, ICON_SIZE_DP)
+                    params.height = AgentUi.dp(context, ICON_SIZE_DP)
+                    holder.iconView.layoutParams = params
+                }
+                // The theme's ripple would be too faint on the raised surface; each theme has its own.
+                holder.setBackground(RippleDrawable(ColorStateList.valueOf(color(SlR.color.sl_ripple_surface)), null,
                     Color.WHITE.toDrawable()))
             },
         )
@@ -84,7 +84,8 @@ internal object AgentMenu {
         return ceil(longest).toInt() + AgentUi.dp(context, ITEM_CHROME_DP)
     }
 
-    private const val TITLE_SIZE_SP = 14.5f
+    private const val TITLE_SIZE_SP = 14f
+    private const val ICON_SIZE_DP = 20
     /** An item's paddings and icon around its title. */
     private const val ITEM_CHROME_DP = 66
 }

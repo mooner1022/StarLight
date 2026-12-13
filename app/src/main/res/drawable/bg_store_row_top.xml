@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The first row of a list card: its top edge and corners; the card goes on below. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF"/>
+            <corners android:topLeftRadius="@dimen/sl_radius_md" android:topRightRadius="@dimen/sl_radius_md" android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_surface"/>
+            <corners android:topLeftRadius="@dimen/sl_radius_md" android:topRightRadius="@dimen/sl_radius_md" android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp"/>
+        </shape>
+    </item>
+    <item android:bottom="-2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000"/>
+            <corners android:topLeftRadius="@dimen/sl_radius_md" android:topRightRadius="@dimen/sl_radius_md" android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
+        </shape>
+    </item>
+</ripple>

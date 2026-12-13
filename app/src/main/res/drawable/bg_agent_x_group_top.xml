@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The first row of a card made of stacked rows. The card's outline carries on below the row and is cut off there. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/white"/>
+            <corners android:topLeftRadius="@dimen/sl_radius_md" android:topRightRadius="@dimen/sl_radius_md"/>
+        </shape>
+    </item>
+    <item>
+        <layer-list>
+            <item android:bottom="-40dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/sl_surface"/>
+                    <corners android:radius="@dimen/sl_radius_md"/>
+                    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

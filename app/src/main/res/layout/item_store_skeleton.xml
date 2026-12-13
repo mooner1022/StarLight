@@ -1,48 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A plugin's row while the list loads. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="10dp"
-    android:background="@drawable/bg_store_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="14dp">
+    android:paddingHorizontal="@dimen/sl_row_pad"
+    android:paddingVertical="12dp">
 
     <View
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:background="@drawable/bg_store_icon"
-        android:backgroundTint="@color/store_skeleton"/>
+        android:backgroundTint="@color/sl_fill_2"/>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="14dp"
+        android:layout_marginHorizontal="@dimen/sl_row_gap"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <View
             style="@style/StoreSkeleton"
             android:layout_width="110dp"
-            android:layout_height="14dp"/>
+            android:layout_height="13dp"/>
 
         <View
             style="@style/StoreSkeleton"
             android:layout_width="match_parent"
             android:layout_height="10dp"
-            android:layout_marginTop="9dp"/>
+            android:layout_marginTop="8dp"/>
 
         <View
             style="@style/StoreSkeleton"
             android:layout_width="80dp"
             android:layout_height="10dp"
-            android:layout_marginTop="7dp"/>
+            android:layout_marginTop="6dp"/>
     </LinearLayout>
 
     <View
         android:layout_width="72dp"
-        android:layout_height="34dp"
-        android:background="@drawable/bg_store_gold_pill"
-        android:backgroundTint="@color/store_skeleton"/>
+        android:layout_height="@dimen/sl_btn_height_sm"
+        android:background="@drawable/bg_sl_btn_secondary_sm"
+        android:backgroundTint="@color/sl_fill_2"/>
 </LinearLayout>

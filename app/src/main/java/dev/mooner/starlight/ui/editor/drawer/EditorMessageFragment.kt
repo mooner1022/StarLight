@@ -51,6 +51,8 @@ class EditorMessageFragment : Fragment() {
         binding.rvEditorMessage.apply {
             layoutManager = LinearLayoutManager(activity)
             adapter = fastAdapter
+            // The problems scroll inside their rounded panel and are cut at the panel's edge.
+            (parent as View).clipToOutline = true
         }
         fastAdapter.onClickListener = { _, _, item, _ ->
             val annotation = item.annotation

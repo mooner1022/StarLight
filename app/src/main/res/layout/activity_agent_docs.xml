@@ -5,25 +5,21 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/agent_bg"
+    android:background="@color/sl_canvas"
     android:orientation="vertical">
 
+    <!-- The page's bar on the canvas: back, the title and what the page is. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/sl_row_min_height"
         android:orientation="horizontal"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="4dp">
+        android:paddingHorizontal="4dp">
 
         <ImageButton
             android:id="@+id/back"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back"
-            android:src="@drawable/ic_round_arrow_left_24"
-            app:tint="@color/agent_text"/>
+            style="@style/AgentXBack"/>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -33,26 +29,24 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/SL.Text.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/wantedsans_bold"
-                android:text="@string/agent_docs_title"
-                android:textColor="@color/agent_text"
-                android:textSize="18sp"/>
+                android:text="@string/agent_docs_title"/>
 
             <TextView
+                style="@style/SL.Text.Sub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/wantedsans_regular"
-                android:text="@string/agent_docs_subtitle"
-                android:textColor="@color/agent_text_muted"
-                android:textSize="12.5sp"/>
+                android:text="@string/agent_docs_subtitle"/>
         </LinearLayout>
     </LinearLayout>
 
+    <!-- The kinds of doc, as chips put here by the code. -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipToPadding="false"
         android:overScrollMode="never"
         android:scrollbars="none">
 
@@ -61,14 +55,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingBottom="10dp"/>
+            android:paddingHorizontal="@dimen/sl_gutter"
+            android:paddingTop="4dp"
+            android:paddingBottom="12dp"/>
     </HorizontalScrollView>
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/agent_border"/>
+        android:layout_height="@dimen/sl_stroke"
+        android:background="@color/sl_line"/>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -81,25 +76,27 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
+            android:paddingHorizontal="@dimen/sl_gutter"
             android:paddingBottom="16dp"/>
 
         <ProgressBar
             android:id="@+id/progress"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_gravity="center"
-            android:indeterminateTint="@color/agent_accent"/>
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_gravity="top"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/sl_gold_primary"/>
 
         <TextView
             android:id="@+id/message"
+            style="@style/SL.Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:fontFamily="@font/wantedsans_regular"
             android:gravity="center"
             android:padding="24dp"
-            android:textColor="@color/agent_text_muted"
-            android:textSize="13.5sp"
+            android:textColor="@color/sl_text_2"
             android:visibility="gone"/>
     </FrameLayout>
 </LinearLayout>

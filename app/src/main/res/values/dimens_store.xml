@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The spotlight's card: an icon beside a label, a headline of up to two lines and a caption. -->
+    <dimen name="store_featured_height">116dp</dimen>
+</resources>

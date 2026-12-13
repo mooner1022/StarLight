@@ -12,6 +12,7 @@ import android.widget.TableRow
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import io.noties.markwon.Markwon
 
@@ -108,8 +109,15 @@ internal object MarkdownBlocks {
     }
 }
 
-/** Renders Markdown into a vertical container, reusing the views already there when the shape stays the same. */
-internal class MarkdownRenderer(private val context: Context, private val markwon: Markwon) {
+/**
+ * Renders Markdown into a vertical container, reusing the views already there when the shape stays the same. Prose is
+ * [textSizeSp] big: a reply in the chat is read at 15, a doc or a file's preview at 14.
+ */
+internal class MarkdownRenderer(
+    private val context: Context,
+    private val markwon: Markwon,
+    private val textSizeSp: Float = 15f,
+) {
 
     private val font = ResourcesCompat.getFont(context, R.font.wantedsans_regular)
     private val boldFont = ResourcesCompat.getFont(context, R.font.wantedsans_bold)
@@ -147,10 +155,11 @@ internal class MarkdownRenderer(private val context: Context, private val markwo
     private fun textView() = TextView(context).apply {
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         typeface = font
-        textSize = 15f
+        textSize = textSizeSp
+        includeFontPadding = false
         setLineSpacing(AgentUi.dp(context, 4).toFloat(), 1f)
-        setTextColor(ContextCompat.getColor(context, R.color.agent_text))
-        setLinkTextColor(ContextCompat.getColor(context, R.color.agent_accent))
+        setTextColor(ContextCompat.getColor(context, SlR.color.sl_text_1))
+        setLinkTextColor(ContextCompat.getColor(context, SlR.color.sl_text_gold))
         movementMethod = LinkMovementMethod.getInstance()
     }
 
@@ -169,17 +178,18 @@ internal class MarkdownRenderer(private val context: Context, private val markwo
         }
         fun row(cells: List<String>, header: Boolean) = TableRow(context).apply {
             if (header)
-                setBackgroundColor(ContextCompat.getColor(context, R.color.agent_surface_alt))
+                setBackgroundColor(ContextCompat.getColor(context, SlR.color.sl_fill_1))
             cells.forEachIndexed { column, cell ->
                 addView(TextView(context).apply {
                     if (column < cells.lastIndex)
                         setBackgroundResource(R.drawable.bg_agent_table_cell)
                     typeface = if (header) boldFont else font
                     textSize = 13.5f
+                    includeFontPadding = false
                     maxWidth = AgentUi.dp(context, MAX_CELL_WIDTH_DP)
                     gravity = table.aligns.getOrElse(column) { Gravity.START }
-                    setTextColor(ContextCompat.getColor(context, R.color.agent_text))
-                    setPadding(AgentUi.dp(context, 12), AgentUi.dp(context, 8), AgentUi.dp(context, 12), AgentUi.dp(context, 8))
+                    setTextColor(ContextCompat.getColor(context, SlR.color.sl_text_1))
+                    setPadding(AgentUi.dp(context, 12), AgentUi.dp(context, 9), AgentUi.dp(context, 12), AgentUi.dp(context, 9))
                     markwon.setMarkdown(this, cell.ifEmpty { " " })
                 })
             }

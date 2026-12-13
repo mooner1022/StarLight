@@ -19,6 +19,7 @@ import dev.mooner.starlight.plugincore.widget.WidgetSpan
 import dev.mooner.starlight.plugincore.widget.WidgetSpanSpec
 import dev.mooner.starlight.ui.home.WidgetEditDecoration.Handle
 import dev.mooner.starlight.utils.getColorCompat
+import dev.mooner.configdsl.R as SlR
 import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -188,9 +189,9 @@ class WidgetGridLayout @JvmOverloads constructor(
             ?: WidgetEditDecoration(
                 density = density,
                 cornerRadius = resources.getDimension(R.dimen.card_radius),
-                accentColor = context.getColorCompat(R.color.main_dark),
-                outlineColor = context.getColorCompat(R.color.text_sub),
-                handleStrokeColor = context.getColorCompat(R.color.cardview),
+                accentColor = context.getColorCompat(SlR.color.sl_gold_deep),
+                outlineColor = context.getColorCompat(SlR.color.sl_text_3),
+                handleStrokeColor = context.getColorCompat(SlR.color.sl_surface),
             ).also { view.foreground = it }
         decoration.isSelected = view === selected
         decoration.handles = handlesOf(view)

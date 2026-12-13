@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The navigation shell: the floating bottom bar of a narrow window, the rail of a wide one, and the rhythm of both. -->
+<resources>
+    <!-- Where the bar or the rail takes its tabs from: a menu of ids, icons and titles. -->
+    <declare-styleable name="ShellNavigation">
+        <attr name="shellMenu" format="reference"/>
+    </declare-styleable>
+
+    <!-- The rail's first item, the one that folds it open and shut. -->
+    <item name="buttonExpandMenu" type="id"/>
+
+    <!-- Bottom bar: it floats this far from the sides and from the bottom of the window. -->
+    <dimen name="shell_bar_margin_horizontal">8dp</dimen>
+    <dimen name="shell_bar_margin_bottom">8dp</dimen>
+    <!-- What a page leaves clear at its bottom for the bar: the bar, the margin under it and a gap above it. -->
+    <dimen name="shell_bar_clearance">72dp</dimen>
+
+    <!-- Bottom bar tabs. An idle tab is its icon with this padding either side; an open one adds its label. -->
+    <dimen name="shell_tab_pad_idle">10dp</dimen>
+    <dimen name="shell_tab_pad_start">11dp</dimen>
+    <dimen name="shell_tab_pad_end">14dp</dimen>
+    <dimen name="shell_tab_label_gap">6dp</dimen>
+    <dimen name="shell_tab_label_shift">5dp</dimen>
+    <dimen name="shell_tab_label_max">64dp</dimen>
+    <!-- The narrowest an idle tab is squeezed to when the bar runs out of room. -->
+    <dimen name="shell_tab_min_width">40dp</dimen>
+    <dimen name="shell_tab_label_size">12.5sp</dimen>
+    <item name="shell_tab_press_scale" format="float" type="dimen">0.95</item>
+    <item name="shell_tab_icon_scale" format="float" type="dimen">1.05</item>
+
+    <!-- Rail: full-height docked at the start edge, 48dp touch pills centered in the thumb zone. -->
+    <dimen name="shell_rail_margin">0dp</dimen>
+    <dimen name="shell_rail_pad_h">12dp</dimen>
+    <dimen name="shell_rail_pad_v">14dp</dimen>
+    <dimen name="shell_rail_item_gap">@dimen/sl_rail_item_gap</dimen>
+    <dimen name="shell_rail_item_pad">13dp</dimen>
+    <dimen name="shell_rail_icon_gap">12dp</dimen>
+    <dimen name="shell_rail_label_shift">6dp</dimen>
+    <dimen name="shell_rail_label_size">13.5sp</dimen>
+    <item name="shell_rail_icon_scale" format="float" type="dimen">1.06</item>
+    <!-- The window width, in dp, from which the rail starts open. -->
+    <integer name="shell_rail_open_from_dp">840</integer>
+
+    <!-- Motion that has no token of its own. The rail's width takes sl_dur_sheet and a tab's pill sl_dur_nav. -->
+    <dimen name="shell_content_rise">4dp</dimen>
+    <integer name="shell_dur_content">190</integer>
+    <integer name="shell_dur_label_fade">180</integer>
+    <integer name="shell_dur_label_shift">240</integer>
+    <!-- When the rail opens, each label follows the one above it: the first tab by 20ms, then 15ms more each. -->
+    <integer name="shell_label_stagger_first">20</integer>
+    <integer name="shell_label_stagger_step">15</integer>
+</resources>

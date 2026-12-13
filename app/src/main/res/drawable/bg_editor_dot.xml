@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A status dot; amber until a view tints it. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="@android:color/white"/>
+    <solid android:color="@color/sl_attn_dot"/>
 </shape>

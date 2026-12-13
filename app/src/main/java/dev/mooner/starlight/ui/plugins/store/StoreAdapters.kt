@@ -65,8 +65,30 @@ private fun View.dp(value: Int): Int =
 
 sealed interface StoreListItem {
     data class Header(val id: String, val name: String, val count: Int) : StoreListItem
-    data class Row(val plugin: StorePlugin) : StoreListItem
+    /** [place] is where the row sits in its list card, which gives it the card's edges. */
+    data class Row(val plugin: StorePlugin, val place: Place = Place.SINGLE) : StoreListItem
+
+    /** A row's place among the rows that share its list card. */
+    enum class Place(@DrawableRes val background: Int, val isLast: Boolean) {
+        SINGLE(R.drawable.bg_store_row_single, true),
+        TOP(R.drawable.bg_store_row_top, false),
+        MIDDLE(R.drawable.bg_store_row_middle, false),
+        BOTTOM(R.drawable.bg_store_row_bottom, true);
+
+        companion object {
+            fun of(index: Int, count: Int): Place = when {
+                count == 1         -> SINGLE
+                index == 0         -> TOP
+                index == count - 1 -> BOTTOM
+                else               -> MIDDLE
+            }
+        }
+    }
 }
+
+/** Rows that form one list card, each with its place in it. */
+internal fun List<StorePlugin>.toRows(): List<StoreListItem.Row> =
+    mapIndexed { index, plugin -> StoreListItem.Row(plugin, StoreListItem.Place.of(index, size)) }
 
 class StorePluginAdapter(
     private val onClick: (StorePlugin, View) -> Unit,
@@ -116,7 +138,7 @@ class StorePluginAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
             is StoreListItem.Header -> (holder as HeaderHolder).bind(item, position)
-            is StoreListItem.Row    -> (holder as Holder).bind(item.plugin)
+            is StoreListItem.Row    -> (holder as Holder).bind(item.plugin, item.place)
         }
     }
 
@@ -124,14 +146,15 @@ class StorePluginAdapter(
         with(binding) {
             name.text = header.name
             count.text = header.count.toString()
-            root.updatePadding(top = root.dp(if (position == 0) 6 else 18))
+            root.updatePadding(top = root.dp(if (position == 0) 4 else 18))
         }
     }
 
-    private fun Holder.bind(plugin: StorePlugin) {
+    private fun Holder.bind(plugin: StorePlugin, place: StoreListItem.Place) {
         val context = itemView.context
         with(binding) {
-            card.transitionName = "store_row_${plugin.id}"
+            card.setBackgroundResource(place.background)
+            divider.visibility = if (place.isLast) View.INVISIBLE else View.VISIBLE
             icon.loadStoreImage(plugin.icon)
             name.text = plugin.name
             verified.visibility = if (plugin.isVerified) View.VISIBLE else View.GONE
@@ -172,12 +195,24 @@ class StorePluginAdapter(
 
 class StoreFeaturedAdapter(
     private val onClick: (StorePlugin, View) -> Unit,
+    private val onInstall: (StorePlugin) -> Unit,
+    private val onCompleted: (View) -> Unit,
 ) : RecyclerView.Adapter<StoreFeaturedAdapter.Holder>() {
 
     class Holder(val binding: ItemStoreFeaturedBinding) : RecyclerView.ViewHolder(binding.root)
 
     private var items: List<Pair<StoreFeature, StorePlugin>> = emptyList()
     private var index: StoreIndex? = null
+
+    var installStates: Map<String, StoreInstallState> = emptyMap()
+        set(value) {
+            val old = field
+            field = value
+            items.forEachIndexed { position, (_, plugin) ->
+                if (old[plugin.id] != value[plugin.id])
+                    notifyItemChanged(position, PAYLOAD_STATE)
+            }
+        }
 
     fun submit(index: StoreIndex) {
         if (this.index === index)
@@ -193,25 +228,41 @@ class StoreFeaturedAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val binding = ItemStoreFeaturedBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        val fadeDistance = binding.root.dp(72).toFloat()
         binding.iconFrame.clipToOutline = true
-        binding.mask.setOnMaskChangedListener { mask ->
-            binding.text.translationX = mask.left
-            binding.text.alpha = 1f - (mask.left / fadeDistance).coerceIn(0f, 1f)
-        }
+        binding.install.compact = true
+        binding.install.onCompleted = onCompleted
         return Holder(binding)
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
+        if (PAYLOAD_STATE in payloads)
+            holder.bindState(items[position].second, animate = true)
+        else
+            super.onBindViewHolder(holder, position, payloads)
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val (feature, plugin) = items[position]
         with(holder.binding) {
-            mask.transitionName = "store_featured_${plugin.id}"
             icon.loadStoreImage(plugin.icon)
             category.text = index?.categoryName(plugin.category)
             headline.text = feature.headline.get()
             caption.text = "${plugin.name} · ${plugin.authorNames()}"
             mask.setOnClickListener { onClick(plugin, mask) }
+            install.setOnClickListener { onInstall(plugin) }
         }
+        holder.bindState(plugin, animate = false)
+    }
+
+    private fun Holder.bindState(plugin: StorePlugin, animate: Boolean) {
+        val state = installStates[plugin.id]
+        binding.install.visibility = if (state == null) View.GONE else View.VISIBLE
+        if (state != null)
+            binding.install.setState(state, animate)
+    }
+
+    private companion object {
+        const val PAYLOAD_STATE = "state"
     }
 }
 

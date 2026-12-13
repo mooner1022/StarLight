@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ring over a screenshot, with the ripple of pressing it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/sl_radius_sm"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_ring"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/bg_sl_row"/>
+</layer-list>

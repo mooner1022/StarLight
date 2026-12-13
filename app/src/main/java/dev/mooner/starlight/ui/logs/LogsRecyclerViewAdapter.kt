@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.ColorStateList
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
@@ -12,16 +13,13 @@ import android.view.ViewGroup
 import androidx.core.text.toSpannable
 import androidx.recyclerview.widget.RecyclerView
 import dev.mooner.configdsl.utils.PeekType
-import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.CardLogBinding
 import dev.mooner.starlight.plugincore.logger.LogData
-import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.plugincore.utils.TimeUtils
-import dev.mooner.starlight.plugincore.utils.color
-import dev.mooner.starlight.plugincore.utils.isNightMode
 import dev.mooner.starlight.utils.peek
 import java.text.SimpleDateFormat
 import java.util.*
+import dev.mooner.configdsl.R as SlR
 
 class LogsRecyclerViewAdapter
     : RecyclerView.Adapter<LogsRecyclerViewAdapter.LogsViewHolder>() {
@@ -149,18 +147,10 @@ class LogsRecyclerViewAdapter
             val context = binding.root.context
 
             binding.setViewByType(viewType)
-            val color = when(data.type) {
-                LogType.INFO -> R.color.log_info
-                LogType.DEBUG -> R.color.log_debug
-                LogType.WARN -> R.color.log_warn
-                LogType.ERROR -> R.color.log_error
-                LogType.CRITICAL -> R.color.log_critical
-                LogType.VERBOSE -> R.color.log_verbose
-            }.let(context::getColor)
+            val color = context.getColor(data.type.colorRes())
             when(viewType) {
                 LogItem.ViewType.NORMAL ->
                     with(binding) {
-                        //logInfoColor.setCardBackgroundColor(color)
                         logTitleText.setTextColor(color)
                         logTitleText.text = data.tag ?: data.type.name
                         logContentText.text = data.message
@@ -168,11 +158,8 @@ class LogsRecyclerViewAdapter
                     }
                 LogItem.ViewType.TEXT ->
                     with(binding) {
-                        val tagColor = if (isNightMode(context))
-                            color { "#757575" }
-                        else
-                            color { "#A3A3A3" }
-                        textModeStateIndicator.setBackgroundColor(color)
+                        val tagColor = context.getColor(SlR.color.sl_text_3)
+                        textModeStateIndicator.backgroundTintList = ColorStateList.valueOf(color)
                         val tag = "%s %s%s:"
                             .format(data.type.name.substring(0, 1),
                                 TimeUtils.formatMillis(data.millis, "HH:mm:ss.SSS"), data.tag?.let { " - $it" }.orEmpty())

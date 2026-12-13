@@ -8,82 +8,70 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.cardview.widget.CardView
+    <!-- A card on the first layer: what is being made, and the field for its name. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/card_margin_horizontal"
         android:layout_marginEnd="@dimen/card_margin_horizontal"
-        app:cardBackgroundColor="@color/cardview"
-        app:cardCornerRadius="@dimen/card_radius"
-        app:cardElevation="0dp"
-        app:cardMaxElevation="0dp" app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        android:background="@drawable/bg_sl_card"
+        android:minHeight="80dp"
+        android:padding="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/sl_row_icon"
+            android:layout_height="@dimen/sl_row_icon"
+            android:importantForAccessibility="no"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_sl_add"
+            app:tint="@color/sl_text_2"/>
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/SL.RowTitle.Plain"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="80dp">
+            android:layout_marginStart="@dimen/sl_row_gap"
+            android:text="@string/editor_new_file_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/icon"
+            app:layout_constraintTop_toTopOf="parent"/>
 
-            <ImageView
-                android:id="@+id/icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="16dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/ic_round_add_24"/>
+        <TextView
+            android:id="@+id/description"
+            style="@style/SL.RowBody"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sl_row_gap"
+            android:layout_marginTop="2dp"
+            android:text="@string/editor_new_file_desc"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/icon"
+            app:layout_constraintTop_toBottomOf="@+id/title"/>
 
-            <TextView
-                android:id="@+id/title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginEnd="8dp"
-                android:ellipsize="end"
-                android:fontFamily="@font/nanumsquare_round_extrabold"
-                android:maxLines="1"
-                android:text="@string/editor_new_file_title"
-                android:textSize="14sp"
-                app:layout_constraintBottom_toTopOf="@+id/description"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/icon"
-                app:layout_constraintTop_toTopOf="parent"/>
+        <EditText
+            android:id="@+id/edit_file_name"
+            style="@style/SL.Input"
+            android:layout_width="0dp"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/maple_mono_nl_regular"
+            android:importantForAutofill="no"
+            android:inputType="textPersonName"
+            android:textSize="13sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/description"
+            tools:ignore="LabelFor"/>
 
-            <TextView
-                android:id="@+id/description"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:fontFamily="@font/nanumsquare_round_light"
-                android:text="@string/editor_new_file_desc"
-                android:visibility="visible"
-                app:layout_constraintBottom_toTopOf="@+id/edit_file_name"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/icon"/>
-
-            <EditText
-                android:id="@+id/edit_file_name"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="32dp"
-                android:layout_marginBottom="8dp"
-                android:ems="10"
-                android:fontFamily="sans-serif"
-                android:importantForAutofill="no"
-                android:inputType="textPersonName"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/icon"/>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </androidx.cardview.widget.CardView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

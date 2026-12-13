@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What marks the open tab of the bar or the rail: a soft gold pill, as round as it is tall. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_gold_soft"/>
+    <corners android:radius="@dimen/sl_radius_pill"/>
+</shape>

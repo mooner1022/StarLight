@@ -1,91 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Section titles carry a small gold star, a motif from the plugin store. -->
-    <style name="AgentSectionTitle">
+    <!-- Over a group: its name in the muted ink, with nothing in front of it. -->
+    <style name="AgentSectionTitle" parent="SL.SectionLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:drawablePadding">8dp</item>
-        <item name="android:fontFamily">@font/wantedsans_bold</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:textColor">@color/agent_text</item>
-        <item name="android:textSize">17sp</item>
-        <item name="drawableStartCompat">@drawable/ic_store_sparkle_small</item>
     </style>
 
-    <style name="AgentSectionBody">
+    <style name="AgentSectionBody" parent="SL.SectionNote">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">4dp</item>
-        <item name="android:fontFamily">@font/wantedsans_regular</item>
-        <item name="android:lineSpacingExtra">2dp</item>
-        <item name="android:textColor">@color/agent_text_muted</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:layout_marginTop">2dp</item>
     </style>
 
-    <style name="AgentRowTitle">
+    <!-- A row's name is regular, so that its value and its switch lead. -->
+    <style name="AgentRowTitle" parent="SL.RowTitle.Plain">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/wantedsans_medium</item>
-        <item name="android:textColor">@color/agent_text</item>
-        <item name="android:textSize">14.5sp</item>
     </style>
 
-    <style name="AgentRowBody">
+    <style name="AgentRowBody" parent="SL.RowBody">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
-        <item name="android:fontFamily">@font/wantedsans_regular</item>
-        <item name="android:textColor">@color/agent_text_faint</item>
-        <item name="android:textSize">12.5sp</item>
     </style>
 
+    <!-- The hairline between two rows of a group. -->
     <style name="AgentDivider">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">1dp</item>
-        <item name="android:layout_marginHorizontal">16dp</item>
-        <item name="android:layout_marginVertical">4dp</item>
-        <item name="android:background">@color/agent_border</item>
+        <item name="android:layout_height">@dimen/sl_stroke</item>
+        <item name="android:layout_marginHorizontal">@dimen/sl_row_pad</item>
+        <item name="android:background">@color/sl_line</item>
     </style>
 
-    <style name="AgentField">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">48dp</item>
+    <style name="AgentField" parent="SL.Input">
         <item name="android:layout_marginTop">6dp</item>
-        <item name="android:background">@drawable/bg_agent_chip_outline</item>
-        <item name="android:fontFamily">@font/wantedsans_regular</item>
         <item name="android:importantForAutofill">no</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:paddingHorizontal">16dp</item>
-        <item name="android:textColor">@color/agent_text</item>
-        <item name="android:textColorHint">@color/agent_text_faint</item>
-        <item name="android:textSize">14sp</item>
     </style>
 
-    <!-- The small pill buttons under a file or project card. -->
-    <style name="AgentCardAction">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">34dp</item>
+    <!-- The small buttons under a file or project card. -->
+    <style name="AgentCardAction" parent="SL.Btn.Secondary.Sm">
         <item name="android:layout_marginEnd">6dp</item>
-        <item name="android:background">@drawable/bg_agent_card_action</item>
         <item name="android:drawablePadding">5dp</item>
-        <item name="android:fontFamily">@font/wantedsans_medium</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">11dp</item>
-        <item name="android:paddingEnd">13dp</item>
-        <item name="android:textColor">@color/agent_text</item>
-        <item name="android:textSize">12.5sp</item>
-        <item name="drawableTint">@color/agent_accent</item>
+        <item name="android:paddingStart">@dimen/sl_btn_pad_start_icon_sm</item>
     </style>
 
-    <!-- A row of the add sheet: a label on the left, its value and a chevron on the right. -->
+    <!-- A row of a sheet: a label at the start, its value and a chevron at the end. -->
     <style name="AgentSheetRow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:background">@drawable/bg_sl_row</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:minHeight">54dp</item>
         <item name="android:orientation">horizontal</item>
-        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingStart">@dimen/sl_row_pad</item>
+        <item name="android:paddingEnd">@dimen/sl_row_pad</item>
+    </style>
+
+    <!-- Over a block of an opened step: "Changes", "Output". -->
+    <style name="AgentStepCaption" parent="SL.Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textColor">@color/sl_text_3</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- A block of an opened step: arguments, output, or a change. -->
+    <style name="AgentStepCode" parent="SL.Text.Code">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:textIsSelectable">true</item>
+        <item name="android:textSize">11.5sp</item>
     </style>
 </resources>

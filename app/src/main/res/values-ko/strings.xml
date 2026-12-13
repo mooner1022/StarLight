@@ -85,6 +85,19 @@
     <string name="new_project_step_events">사용할 이벤트를 골라 주세요</string>
     <string name="new_project_step_config">%s 설정</string>
     <string name="new_project_step_config_description">이 프로젝트에 적용돼요. 나중에 프로젝트 설정에서 바꿀 수 있어요.</string>
+    <string name="new_project_step_icon">아이콘을 골라 주세요</string>
+    <string name="new_project_step_icon_description">목록에서 프로젝트를 알아보는 표시예요. 나중에 프로젝트 설정에서 바꿀 수 있어요.</string>
+    <string name="project_config_icon_title">아이콘 변경</string>
+    <string name="project_config_icon_message">목록에서 이 프로젝트를 알아보는 아이콘과 색이에요.</string>
+    <string name="project_config_icon_done">아이콘을 바꿨어요.</string>
+    <string name="project_icon_letter">이름 첫 글자</string>
+    <string name="project_icon_color_gold">금색</string>
+    <string name="project_icon_color_green">초록</string>
+    <string name="project_icon_color_blue">파랑</string>
+    <string name="project_icon_color_purple">보라</string>
+    <string name="project_icon_color_gray">회색</string>
+    <string name="project_icon_color_custom">다른 색 고르기</string>
+    <string name="project_icon_color_title">아이콘 색</string>
     <string name="next">다음</string>
     <string name="previous">이전</string>
     <string name="project_create_failed">프로젝트 %s 생성 실패</string>
@@ -218,7 +231,6 @@
         <item quantity="other">%d개 항목</item>
     </plurals>
     <string name="subtitle_plugins_issues">%1$d개 설치됨 · %2$d개 확인 필요</string>
-    <string name="plugin_store">스토어</string>
     <string name="plugin_install">설치</string>
     <string name="plugin_search_hint">플러그인 검색</string>
     <string name="plugin_search_empty">일치하는 플러그인이 없어요.</string>
@@ -265,6 +277,10 @@
     <string name="plugin_setup_error">플러그인이 설정을 처리하다 오류가 났어요: %s</string>
     <string name="plugin_setup_completed">%s 설정을 마쳤어요.</string>
     <string name="plugin_install_title">플러그인 설치</string>
+    <string name="plugin_install_from_store">플러그인 저장소에서 찾기</string>
+    <string name="plugin_install_from_store_description">플러그인을 둘러보고 바로 설치해요.</string>
+    <string name="plugin_install_from_file">.slp 파일로 설치</string>
+    <string name="plugin_install_from_file_description">가지고 있는 플러그인 파일을 골라 설치해요.</string>
     <string name="plugin_install_new">새로 설치해요.</string>
     <string name="plugin_install_update">%1$s → %2$s 버전으로 업데이트해요.</string>
     <string name="plugin_install_reinstall">같은 버전(%s)을 다시 설치해요.</string>

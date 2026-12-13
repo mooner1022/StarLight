@@ -12,6 +12,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import coil.transform.RoundedCornersTransformation
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.plugincore.config.GlobalConfig
 import dev.mooner.starlight.plugincore.event.EventHandler
@@ -70,18 +71,18 @@ class TabViewAdapter(
                     }
                 }
                 ?: if (session.language in PLAIN_LANGUAGES)
-                    holder.fileIcon.loadWithTint(dev.mooner.configdsl.R.drawable.ic_round_file_24, null).also {
+                    holder.fileIcon.loadWithTint(SlR.drawable.ic_sl_file, null).also {
                         holder.fileIcon.imageTintList = ColorStateList.valueOf(textColor)
                     }
                 else
-                    holder.fileIcon.loadWithTint(R.drawable.ic_round_code_24, R.color.main_bright)
+                    holder.fileIcon.loadWithTint(SlR.drawable.ic_sl_file_code, SlR.color.sl_gold_deep)
 
         val isSelected = position == selectedIndex
         holder.fileName.text = getUniqueFileName(session.fileName)
         holder.fileName.setTextColor(textColor)
-        holder.fileName.alpha = if (isSelected) 1f else 0.7f
+        holder.fileName.alpha = if (isSelected) 1f else 0.6f
         holder.dirtyDot.visibility = if (session.isUpdated) View.VISIBLE else View.GONE
-        holder.dirtyDot.backgroundTintList = ColorStateList.valueOf(textColor)
+        holder.dirtyDot.backgroundTintList = ColorStateList.valueOf(context.getColor(SlR.color.sl_attn_dot))
         holder.indicator.visibility = if (isSelected) View.VISIBLE else View.GONE
         holder.itemView.setBackgroundColor(if (isSelected) selectedOverlay else Color.TRANSPARENT)
 
@@ -91,7 +92,7 @@ class TabViewAdapter(
             else
                 View.GONE
         holder.closeButton.imageTintList = ColorStateList.valueOf(textColor)
-        holder.content.updatePadding(right = if (holder.closeButton.isVisible) dp(2) else dp(12))
+        holder.content.updatePadding(right = if (holder.closeButton.isVisible) dp(2) else dp(10))
 
         holder.closeButton.setOnClickListener {
             val index = sessions.indexOf(session)

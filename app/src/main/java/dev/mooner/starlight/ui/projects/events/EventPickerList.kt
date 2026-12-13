@@ -90,6 +90,8 @@ internal class EventPickerList(
 
     private fun buildSection(source: EventSource, available: List<EventItem>, unavailable: List<EventItem>): Section {
         val binding = ItemEventSourceBinding.inflate(inflater, container, true)
+        // The group's rows are clipped to its rounded corners.
+        binding.card.clipToOutline = true
         binding.name.text = source.name
         binding.icon.loadEventSourceIcon(source.id)
         binding.selectAll.contentDescription = context.getString(R.string.event_picker_select_all, source.name)
@@ -145,6 +147,8 @@ internal class EventPickerList(
                     context.getString(R.string.event_picker_auto_all)
                 row.isEnabled = canSet
                 toggle.isEnabled = canSet
+                // A row that can't be changed is dimmed, as a setting that depends on another is.
+                row.alpha = if (canSet) 1f else DISABLED_ALPHA
                 row.setOnClickListener {
                     change { entries.setAutomatic(source.id, !entries.isAutomatic(source.id)) }
                 }
@@ -185,6 +189,7 @@ internal class EventPickerList(
         ItemEventNoteBinding.inflate(inflater, container, true).root.text =
             context.getString(R.string.event_picker_unknown_description)
         val card = ItemEventSourceBinding.inflate(inflater, container, true)
+        card.card.clipToOutline = true
         card.header.isVisible = false
         card.card.isVisible = true
         for (entry in unknown)
@@ -207,8 +212,12 @@ internal class EventPickerList(
 
     private fun refresh() {
         for (section in sections) {
-            for (row in section.rows)
-                row.binding.checkbox.isChecked = entries.isAllowed(row.item.id)
+            for (row in section.rows) {
+                val isAllowed = entries.isAllowed(row.item.id)
+                row.binding.checkbox.isChecked = isAllowed
+                // An event received has the soft gold surface.
+                row.binding.root.isSelected = isAllowed && isAvailable(row.item)
+            }
             val count = section.available.count { entries.isAllowed(it.id) }
             with(section.binding) {
                 this.count.text = "$count / ${section.available.size}"

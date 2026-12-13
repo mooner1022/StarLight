@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A check that shows only on a selected view (put it on an ImageView that duplicates its parent's state). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/ic_sl_check"/>
+    <item android:drawable="@color/transparent"/>
+</selector>

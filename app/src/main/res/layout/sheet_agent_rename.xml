@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What a sheet renaming a conversation holds: the name, and a way to have the model suggest one. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="4dp">
+    android:orientation="vertical">
 
     <EditText
         android:id="@+id/name"
@@ -28,8 +28,8 @@
             android:id="@+id/suggest"
             style="@style/AgentCardAction"
             android:text="@string/agent_rename_suggest"
-            app:drawableStartCompat="@drawable/ic_agent_sparkle"
-            app:drawableTint="@color/agent_gold"/>
+            app:drawableStartCompat="@drawable/ic_sl_sparkle"
+            app:drawableTint="@color/sl_text_gold"/>
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/suggesting"
@@ -39,7 +39,7 @@
             android:importantForAccessibility="no"
             android:indeterminate="true"
             android:visibility="gone"
-            app:indicatorColor="@color/agent_gold"
+            app:indicatorColor="@color/sl_gold_primary"
             app:indicatorSize="18dp"
             app:trackThickness="2dp"/>
     </LinearLayout>

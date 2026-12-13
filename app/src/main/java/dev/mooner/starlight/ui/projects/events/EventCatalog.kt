@@ -11,6 +11,7 @@ import android.widget.ImageView
 import coil.load
 import coil.size.Scale
 import coil.transform.RoundedCornersTransformation
+import dev.mooner.configdsl.R as ConfigR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.api.ApiLevel
@@ -100,7 +101,7 @@ internal fun ImageView.loadEventSourceIcon(source: String) {
     val iconFile = Session.pluginManager.getPluginById(source)
         ?.getAsset("icon.png")
         ?.takeIf { it.isFile }
-    load(iconFile ?: R.drawable.ic_round_plugins_24) {
+    load(iconFile ?: ConfigR.drawable.ic_sl_plugins) {
         scale(Scale.FIT)
         transformations(RoundedCornersTransformation(resources.getDimension(R.dimen.lang_icon_corner_radius)))
     }

@@ -1,56 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A file or a folder in the file tree: Maple Mono names behind 14dp line icons. The adapter indents it by depth. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="8dp"
-    android:foreground="?attr/selectableItemBackground"
+    android:layout_marginHorizontal="6dp"
+    android:foreground="@drawable/bg_sl_row"
     android:gravity="center_vertical"
     android:minHeight="40dp"
     android:orientation="horizontal"
-    android:paddingEnd="12dp">
+    android:paddingEnd="10dp">
 
     <ImageView
         android:id="@+id/arrowCollapse"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginStart="4dp"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="2dp"
         android:importantForAccessibility="no"
-        app:srcCompat="@drawable/ic_round_keyboard_arrow_down_24"
-        app:tint="@color/text_sub"/>
+        app:srcCompat="@drawable/ic_sl_chevron_down"
+        app:tint="@color/sl_text_3"/>
 
     <ImageView
         android:id="@+id/imageViewIcon"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginStart="4dp"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="6dp"
         android:importantForAccessibility="no"
-        app:srcCompat="@drawable/ic_round_code_24"/>
+        app:srcCompat="@drawable/ic_sl_file"/>
 
     <TextView
         android:id="@+id/textViewLabel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:ellipsize="middle"
-        android:fontFamily="@font/nanumsquare_neo_regular"
+        android:fontFamily="@font/maple_mono_nl_regular"
+        android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="@color/text"
-        android:textSize="14sp"
+        android:textColor="@color/sl_text_2"
+        android:textSize="13sp"
         tools:text="FILE_OR_DIR_NAME"/>
+
+    <View
+        android:id="@+id/dirtyDot"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_editor_dot"
+        android:contentDescription="@string/editor_unsaved_changes"
+        android:visibility="gone"/>
 
     <TextView
         android:id="@+id/textViewMeta"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:fontFamily="@font/nanumsquare_neo_regular"
+        android:fontFamily="@font/maple_mono_nl_regular"
+        android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="@color/text_sub"
-        android:textSize="12sp"
+        android:textColor="@color/sl_text_3"
+        android:textSize="11.5sp"
         tools:text="1.2 KB"/>
 
 </LinearLayout>

@@ -11,10 +11,10 @@
     <dimen name="editor_drawer_max_width">344dp</dimen>
     <dimen name="editor_drawer_width">328dp</dimen>
 
-    <dimen name="card_height">54dp</dimen>
-    <dimen name="card_radius">14dp</dimen>
+    <dimen name="card_height">56dp</dimen>
+    <dimen name="card_radius">@dimen/sl_radius_md</dimen>
     <dimen name="card_elevation">0dp</dimen>
-    <dimen name="card_margin_horizontal">14dp</dimen>
+    <dimen name="card_margin_horizontal">@dimen/sl_gutter</dimen>
     <dimen name="card_margin_vertical">20dp</dimen>
 
     <dimen name="title_margin_start">30dp</dimen>
@@ -32,11 +32,19 @@
 
     <dimen name="fragment_top_padding">20dp</dimen>
 
+    <!-- A page's title is centered where a main tab's is, so that it does not move when a page opens over a tab: the
+         tab's sits 110dp under the status bar, and a page's box is 40dp tall. Its subtitle and content follow the
+         tab's too. -->
+    <dimen name="page_title_margin_top">90dp</dimen>
+    <dimen name="page_subtitle_margin_top">-1dp</dimen>
+    <dimen name="page_subtitle_margin_bottom">26dp</dimen>
+
     <dimen name="debugroom_profile_corner_radius">14dp</dimen>
+    <dimen name="debugroom_sheet_margin">14dp</dimen>
 
-    <dimen name="lang_icon_corner_radius">6dp</dimen>
+    <dimen name="lang_icon_corner_radius">@dimen/sl_radius_xs</dimen>
 
-    <dimen name="widget_card_margin_horizontal">16dp</dimen>
+    <dimen name="widget_card_margin_horizontal">@dimen/sl_gutter</dimen>
     <dimen name="widget_padding_horizontal">0dp</dimen>
     <dimen name="widget_spacing">10dp</dimen>
     <dimen name="widget_cell_height">@dimen/card_height</dimen>
@@ -45,9 +53,9 @@
     <dimen name="widget_large_height">192dp</dimen>
     <dimen name="widget_xlarge_height">384dp</dimen>
 
-    <dimen name="button_height">52dp</dimen>
+    <dimen name="button_height">44dp</dimen>
     <dimen name="button_margin_horizontal">@dimen/widget_card_margin_horizontal</dimen>
-    <dimen name="button_corner_radius">18dp</dimen>
+    <dimen name="button_corner_radius">@dimen/sl_radius_btn</dimen>
 
     <dimen name="editor_chip_height">32dp</dimen>
 

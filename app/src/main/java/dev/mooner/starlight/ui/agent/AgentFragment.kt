@@ -5,16 +5,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.model.Part
 import dev.mooner.starlight.agent.model.RunState
@@ -24,6 +24,7 @@ import dev.mooner.starlight.agent.store.ConversationSummary
 import dev.mooner.starlight.databinding.FragmentAgentBinding
 import dev.mooner.starlight.databinding.ItemAgentConversationBinding
 import dev.mooner.starlight.databinding.ItemAgentMoreBinding
+import dev.mooner.starlight.databinding.ItemAgentSuggestionBinding
 import dev.mooner.starlight.ui.common.showSheet
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -50,7 +51,9 @@ class AgentFragment : Fragment() {
         _binding = FragmentAgentBinding.inflate(inflater, container, false)
         draftId = savedInstanceState?.getString(KEY_DRAFT)
         shownCount = savedInstanceState?.getInt(KEY_SHOWN, ConversationListing.PAGE) ?: ConversationListing.PAGE
-        binding.stars.brightness = 0.85f
+        // Rows are pressed up to the card's rounded corners.
+        binding.running.clipToOutline = true
+        binding.conversations.clipToOutline = true
 
         composer = Composer(
             binding = binding.composer,
@@ -134,10 +137,12 @@ class AgentFragment : Fragment() {
             addRow(binding.running, item, live[item.id])
 
         binding.conversations.removeAllViews()
+        binding.conversations.isVisible = page.others.isNotEmpty() || page.more > 0
         for (item in page.others)
             addRow(binding.conversations, item, null)
         // The older ones are kept and counted in the header; this is the way to them.
-        if (page.more > 0)
+        if (page.more > 0) {
+            addDivider(binding.conversations, inset = false)
             ItemAgentMoreBinding.inflate(layoutInflater, binding.conversations, true).root.apply {
                 text = resources.getQuantityString(R.plurals.agent_list_more, page.more, page.more)
                 setOnClickListener {
@@ -145,36 +150,61 @@ class AgentFragment : Fragment() {
                     render(summaries, live)
                 }
             }
+        }
         binding.empty.isVisible = summaries.isEmpty()
     }
 
     private fun addRow(parent: ViewGroup, item: ConversationSummary, run: LiveRun?) {
         val context = requireContext()
+        if (parent.childCount > 0)
+            addDivider(parent, inset = true)
         val row = ItemAgentConversationBinding.inflate(layoutInflater, parent, true)
         row.title.text = item.title
         row.preview.text = run?.let { AgentNotifier.phaseText(context, it) } ?: item.preview.ifEmpty { "…" }
         row.meta.text = listOfNotNull(AgentUi.relativeTime(context, item.updatedAt), item.project).joinToString(" · ")
-        val (label, color) = when {
-            run?.phase == LiveRun.Phase.APPROVAL || item.state == RunState.WAITING_APPROVAL -> R.string.agent_state_approval to R.color.agent_dusk
-            run != null                                                                     -> R.string.agent_state_running to R.color.agent_meteor
-            item.state == RunState.INTERRUPTED                                              -> R.string.agent_state_interrupted to R.color.agent_dusk
-            item.state == RunState.ERROR                                                    -> R.string.agent_state_error to R.color.agent_error
+        val state = when {
+            run?.phase == LiveRun.Phase.APPROVAL || item.state == RunState.WAITING_APPROVAL -> RowState.APPROVAL
+            run != null                                                                     -> RowState.RUNNING
+            item.state == RunState.INTERRUPTED                                              -> RowState.INTERRUPTED
+            item.state == RunState.ERROR                                                    -> RowState.ERROR
             // Stopped at the step limit: not finished, though nothing is working on it.
-            item.paused                                                                     -> R.string.agent_state_paused to R.color.agent_dusk
-            else                                                                            -> null to null
+            item.paused                                                                     -> RowState.PAUSED
+            else                                                                            -> null
         }
-        row.state.isVisible = label != null
-        if (label != null && color != null) {
-            row.state.setText(label)
-            row.state.setTextColor(ContextCompat.getColor(context, color))
+        row.state.isVisible = state != null
+        if (state != null) {
+            row.state.setText(state.label)
+            row.state.setBackgroundResource(state.surface)
+            row.state.setTextColor(ContextCompat.getColor(context, state.ink))
         }
         if (run != null)
-            row.icon.imageTintList = ContextCompat.getColorStateList(context, R.color.agent_meteor)
+            row.icon.imageTintList = ContextCompat.getColorStateList(context, SlR.color.sl_info)
         row.root.setOnClickListener { startActivity(AgentChatActivity.intent(context, item.id)) }
         row.root.setOnLongClickListener {
             showRowMenu(row.root, item)
             true
         }
+    }
+
+    /** The hairline between two rows of a list card; between conversations it starts where their text does. */
+    private fun addDivider(parent: ViewGroup, inset: Boolean) {
+        val context = requireContext()
+        parent.addView(View(context).apply { setBackgroundColor(ContextCompat.getColor(context, SlR.color.sl_line)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(SlR.dimen.sl_stroke)).apply {
+                if (inset) {
+                    marginStart = resources.getDimensionPixelSize(SlR.dimen.sl_divider_inset_entity)
+                    marginEnd = resources.getDimensionPixelSize(SlR.dimen.sl_row_pad)
+                }
+            })
+    }
+
+    /** What a conversation's pill says, with the pill's surface and ink. */
+    private enum class RowState(val label: Int, val surface: Int, val ink: Int) {
+        APPROVAL(R.string.agent_state_approval, SlR.drawable.bg_sl_pill_warn, SlR.color.sl_attn),
+        RUNNING(R.string.agent_state_running, SlR.drawable.bg_sl_pill_info, SlR.color.sl_info),
+        INTERRUPTED(R.string.agent_state_interrupted, SlR.drawable.bg_sl_pill_warn, SlR.color.sl_attn),
+        ERROR(R.string.agent_state_error, SlR.drawable.bg_sl_pill_err, SlR.color.sl_danger),
+        PAUSED(R.string.agent_state_paused, SlR.drawable.bg_sl_pill_warn, SlR.color.sl_attn),
     }
 
     private fun showRowMenu(anchor: View, item: ConversationSummary) {
@@ -209,24 +239,20 @@ class AgentFragment : Fragment() {
             R.string.agent_suggest_test to R.string.agent_suggest_test_prompt,
             R.string.agent_suggest_explain to R.string.agent_suggest_explain_prompt,
         )
-        for ((label, prompt) in suggestions)
-            binding.suggestions.addView(TextView(context).apply {
-                setText(label)
-                setBackgroundResource(R.drawable.bg_agent_chip_outline)
-                setTextColor(ContextCompat.getColor(context, R.color.agent_text))
-                typeface = ResourcesCompat.getFont(context, R.font.wantedsans_medium)
-                textSize = 13f
-                gravity = android.view.Gravity.CENTER
-                minHeight = AgentUi.dp(context, 38)
-                setPadding(AgentUi.dp(context, 14), 0, AgentUi.dp(context, 14), 0)
-                layoutParams = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    .apply { marginEnd = AgentUi.dp(context, 8) }
-                // Only fills the box: sending is the user's call, since every request costs them.
-                setOnClickListener {
-                    composer?.text = getString(prompt)
-                    composer?.focus(showKeyboard = true)
-                }
-            })
+        for ((index, suggestion) in suggestions.withIndex()) {
+            val (label, prompt) = suggestion
+            val chip = ItemAgentSuggestionBinding.inflate(layoutInflater, binding.suggestions, true).root
+            chip.setText(label)
+            if (index == 0) {
+                chip.setBackgroundResource(SlR.drawable.bg_sl_chip_tonal)
+                chip.setTextColor(ContextCompat.getColor(context, SlR.color.sl_text_gold))
+            }
+            // Only fills the box: sending is the user's call, since every request costs them.
+            chip.setOnClickListener {
+                composer?.text = getString(prompt)
+                composer?.focus(showKeyboard = true)
+            }
+        }
     }
 
     private fun start(text: String, attachments: List<Part.Attachment>): Boolean {

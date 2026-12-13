@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The label of a chip in the Logs tab. -->
+    <style name="TextAppearance.StarLight.LogsChip" parent="TextAppearance.MaterialComponents.Chip">
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
+        <item name="fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.StarLight.Btn" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/sl_radius_btn</item>
+    </style>
+
+    <!-- A control of the Logs tab's toolbar: a 14dp rounded button on the page, gold while it is on. -->
+    <style name="Widget.StarLight.LogsChip" parent="Widget.MaterialComponents.Chip.Action">
+        <item name="android:textAppearance">@style/TextAppearance.StarLight.LogsChip</item>
+        <item name="android:textColor">@color/sl_text_1</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/logs_chip_fill</item>
+        <item name="chipCornerRadius">@dimen/sl_radius_btn</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.StarLight.Btn</item>
+        <item name="chipEndPadding">8dp</item>
+        <item name="chipIconSize">18dp</item>
+        <item name="chipIconTint">@color/sl_text_2</item>
+        <item name="chipMinHeight">@dimen/sl_btn_height</item>
+        <item name="chipStartPadding">11dp</item>
+        <item name="chipStrokeColor">@color/logs_chip_stroke</item>
+        <item name="chipStrokeWidth">@dimen/sl_stroke</item>
+        <item name="iconStartPadding">0dp</item>
+        <item name="rippleColor">@color/sl_ripple_gold</item>
+    </style>
+
+    <!-- The toolbar's chip for a switch: its icon and label take the ink of gold when it is on. -->
+    <style name="Widget.StarLight.LogsChip.Toggle">
+        <item name="android:textColor">@color/sl_segment_text</item>
+        <item name="chipIconTint">@color/sl_segment_text</item>
+    </style>
+
+    <!-- A line of the Logs tab's filter sheet that names a group of what is under it. -->
+    <style name="LogsFilterLabel" parent="SL.SectionLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+</resources>

@@ -3,6 +3,7 @@ package dev.mooner.starlight.ui.widget
 import android.widget.LinearLayout
 import androidx.lifecycle.Lifecycle
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.widget.widget
@@ -22,7 +23,7 @@ val MessageActivityWidget = widget(WIDGET_MESSAGES) {
     span(default = 4 x 2, min = 2 x 1, max = 8 x 6)
 
     content {
-        val binding = panel(R.drawable.ic_round_insert_comment_24, R.string.widget_messages)
+        val binding = panel(SlR.drawable.ic_sl_chat, R.string.widget_messages)
         val roomRows = if (span.y >= 3) (rowCapacity() - CHART_ROWS).coerceAtLeast(0) else 0
         val chart = ActivityChartView(context).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -33,12 +34,19 @@ val MessageActivityWidget = widget(WIDGET_MESSAGES) {
             binding.setSummary(translate {
                 Locale.ENGLISH { "${counts.sum()} in last hour" }
                 Locale.KOREAN  { "최근 1시간 ${counts.sum()}개" }
-            }, R.color.text_sub)
+            }, Tone.NEUTRAL)
             if (isCompact)
                 return
             chart.values = counts
             val rooms = MessageStats.topRooms(roomRows).map { (room, count) ->
-                createRow(title = room, value = count.toString(), valueColorRes = R.color.main_dark, fill = false)
+                createRow(
+                    title = room,
+                    value = count.toString(),
+                    tone = Tone.GOLD,
+                    titleColor = SlR.color.sl_text_1,
+                    fill = false,
+                    mono = true,
+                )
             }
             binding.setContent(listOf(chart) + rooms)
         }

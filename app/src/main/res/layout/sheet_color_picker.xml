@@ -8,49 +8,39 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/background_selection_card"
-        app:cardCornerRadius="14dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="0dp">
+        android:background="@drawable/bg_sl_fill_md"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <View
+            android:id="@+id/preview"
+            android:layout_width="36dp"
+            android:layout_height="36dp"/>
+
+        <TextView
+            android:id="@+id/previewText"
+            style="@style/SL.Text.Code"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="12dp">
-
-            <View
-                android:id="@+id/preview"
-                android:layout_width="36dp"
-                android:layout_height="36dp"/>
-
-            <TextView
-                android:id="@+id/previewText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:fontFamily="@font/wantedsans_medium"
-                android:includeFontPadding="false"
-                android:textColor="@color/text"
-                android:textSize="15sp"
-                tools:text="#DFC199"/>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:textSize="14sp"
+            tools:text="#DFC199"/>
+    </LinearLayout>
 
     <!-- Shown when a color can be typed in: the palette, or the wheel and the code. -->
     <LinearLayout
         android:id="@+id/modes"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="38dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_segment_track"
+        android:background="@drawable/bg_sl_segment_track"
         android:orientation="horizontal"
-        android:padding="4dp"
+        android:padding="3dp"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -119,12 +109,10 @@
             android:orientation="horizontal">
 
             <TextView
+                style="@style/SL.Text.Body"
                 android:layout_width="84dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/wantedsans_regular"
-                android:text="@string/color_picker_brightness"
-                android:textColor="@color/text"
-                android:textSize="14sp"/>
+                android:text="@string/color_picker_brightness"/>
 
             <com.google.android.material.slider.Slider
                 android:id="@+id/brightness"
@@ -134,20 +122,22 @@
                 android:stepSize="1"
                 android:valueFrom="0"
                 android:valueTo="100"
+                app:haloColor="@color/sl_ripple_gold"
                 app:labelBehavior="gone"
+                app:thumbColor="@color/sl_gold_primary"
                 app:tickVisible="false"
-                app:thumbColor="@color/main_bright"
-                app:trackColorActive="@color/main_bright"
-                app:trackColorInactive="@color/cardview_gray"/>
+                app:trackColorActive="@color/sl_gold_primary"
+                app:trackColorInactive="@color/sl_fill_2"
+                app:trackHeight="4dp"/>
 
             <TextView
                 android:id="@+id/brightnessValue"
+                style="@style/SL.Text.Code"
                 android:layout_width="44dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/wantedsans_regular"
                 android:gravity="end"
-                android:textColor="@color/text_sub"
-                android:textSize="13sp"
+                android:textColor="@color/sl_text_2"
+                android:textSize="12sp"
                 tools:text="100%"/>
         </LinearLayout>
 
@@ -161,12 +151,10 @@
             tools:visibility="visible">
 
             <TextView
+                style="@style/SL.Text.Body"
                 android:layout_width="84dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/wantedsans_regular"
-                android:text="@string/color_picker_opacity"
-                android:textColor="@color/text"
-                android:textSize="14sp"/>
+                android:text="@string/color_picker_opacity"/>
 
             <com.google.android.material.slider.Slider
                 android:id="@+id/opacity"
@@ -176,51 +164,45 @@
                 android:stepSize="1"
                 android:valueFrom="0"
                 android:valueTo="100"
+                app:haloColor="@color/sl_ripple_gold"
                 app:labelBehavior="gone"
+                app:thumbColor="@color/sl_gold_primary"
                 app:tickVisible="false"
-                app:thumbColor="@color/main_bright"
-                app:trackColorActive="@color/main_bright"
-                app:trackColorInactive="@color/cardview_gray"/>
+                app:trackColorActive="@color/sl_gold_primary"
+                app:trackColorInactive="@color/sl_fill_2"
+                app:trackHeight="4dp"/>
 
             <TextView
                 android:id="@+id/opacityValue"
+                style="@style/SL.Text.Code"
                 android:layout_width="44dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/wantedsans_regular"
                 android:gravity="end"
-                android:textColor="@color/text_sub"
-                android:textSize="13sp"
+                android:textColor="@color/sl_text_2"
+                android:textSize="12sp"
                 tools:text="100%"/>
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/hexLayout"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/Widget.StarLight.SheetInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp"
-            app:boxStrokeColor="@color/store_gold_deep"
             app:errorEnabled="false"
-            app:hintEnabled="false"
-            app:prefixText="#"
-            app:prefixTextColor="@color/text_sub">
+            app:prefixText="#">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/hexInput"
+                style="@style/SheetInputText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:digits="0123456789abcdefABCDEF"
-                android:fontFamily="@font/jbmono_nl_regular"
+                android:fontFamily="@font/maple_mono_nl_regular"
                 android:hint="@string/color_picker_hex_hint"
                 android:imeOptions="actionDone"
                 android:inputType="textNoSuggestions|textCapCharacters"
-                android:maxLength="8"
-                android:textColor="@color/text"
-                android:textSize="15sp"/>
+                android:maxLength="8"/>
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 </LinearLayout>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The main tabs, in the order of their pages. The title is the full name (the rail's label, and what is read
+     aloud); a tab of the bottom bar shows the condensed one when it has one. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
       xmlns:tools="http://schemas.android.com/tools"
       tools:showIn="navigation_view">
@@ -7,32 +9,33 @@
         <item
             android:id="@+id/nav_home"
             android:enabled="true"
-            android:icon="@drawable/ic_round_home_24"
+            android:icon="@drawable/ic_sl_home"
             android:title="@string/menu_home" />
         <item
             android:id="@+id/nav_projects"
             android:enabled="true"
-            android:icon="@drawable/ic_round_projects_24"
+            android:icon="@drawable/ic_sl_projects"
             android:title="@string/menu_projects" />
         <item
             android:id="@+id/nav_agent"
             android:enabled="true"
-            android:icon="@drawable/ic_agent_sparkle"
-            android:title="@string/agent_tab" />
+            android:icon="@drawable/ic_sl_sparkle"
+            android:title="@string/agent_title"
+            android:titleCondensed="@string/agent_tab" />
         <item
             android:id="@+id/nav_plugins"
             android:enabled="true"
-            android:icon="@drawable/ic_round_plugins_24"
+            android:icon="@drawable/ic_sl_plugins"
             android:title="@string/menu_plugins" />
         <item
             android:id="@+id/nav_logs"
             android:enabled="true"
-            android:icon="@drawable/ic_round_article_24"
+            android:icon="@drawable/ic_sl_logs"
             android:title="@string/title_logs"/>
         <item
             android:id="@+id/nav_settings"
             android:enabled="true"
-            android:icon="@drawable/ic_round_settings_24"
+            android:icon="@drawable/ic_sl_settings"
             android:title="@string/menu_settings" />
     </group>
 </menu>
