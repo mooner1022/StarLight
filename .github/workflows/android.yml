@@ -48,9 +48,10 @@ jobs:
     - name: Run unit tests
       run: ./gradlew testFullDebugUnitTest :docs-processor:test
 
-    # Plugins build against PluginCore's public API: a change to it must be deliberate, with updateKotlinAbi.
-    - name: Check PluginCore's public API against its dump
-      run: ./gradlew :PluginCore:checkKotlinAbi
+    # Plugins build against the public API of PluginCore and of ConfigDSL: a change to either must be deliberate,
+    # with updateKotlinAbi.
+    - name: Check the public API of PluginCore and ConfigDSL against their dumps
+      run: ./gradlew :PluginCore:checkKotlinAbi :ConfigDSL:checkKotlinAbi
 
     - name: Check the Google Play build against Play policies
       run: ./gradlew verifyPlayDebugPolicy

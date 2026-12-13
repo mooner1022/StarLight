@@ -40,6 +40,10 @@ Plugins are built against one PluginCore and run on hosts with another. Two dire
   a release dump afterwards.
 - The oldest release dump is the baseline: `1.0.1`, made from the `v1.0.1` tag with the same settings. Nothing is recorded
   about what came before it.
+- `ConfigDSL/api/ConfigDSL.api` is the same for ConfigDSL, which plugins build against beside PluginCore: update it with
+  `./gradlew :ConfigDSL:updateKotlinAbi`, and CI runs `:ConfigDSL:checkKotlinAbi`. It has no release dumps.
+  `starlight/plugincore-api.json` and slplugin know PluginCore alone, so only the `@since` of a member says which version
+  added it to ConfigDSL.
 
 ## 4. `starlight/plugincore-api.json`
 
