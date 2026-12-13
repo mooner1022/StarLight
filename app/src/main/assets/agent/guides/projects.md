@@ -28,7 +28,7 @@ docs say: check `describe_api` before relying on one.
 
 ## project.json
 
-Written by StarLight; change it with the tools (`set_project_events`, `set_project_enabled`), not by editing the
+Written by StarLight; change it with the tools (`set_project_events`, `set_project_enabled`, `set_project_icon`), not by editing the
 file.
 
 | Field | Meaning |
@@ -39,6 +39,7 @@ file.
 | `isEnabled` | Whether the project is on; scripts read it as `info.enabled`. |
 | `allowedEventIds` | The allowed-event entries (below). |
 | `apiLevels` | The chosen API levels; missing in projects from before levels, which get every API. |
+| `icon`, `iconColor` | How the app's project list shows the project: an icon's key and a color's key or `#RRGGBB`, `null` when none was chosen. `set_project_icon` sets them; `list_projects` shows them. |
 
 ## API levels
 

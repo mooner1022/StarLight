@@ -24,6 +24,7 @@ class CheckpointTest {
         val root: File = tmp.newFolder("projects")
         val restoredArchives = mutableListOf<String>()
         val events = mutableMapOf<String, List<String>>()
+        val looks = mutableMapOf<String, CheckpointStore.Look>()
 
         fun project(name: String): File = File(root, name).apply { mkdirs() }
 
@@ -34,6 +35,7 @@ class CheckpointTest {
             project("restored")
         }
         override fun setEvents(name: String, allowedEventIds: List<String>) { events[name] = allowedEventIds }
+        override fun setLook(name: String, icon: String?, color: String?) { looks[name] = CheckpointStore.Look(icon, color) }
         override fun info(name: String): CheckpointStore.SavedInfo? =
             directory(name)?.let { CheckpointStore.SavedInfo(events[name].orEmpty(), isEnabled = false) }
     }
@@ -104,6 +106,21 @@ class CheckpointTest {
         assertEquals(listOf("starlight.message.create"), projects.events["old"])
         assertEquals(mapOf("old" to true), result.enabled)
         assertTrue(old.exists())
+        assertTrue(result.failed.isEmpty())
+    }
+
+    @Test
+    fun aProjectsIconGoesBackWithItsInfo() {
+        val projects = FakeProjects()
+        projects.project("bot")
+        projects.project("older")
+        val turn = store.recorder("c1", "m1")
+        turn.info("bot", CheckpointStore.SavedInfo(emptyList(), isEnabled = false, look = CheckpointStore.Look("chat", "#F0803A")))
+        // Kept before projects had icons: nothing says what the icon was, so it stays.
+        turn.info("older", CheckpointStore.SavedInfo(emptyList(), isEnabled = false))
+
+        val result = Rewind.apply(store.changes("c1", listOf("m1")), projects)
+        assertEquals(mapOf("bot" to CheckpointStore.Look("chat", "#F0803A")), projects.looks)
         assertTrue(result.failed.isEmpty())
     }
 

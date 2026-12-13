@@ -19,8 +19,8 @@ import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.core.content.getSystemService
-import androidx.core.graphics.toColorInt
 import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -52,6 +52,7 @@ import dev.mooner.starlight.plugincore.project.event.AllowedEventEntries
 import dev.mooner.starlight.ui.common.Sheet
 import dev.mooner.starlight.ui.common.setOptionSelected
 import dev.mooner.starlight.ui.common.showSheet
+import dev.mooner.starlight.ui.presets.setStartIcon
 import dev.mooner.starlight.ui.projects.events.EventCatalog
 import dev.mooner.starlight.ui.projects.events.EventItem
 import dev.mooner.starlight.ui.projects.events.EventPickerList
@@ -63,6 +64,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.json.JsonElement
+import dev.mooner.configdsl.R as SlR
 
 private val LOG = LoggerFactory.logger {  }
 
@@ -71,10 +73,9 @@ private val NAME_REGEX = "^[-_\\dA-Za-zㄱ-ㅎㅏ-ㅣ가-힣]+$".toRegex()
 private const val CONFIG_LAST_LANGUAGE = "new_project_language"
 // StarLight's onMessage and API2's message listener; each shows only when the project has its level.
 private val DEFAULT_EVENT_IDS = setOf("starlight.message.create", "starlight.api2.message")
-private const val SELECTED_LANGUAGE_COLOR = "#50AD977A"
 private const val STEP_ANIM_DURATION = 180L
 
-private enum class Step { NAME, API, LANGUAGE, EVENTS, CONFIG }
+private enum class Step { NAME, ICON, API, LANGUAGE, EVENTS, CONFIG }
 
 /**
  * What the user had filled in when the wizard was taken down together with its screen, as on a rotation or a switch
@@ -100,12 +101,19 @@ internal class NewProjectDraft : ViewModel() {
         private set
     var presets: Map<String, Map<String, JsonElement>> = emptyMap()
         private set
+    var icon: String? = null
+        private set
+    var iconColor: String? = null
+        private set
 
     fun keep(
         name: String, stepName: String, levelIds: Set<String>, languageId: String?, isLanguagePicked: Boolean,
         eventEntries: AllowedEventEntries, presets: Map<String, Map<String, JsonElement>>,
+        icon: String?, iconColor: String?,
     ) {
         isOpen = true
+        this.icon = icon
+        this.iconColor = iconColor
         this.name = name
         this.stepName = stepName
         this.levelIds = levelIds
@@ -124,6 +132,8 @@ internal class NewProjectDraft : ViewModel() {
         isLanguagePicked = false
         eventEntries = null
         presets = emptyMap()
+        icon = null
+        iconColor = null
     }
 
     companion object {
@@ -160,6 +170,8 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
     val restoredName = draft.name
     // The settings of the language's page, put back the first time that page is made.
     var restoredPresets = draft.presets
+    val restoredIcon = draft.icon
+    val restoredIconColor = draft.iconColor
     draft.clear()
 
     fun isEventAvailable(item: EventItem): Boolean =
@@ -175,6 +187,7 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
 
     fun steps(): List<Step> = buildList {
         add(Step.NAME)
+        add(Step.ICON)
         if (levels.isNotEmpty())
             add(Step.API)
         add(Step.LANGUAGE)
@@ -197,6 +210,10 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
     fun currentName(): String =
         nameInput.text.toString().trim()
 
+    // Nothing has to be chosen: the letter of the name in gold is there from the start.
+    val iconPicker = ProjectIconPicker(context, ::currentName, restoredIcon, restoredIconColor)
+    binding.pageIcon.addView(iconPicker.view)
+
     fun nameError(name: String): String? = when {
         name.isEmpty() -> null
         !NAME_REGEX.matches(name) -> getString(R.string.project_name_format_error)
@@ -217,8 +234,17 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
                 name.isEmpty() || language == null -> null
                 else -> getString(R.string.project_main_file, "$name.${language.fileExtension}")
             }
-            setTextColor(context.getColor(if (error != null) R.color.code_error else R.color.text_sub))
+            // A refused name: a red note with a warning, and a red ring on the field.
+            if (error != null) {
+                setTextAppearance(SlR.style.SL_FieldNote_Error)
+                setStartIcon(SlR.drawable.ic_sl_warning, resources.getDimensionPixelSize(SlR.dimen.sl_icon_14))
+                TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(context.getColor(SlR.color.sl_danger)))
+            } else {
+                setTextAppearance(SlR.style.SL_FieldNote)
+                TextViewCompat.setCompoundDrawablesRelative(this, null, null, null, null)
+            }
         }
+        nameInput.setBackgroundResource(if (error != null) SlR.drawable.bg_sl_input_error else SlR.drawable.bg_sl_input)
     }
 
     fun updateButtons() {
@@ -244,7 +270,7 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
                 addView(View(context).apply {
                     setBackgroundResource(R.drawable.bg_step_segment)
                     backgroundTintList = ColorStateList.valueOf(context.getColor(
-                        if (i <= index) R.color.main_bright else dev.mooner.configdsl.R.color.configdsl_field
+                        if (i <= index) SlR.color.sl_gold_primary else SlR.color.sl_fill_2
                     ))
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                         marginStart = if (i == 0) 0 else dp(4)
@@ -281,6 +307,7 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
         val language = selectedLanguage
         val (title, description) = when (target) {
             Step.NAME     -> getString(R.string.new_project_step_name) to getString(R.string.project_name_hint)
+            Step.ICON     -> getString(R.string.new_project_step_icon) to getString(R.string.new_project_step_icon_description)
             Step.API      -> getString(R.string.new_project_step_api) to getString(R.string.new_project_step_api_description)
             Step.LANGUAGE -> getString(R.string.new_project_step_language) to getString(R.string.new_project_step_language_description)
             Step.EVENTS   -> getString(R.string.new_project_step_events) to getString(R.string.project_events_description)
@@ -291,11 +318,14 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
 
         if (target == Step.CONFIG && language != null)
             prepareConfig(language)
+        if (target == Step.ICON)
+            iconPicker.refresh()
         if (target == Step.LANGUAGE)
             onLanguageStep()
         if (target == Step.EVENTS)
             onEventsStep()
         binding.pageName.isVisible = target == Step.NAME
+        binding.pageIcon.isVisible = target == Step.ICON
         binding.pageApi.isVisible = target == Step.API
         binding.pageLanguage.isVisible = target == Step.LANGUAGE
         binding.pageEvents.isVisible = target == Step.EVENTS
@@ -331,6 +361,8 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
             .filter { eventEntries.isAllowed(it.id) && isEventAvailable(it) }
             .associate { it.id to it.event }
         val apiLevels = selectedLevels.toSet()
+        val icon = iconPicker.icon
+        val iconColor = iconPicker.color
         sheet.dismiss()
 
         GlobalConfig.edit {
@@ -343,6 +375,8 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
                     mainScript = "$name.${language.fileExtension}"
                     languageId = language.id
                     this.apiLevels = apiLevels
+                    this.icon = icon
+                    this.iconColor = iconColor
                 }
                 if (presets.isNotEmpty()) {
                     projectManager.getProjectByName(name)?.let { project ->
@@ -406,8 +440,7 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
     }
     val clashWarning = ItemApiLevelHeaderBinding.inflate(layoutInflater, binding.pageLanguage, true).root.apply {
         setText(R.string.api_levels_clash_warning)
-        setTextColor(context.getColor(R.color.code_error))
-        typeface = null
+        setTextAppearance(SlR.style.SL_FieldNote_Error)
     }
     fun updateClashWarning() {
         clashWarning.isVisible = ApiLevels.hasListenerNameClash(selectedLevels, selectedLanguage?.id)
@@ -472,7 +505,7 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
     sheet = requireActivity().showSheet {
         lifecycleOwner = viewLifecycleOwner
         title = getString(R.string.new_project)
-        icon = R.drawable.ic_round_add_24
+        icon = SlR.drawable.ic_sl_add
         content(binding.root)
         cancelOnTouchOutside = false
         positive(R.string.next, autoDismiss = false) { goNext() }
@@ -501,6 +534,8 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
                 isLanguagePicked = isLanguagePicked,
                 eventEntries = eventEntries,
                 presets = configData.mapValues { (_, values) -> values.toMap() },
+                icon = iconPicker.icon,
+                iconColor = iconPicker.color,
             )
     })
     // Back goes to the previous step. KEYCODE_BACK doesn't arrive with predictive back (targetSdk 36), so
@@ -523,25 +558,40 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
 private fun Language.projectConfigStructure(): ConfigStructure =
     configStructure.filter { it.id == id }
 
+/** The picked language is the soft gold surface with a gold hairline; the others are L2 with no outline. */
 private fun ItemNewProjectLanguageBinding.setLanguageSelected(selected: Boolean) {
     val context = root.context
     if (selected) {
-        cardWrapper.strokeWidth = dp(2)
-        cardWrapper.strokeColor = context.getColor(R.color.main_bright)
-        cardWrapper.setCardBackgroundColor(SELECTED_LANGUAGE_COLOR.toColorInt())
+        cardWrapper.strokeWidth = context.resources.getDimensionPixelSize(SlR.dimen.sl_stroke)
+        cardWrapper.strokeColor = context.getColor(SlR.color.sl_border_gold)
+        cardWrapper.setCardBackgroundColor(context.getColor(SlR.color.sl_gold_soft))
     } else {
         cardWrapper.strokeWidth = 0
-        cardWrapper.setCardBackgroundColor(context.getColor(dev.mooner.configdsl.R.color.background_selection_card))
+        cardWrapper.setCardBackgroundColor(context.getColor(SlR.color.sl_fill_1))
     }
 }
 
+/** The language's own icon fills the icon's place; a language with none gets a bare line icon there. */
 private fun ImageView.loadLanguageIcon(language: Language) {
-    val icon: Any = when {
+    val icon: Any? = when {
         language.id == "JS_RHINO" -> R.drawable.ic_js
-        else -> language.getIconFileOrNull() ?: R.drawable.ic_round_developer_mode_24
+        else -> language.getIconFileOrNull()
     }
-    load(icon) {
-        scale(Scale.FIT)
-        transformations(RoundedCornersTransformation(resources.getDimension(R.dimen.lang_icon_corner_radius)))
+    if (icon != null) {
+        background = null
+        setPadding(0, 0, 0, 0)
+        imageTintList = null
+        load(icon) {
+            scale(Scale.FIT)
+            transformations(RoundedCornersTransformation(resources.getDimension(SlR.dimen.sl_entity_icon_radius)))
+        }
+    } else {
+        // No box of its own: the card it is in is already a tile, and gold on that tile would be a second edge.
+        val padding = (resources.getDimensionPixelSize(SlR.dimen.sl_entity_icon) -
+                resources.getDimensionPixelSize(SlR.dimen.sl_icon_24)) / 2
+        background = null
+        setPadding(padding, padding, padding, padding)
+        imageTintList = ColorStateList.valueOf(context.getColor(SlR.color.sl_text_2))
+        load(SlR.drawable.ic_sl_developer)
     }
 }

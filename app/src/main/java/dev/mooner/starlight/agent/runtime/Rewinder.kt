@@ -31,9 +31,16 @@ internal class Rewinder(private val hub: AgentHub) {
                 this.allowedEventIds.addAll(allowedEventIds)
             }
 
+        override fun setLook(name: String, icon: String?, color: String?) =
+            Session.projectManager.updateProjectInfo(name, true) {
+                this.icon = icon
+                this.iconColor = color
+            }
+
         override fun info(name: String): CheckpointStore.SavedInfo? =
-            Session.projectManager.getProjectByName(name)?.info
-                ?.let { CheckpointStore.SavedInfo(it.allowedEventIds.toList(), it.isEnabled) }
+            Session.projectManager.getProjectByName(name)?.info?.let {
+                CheckpointStore.SavedInfo(it.allowedEventIds.toList(), it.isEnabled, CheckpointStore.Look(it.icon, it.iconColor))
+            }
     }
 
     /**

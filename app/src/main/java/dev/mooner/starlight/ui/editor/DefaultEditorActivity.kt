@@ -6,6 +6,8 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.view.*
 import android.webkit.ConsoleMessage
@@ -15,9 +17,11 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.*
 import androidx.drawerlayout.widget.DrawerLayout
@@ -31,6 +35,7 @@ import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.seekbar
 import dev.mooner.configdsl.options.spinner
 import dev.mooner.configdsl.options.toggle
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.ActivityDefaultEditorBinding
 import dev.mooner.starlight.languages.ScriptErrors
@@ -146,7 +151,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         supportActionBar!!.apply {
             if (showFileTree) {
                 setDisplayHomeAsUpEnabled(true)
-                setHomeAsUpIndicator(R.drawable.ic_round_menu_24)
+                setHomeAsUpIndicator(SlR.drawable.ic_sl_menu)
             }
 
             setDisplayShowHomeEnabled(true)
@@ -332,7 +337,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         setHotKeyVisibility(isHotKeyShown)
         updateColor()
 
-        val dp20 = dp(20)
+        val sheetCorner = dp(SHEET_CORNER_DP)
         BottomSheetBehavior.from(binding.bottomSheet.root)
             .addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {}
@@ -341,7 +346,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
                 if (!isHotKeyShown) return
 
                 val offsetFlip = (1f - slideOffset)
-                val radius = dp20 * offsetFlip
+                val radius = sheetCorner * offsetFlip
                 binding.bottomSheet.cardViewTopRadius.radius = radius
                 binding.scrollViewHotKeys.apply {
                     alpha = offsetFlip
@@ -533,6 +538,10 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
     internal val currentFile: File?
         get() = tabAdapter?.selectedSession?.let { getBaseDirectory().resolve(it.fileName) }
 
+    /** Whether [target], or a file under it, has changes in its tab that aren't saved. */
+    internal fun hasUnsavedChanges(target: File): Boolean =
+        sessionsUnder(target).any(EditorSession::isUpdated)
+
     private fun sessionsUnder(target: File): List<EditorSession> {
         val base = getBaseDirectory()
         return sessions.filter { base.resolve(it.fileName).startsWith(target) }
@@ -705,7 +714,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
     private fun updateColor() {
         setupHotKeys(clear = true)
 
-        val color = theme.toolbarColor ?: getColor(R.color.background)
+        val color = theme.toolbarColor ?: getColor(SlR.color.sl_canvas)
         val textColor = getTextColor(theme.isTextDark)
         val textColorStateList = ColorStateList.valueOf(textColor)
 
@@ -715,7 +724,8 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
             .isAppearanceLightStatusBars = theme.isTextDark
         binding.toolbarEditor.apply {
             setTitleTextColor(textColor)
-            navigationIcon!!.colorFilter = PorterDuffColorFilter(textColor, PorterDuff.Mode.MULTIPLY)
+            // The line icon has its own stroke color, which the filter replaces.
+            navigationIcon!!.colorFilter = PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN)
             for (idx in 0 until menu.size)
                 menu[idx].iconTintList = textColorStateList
         }
@@ -725,7 +735,8 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         binding.bottomSheet.apply {
             root.backgroundTintList = stateList
             cardViewTopRadius.setCardBackgroundColor(stateList)
-            cardView2.setCardBackgroundColor(textColor)
+            // The handle is the theme's text, softened the way the shared sheet's handle is.
+            cardView2.setCardBackgroundColor(ColorUtils.setAlphaComponent(textColor, SHEET_HANDLE_ALPHA))
         }
         tabAdapter?.updateTextColor(theme.isTextDark)
         binding.scrollViewHotKeys.backgroundTintList = stateList
@@ -738,31 +749,33 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
             getColor(R.color.editor_text)
     }
 
+    /**
+     * The key caps of the bar under the code. Their colors come from the editor theme's text: the outline is the text
+     * at a low alpha, and a cap that is pressed or hovered turns gold, in the shade that reads on the theme.
+     */
     @Suppress("SameParameterValue")
     private fun setupHotKeys(clear: Boolean = false) {
         if (clear)
             binding.layoutHotKeys.removeAllViewsInLayout()
 
-        val widthDP = dp(36)
-        val textPadding = dp(8)
-        val backgroundColor = ColorStateList.valueOf(theme.toolbarColor ?: getColor(R.color.transparent))
-        val textColor = ColorStateList.valueOf(getTextColor(theme.isTextDark))
+        val capHeight = dp(HOT_KEY_HEIGHT_DP)
+        val textColor = getTextColor(theme.isTextDark)
+        val accent = getColor(if (theme.isTextDark) SlR.color.sl_gold_deep else SlR.color.sl_gold_primary)
+        val fill = ColorUtils.setAlphaComponent(textColor, 0x10)
+        val outline = ColorUtils.setAlphaComponent(textColor, 0x26)
+        val states = arrayOf(
+            intArrayOf(android.R.attr.state_pressed),
+            intArrayOf(android.R.attr.state_hovered),
+            intArrayOf(),
+        )
+        val textColors = ColorStateList(states, intArrayOf(accent, accent, textColor))
 
         for (key in HOT_KEYS) {
-            val textView = TextView(binding.root.context).apply {
+            val textView = TextView(binding.root.context, null, 0, R.style.EditorHotKey).apply {
                 text = key.toString()
-                textSize = 14f
-                textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setTextColor(textColor)
-                backgroundTintList = backgroundColor
-
-                if (layoutParams == null)
-                    layoutParams = ViewGroup.LayoutParams(widthDP, widthDP)
-                updateLayoutParams {
-                    width = widthDP
-                    height = widthDP
-                    updatePadding(top = textPadding)
-                }
+                setTextColor(textColors)
+                background = hotKeyBackground(fill, outline, accent)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, capHeight)
                 isHapticFeedbackEnabled = true
                 val action = {
                     when(key) {
@@ -783,6 +796,21 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
                     }
             }
             binding.layoutHotKeys.addView(textView)
+        }
+    }
+
+    /** A key cap: a faint fill with an outline, and a gold outline while pressed or hovered. */
+    private fun hotKeyBackground(fill: Int, outline: Int, accent: Int): StateListDrawable {
+        fun cap(fillColor: Int, strokeColor: Int) = GradientDrawable().apply {
+            cornerRadius = resources.getDimension(SlR.dimen.sl_radius_xs)
+            setColor(fillColor)
+            setStroke(resources.getDimensionPixelSize(SlR.dimen.sl_stroke), strokeColor)
+        }
+        fun active() = cap(ColorUtils.setAlphaComponent(accent, 0x24), ColorUtils.setAlphaComponent(accent, 0x73))
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), active())
+            addState(intArrayOf(android.R.attr.state_hovered), active())
+            addState(intArrayOf(), cap(fill, outline))
         }
     }
 
@@ -824,12 +852,12 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
             .from(binding.bottomSheet.rootBottomSheet)
 
         binding.bottomSheet.cardViewTopRadius.radius =
-            if (visible && behavior.state != BottomSheetBehavior.STATE_EXPANDED) dp(20).toFloat() else 0f
+            if (visible && behavior.state != BottomSheetBehavior.STATE_EXPANDED) dp(SHEET_CORNER_DP).toFloat() else 0f
         val (peekHeightDp, visibility) = when(visible) {
             true -> 64 to View.VISIBLE
             false -> 24 to View.GONE
         }
-        val cornerDp = if (visible) 20 else 0
+        val cornerDp = if (visible) SHEET_CORNER_DP else 0
         behavior.setPeekHeight(dp(peekHeightDp), true)
         binding.webviewContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             bottomMargin = dp(peekHeightDp - cornerDp)
@@ -1346,6 +1374,10 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         private const val REPEATING_HOT_KEYS = "↺↻←→"
         private const val HOT_KEY_REPEAT_DELAY = 400L
         private const val HOT_KEY_REPEAT_INTERVAL = 60L
+        private const val HOT_KEY_HEIGHT_DP = 28
+        /** The settings sheet's top corner, as the shared sheets': 22dp. The code view's bottom margin and inset follow it. */
+        private const val SHEET_CORNER_DP = 22
+        private const val SHEET_HANDLE_ALPHA = 0x59
         private val DEFAULT_THEME = Theme.TOMORROW_NIGHT_EIGHTIES
     }
 
