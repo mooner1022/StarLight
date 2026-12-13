@@ -237,6 +237,8 @@
         <item quantity="other">%d items</item>
     </plurals>
     <string name="subtitle_plugins_issues">%1$d plug-ins installed, %2$d need attention.</string>
+    <string name="plugin_face_status">Status</string>
+    <string name="plugin_faces">Status or settings</string>
     <string name="plugin_install">Install</string>
     <string name="plugin_search_hint">Search plugins</string>
     <string name="plugin_search_empty">No matching plugins.</string>

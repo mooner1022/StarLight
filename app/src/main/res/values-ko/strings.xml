@@ -231,6 +231,8 @@
         <item quantity="other">%d개 항목</item>
     </plurals>
     <string name="subtitle_plugins_issues">%1$d개 설치됨 · %2$d개 확인 필요</string>
+    <string name="plugin_face_status">상태</string>
+    <string name="plugin_faces">상태와 설정 전환</string>
     <string name="plugin_install">설치</string>
     <string name="plugin_search_hint">플러그인 검색</string>
     <string name="plugin_search_empty">일치하는 플러그인이 없어요.</string>

@@ -1,6 +1,7 @@
 package dev.mooner.starlight.ui.settings.dev
 
 import android.content.Context
+import android.content.Intent
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.MutableDataMap
@@ -10,6 +11,7 @@ import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.peekalert.PeekAlert
 import dev.mooner.starlight.R
 import dev.mooner.starlight.plugincore.utils.TimeUtils
+import dev.mooner.starlight.ui.plugins.config.PluginConfigActivity
 import dev.mooner.starlight.utils.PeekLevel
 import dev.mooner.starlight.utils.createSimplePeek
 import dev.mooner.starlight.utils.findActivity
@@ -20,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -37,8 +40,155 @@ fun Context.startConfigDslPreview() {
     )
 }
 
+/** Opens the plugin settings screen on a made-up plugin: there is no other way to see it without a plugin. */
+private fun Context.startPluginScreenSample(sample: String) =
+    startActivity(Intent(this, PluginConfigActivity::class.java).putExtra(PluginConfigActivity.EXTRA_SAMPLE, sample))
+
+private const val SAMPLE_FACES = "faces"
+private const val SAMPLE_PLAIN = "plain"
+
+private val sampleConnected = MutableStateFlow(true)
+
+/**
+ * The settings of a made-up plugin that keeps a connection, for [PluginConfigActivity]. As [SAMPLE_FACES] its
+ * categories about the connection are marked as status, so the screen has its two faces; otherwise none is, and
+ * everything is on the one page a plugin's settings always were.
+ */
+internal fun pluginScreenSample(sample: String): ConfigStructure = config {
+    val status = if (sample == SAMPLE_FACES) CategoryConfigOption.FLAG_STATUS else CategoryConfigOption.FLAG_NONE
+    category {
+        id = "control"
+        title = "연결"
+        flags = status
+        items {
+            info {
+                id = "state"
+                title = "상태"
+                icon = Icon.INFO
+                bind(sampleConnected.map { if (it) InfoState("연결됨", OptionStatus.OK) else InfoState("중지됨") })
+                bindDescription(1.seconds) { "계정: 별빛 (1024)\n전달한 이벤트: ${System.currentTimeMillis() / 1000 % 1000}" }
+            }
+            info {
+                id = "ping"
+                title = "핑"
+                description = "1초마다 바뀌어요"
+                icon = Icon.TIMER
+                bindValue(1.seconds) { "${(20..90).random()}ms" }
+            }
+            button {
+                id = "toggle_connection"
+                title = "연결 끊기"
+                icon = Icon.POWER
+                bindTitle(sampleConnected.map { if (it) "연결 끊기" else "연결" })
+                action {
+                    delay(600.milliseconds)
+                    sampleConnected.value = !sampleConnected.value
+                    peek(if (sampleConnected.value) "연결됨" else "연결 끊김", PeekType.SUCCESS)
+                }
+            }
+            button {
+                id = "reconnect"
+                title = "다시 연결"
+                icon = Icon.REFRESH
+                action {
+                    delay(1.seconds)
+                    sampleConnected.value = true
+                    peek("연결됨", PeekType.SUCCESS)
+                }
+            }
+            toggle {
+                id = "auto_start"
+                title = "자동 연결"
+                description = "플러그인이 켜지면 바로 연결해요."
+                defaultValue = true
+                icon = Icon.POWER
+            }
+        }
+    }
+    category {
+        id = "sending"
+        title = "전송"
+        flags = status
+        items {
+            string {
+                id = "prefix"
+                title = "접두사"
+                description = "보내는 메시지 앞에 붙여요."
+                hint = "예: [봇]"
+                icon = Icon.SEND
+            }
+            textList {
+                id = "sendable_rooms"
+                title = "전송 가능한 방"
+                description = "StarLight 시작 후 알림을 받은 방에만 보낼 수 있어요."
+                icon = Icon.SEND
+                copyable = true
+                lines = listOf("개발자 테스트방 (18273645)", "StarLight 공식 채널 (90817263)")
+            }
+        }
+    }
+    category {
+        id = "account"
+        title = "계정"
+        items {
+            string {
+                id = "self_id"
+                title = "내 사용자 ID"
+                description = "비워 두면 데이터베이스에서 찾아요."
+                icon = Icon.KEY
+            }
+            string {
+                id = "self_name"
+                title = "내 이름"
+                description = "비워 두면 데이터베이스의 이름을 사용해요."
+                icon = Icon.ACCOUNT_BOX
+            }
+        }
+    }
+    category {
+        id = "logging"
+        title = "로그"
+        items {
+            toggle {
+                id = "log_events"
+                title = "이벤트 로그 표시"
+                description = "프로젝트에 전달하는 모든 이벤트를 로그에 남겨요."
+                defaultValue = false
+                icon = Icon.LIST_BULLETED
+            }
+            toggle {
+                id = "verbose"
+                title = "디버그 로그"
+                defaultValue = false
+                icon = Icon.DEVELOPER_MODE
+            }
+        }
+    }
+}
+
 private fun Context.previewStructure(): ConfigStructure = config {
     val accent = getColor(R.color.main_bright)
+    category {
+        id = "plugin_screen"
+        title = "플러그인 화면 · 상태와 설정"
+        textColor = accent
+        items {
+            button {
+                id = "plugin_screen_faces"
+                title = "상태와 설정이 나뉜 화면"
+                description = "카테고리에 FLAG_STATUS를 단 플러그인"
+                icon = Icon.LAYERS
+                action { context.startPluginScreenSample(SAMPLE_FACES) }
+            }
+            button {
+                id = "plugin_screen_plain"
+                title = "표식이 없는 화면"
+                description = "같은 구조를 표식 없이, 지금까지의 플러그인처럼"
+                icon = Icon.SETTINGS
+                action { context.startPluginScreenSample(SAMPLE_PLAIN) }
+            }
+        }
+    }
     category {
         id = "peeks"
         title = "알림 · peek"
