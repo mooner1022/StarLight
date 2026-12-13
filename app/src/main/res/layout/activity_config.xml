@@ -13,7 +13,7 @@ tools:context=".ui.config.ConfigActivity">
     android:id="@+id/skyHeader"
     layout="@layout/view_sky_header"/>
 
-<androidx.core.widget.NestedScrollView
+<dev.mooner.starlight.ui.common.SteadyScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -76,7 +76,7 @@ tools:context=".ui.config.ConfigActivity">
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</dev.mooner.starlight.ui.common.SteadyScrollView>
 
 
 <ImageButton
