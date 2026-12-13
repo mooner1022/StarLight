@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A neutral action on the canvas itself (a list's sort button), where bg_sl_btn_secondary would not read by day. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_on_canvas_fill"/>
+            <corners android:radius="@dimen/sl_radius_btn"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_on_canvas_stroke"/>
+        </shape>
+    </item>
+</ripple>

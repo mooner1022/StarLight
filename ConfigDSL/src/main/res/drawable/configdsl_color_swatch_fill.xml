@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colour of a swatch: a disc inside the rim of configdsl_color_swatch. Tinted to the colour it shows. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="3dp">
+    <shape android:shape="oval">
+        <solid android:color="@android:color/white"/>
+    </shape>
+</inset>

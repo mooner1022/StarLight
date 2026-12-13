@@ -2,28 +2,6 @@
 <resources>
     <color name="status_bar">@color/background_main</color>
 
-    <color name="background_main">#000000</color>
-    <color name="background">#000000</color>
-    <color name="cardview">#171717</color>
-    <color name="configdsl_divider">#1AFFFFFF</color>
-    <color name="configdsl_field">#242424</color>
-    <color name="background_dialog">#1a1a1a</color>
-    <color name="background_card">#171717</color>
-    <color name="background_selection_card">#202020</color>
-    <color name="background_popup">#2B2B2B</color>
-    <color name="background_log_card">#f4f4f6</color>
-    <color name="background_chip_accent">#AD977A</color>
-
-    <color name="config_list_item_background">#202020</color>
-
-    <color name="text">#D5D5D5</color>
-    <color name="text_clear">#FFFFFF</color>
-    <color name="text_sub">#9E9E9E</color>
-    <color name="text_gold">#DFC199</color>
-    <color name="text_gold_deep">#AD977A</color>
-
-    <color name="switch_track">#636363</color>
-
     <color name="black">#FF000000</color>
     <color name="toolbar">#A6B1E1</color>
     <color name="light_black">#3E3E3E</color>
@@ -33,7 +11,6 @@
     <color name="dialog_day">#4A515B</color>
     <color name="cardview_enabled">#DBDEFB</color>
     <color name="cardview_disabled">#C1C1C1</color>
-    <color name="cardview_gray">#252525</color>
     <color name="dialog_icon">#CACBCF</color>
     <color name="card_enabled">#4ADE80</color>
     <color name="card_disabled">#FF6F6F</color>
@@ -94,7 +71,4 @@
     <color name="orange_box_grey">#90a9b3</color>
     <color name="orange_box_dark_grey">#414d63</color>
     <color name="orange_box_white">#ffffff</color>
-    <color name="configdsl_status_ok">#6FD39A</color>
-    <color name="configdsl_status_warning">#F2B85B</color>
-    <color name="configdsl_status_error">#FF6B6F</color>
 </resources>

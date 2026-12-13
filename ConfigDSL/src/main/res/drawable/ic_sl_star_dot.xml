@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The brand sparkle: one of the three filled marks (with the pin star and the status dot). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,2Q12,12 22,12Q12,12 12,22Q12,12 2,12Q12,12 12,2Z"
+        android:fillColor="@color/sl_text_2"/>
+</vector>

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A select box: the L2 fill with its press ripple, and a chevron at its end. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/configdsl_field_background"/>
+    <item android:drawable="@drawable/bg_sl_fill_press"/>
     <item
-        android:width="24dp"
-        android:height="24dp"
-        android:end="8dp"
+        android:width="18dp"
+        android:height="18dp"
+        android:end="12dp"
         android:gravity="end|center_vertical"
-        android:drawable="@drawable/ic_round_keyboard_arrow_down_24"/>
+        android:drawable="@drawable/configdsl_chevron_down"/>
 </layer-list>

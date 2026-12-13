@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- StarLight line icon: 24dp, a 1.75 stroke with round caps and joins. Tint it; the default is text_2. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7.5 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18.2 11a3.8 3.8 0 0 1-.7 7.5zM12 10.5v5M9.8 13.5l2.2 2.2 2.2-2.2"
+        android:strokeColor="@color/sl_text_2"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+</vector>

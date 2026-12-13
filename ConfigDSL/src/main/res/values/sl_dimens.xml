@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- StarLight design language v2.2: radii, row rhythm and the navigation shell. Spacing is in steps of 4dp. -->
+<resources>
+    <!-- Radii. A nested corner is the outer one less the padding between them: 16 - 4 = 12. -->
+    <dimen name="sl_radius_xs">8dp</dimen>
+    <dimen name="sl_radius_sm">12dp</dimen>
+    <dimen name="sl_radius_btn">14dp</dimen>
+    <dimen name="sl_radius_btn_sm">11dp</dimen>
+    <dimen name="sl_radius_md">16dp</dimen>
+    <dimen name="sl_radius_lg">22dp</dimen>
+    <dimen name="sl_radius_ai_chip">10dp</dimen>
+    <dimen name="sl_radius_pill">999dp</dimen>
+
+    <dimen name="sl_stroke">1dp</dimen>
+    <dimen name="sl_stroke_focus">1.5dp</dimen>
+
+    <!-- A page's side margin (24dp from sw600dp) and the widest its content gets. -->
+    <dimen name="sl_gutter">20dp</dimen>
+    <dimen name="sl_max_content_width">840dp</dimen>
+
+    <!-- Rows of a settings group or an entity list. -->
+    <dimen name="sl_row_min_height">56dp</dimen>
+    <dimen name="sl_row_pad">14dp</dimen>
+    <dimen name="sl_row_pad_v">9dp</dimen>
+    <dimen name="sl_row_gap">12dp</dimen>
+    <dimen name="sl_row_icon">26dp</dimen>
+    <dimen name="sl_row_chevron">22dp</dimen>
+    <!-- Where the hairline between two rows starts: under the text, not under the icon (14 + 22 + 12). -->
+    <dimen name="sl_divider_inset">52dp</dimen>
+    <!-- The same for an entity row, whose icon box is 38dp (14 + 38 + 12). -->
+    <dimen name="sl_divider_inset_entity">64dp</dimen>
+    <dimen name="sl_entity_icon">38dp</dimen>
+    <dimen name="sl_entity_icon_radius">11dp</dimen>
+    <dimen name="sl_status_dot">13dp</dimen>
+    <dimen name="sl_tray_icon">24dp</dimen>
+
+    <!-- Buttons and the controls of a toolbar. -->
+    <dimen name="sl_action_bar_height">38dp</dimen>
+    <dimen name="sl_btn_height">38dp</dimen>
+    <dimen name="sl_btn_height_sm">34dp</dimen>
+    <dimen name="sl_btn_pad_h">15dp</dimen>
+    <dimen name="sl_btn_pad_h_sm">12dp</dimen>
+    <!-- A button that starts with an icon takes 4dp less at its start, to balance the icon's own inset. -->
+    <dimen name="sl_btn_pad_start_icon">11dp</dimen>
+    <dimen name="sl_btn_pad_start_icon_sm">9dp</dimen>
+    <dimen name="sl_btn_icon">18dp</dimen>
+    <dimen name="sl_ai_chip_height">34dp</dimen>
+    <dimen name="sl_input_height">40dp</dimen>
+    <dimen name="sl_touch_target">48dp</dimen>
+
+    <dimen name="sl_icon_14">14dp</dimen>
+    <dimen name="sl_icon_16">16dp</dimen>
+    <dimen name="sl_icon_18">18dp</dimen>
+    <dimen name="sl_icon_20">20dp</dimen>
+    <dimen name="sl_icon_22">22dp</dimen>
+    <dimen name="sl_icon_24">24dp</dimen>
+
+    <!-- The slim pill switch, the same in the app and in ConfigDSL. -->
+    <dimen name="sl_switch_width">44dp</dimen>
+    <dimen name="sl_switch_height">22dp</dimen>
+    <dimen name="sl_switch_thumb">16dp</dimen>
+    <dimen name="sl_switch_inset">3dp</dimen>
+
+    <dimen name="sl_sheet_handle_width">36dp</dimen>
+    <dimen name="sl_sheet_handle_height">4dp</dimen>
+    <dimen name="sl_sheet_pad_h">20dp</dimen>
+
+    <!-- The navigation shell: a bottom bar under 600dp, a full-height docked rail from there. -->
+    <dimen name="sl_bottom_bar_height">56dp</dimen>
+    <dimen name="sl_nav_item_height">38dp</dimen>
+    <dimen name="sl_rail_width_collapsed">72dp</dimen>
+    <dimen name="sl_rail_width_expanded">216dp</dimen>
+    <dimen name="sl_rail_item_height">48dp</dimen>
+    <dimen name="sl_rail_item_gap">8dp</dimen>
+    <dimen name="sl_rail_icon">24dp</dimen>
+    <dimen name="sl_rail_corner_end">20dp</dimen>
+    <dimen name="sl_editor_hotkey_height">40dp</dimen>
+    <dimen name="sl_tree_indent_step">16dp</dimen>
+    <dimen name="sl_uptime_min_height">56dp</dimen>
+    <dimen name="sl_ai_conv_row_pad_v">12dp</dimen>
+
+    <dimen name="sl_text_code">13.5sp</dimen>
+</resources>

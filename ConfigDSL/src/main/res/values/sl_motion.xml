@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- StarLight design language v2.2: how long things take, and how a control looks while pressed or disabled. -->
+<resources>
+    <integer name="sl_dur_quick">130</integer>
+    <integer name="sl_dur_base">220</integer>
+    <integer name="sl_dur_nav">260</integer>
+    <integer name="sl_dur_sheet">280</integer>
+    <integer name="sl_dur_slow">340</integer>
+    <!-- With animations turned off in the system, only opacity changes, this fast. -->
+    <integer name="sl_dur_reduced">120</integer>
+
+    <integer name="sl_peek_info_ms">2600</integer>
+    <integer name="sl_peek_accent_ms">2800</integer>
+    <integer name="sl_peek_warn_ms">3800</integer>
+    <integer name="sl_peek_error_ms">4200</integer>
+
+    <item name="sl_press_scale" format="float" type="dimen">0.97</item>
+    <item name="sl_disabled_alpha" format="float" type="dimen">0.38</item>
+    <!-- A row that depends on a switch that is off. -->
+    <item name="sl_dependency_alpha" format="float" type="dimen">0.45</item>
+</resources>

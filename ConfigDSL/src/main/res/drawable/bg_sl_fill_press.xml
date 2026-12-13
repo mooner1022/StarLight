@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_sl_fill, pressed. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_fill_1"/>
+            <corners android:radius="@dimen/sl_radius_sm"/>
+        </shape>
+    </item>
+</ripple>

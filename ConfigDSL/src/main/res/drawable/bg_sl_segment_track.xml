@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The track of a segmented control. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_control"/>
+    <corners android:radius="@dimen/sl_radius_pill"/>
+    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_ring"/>
+</shape>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The backing of a colour swatch: a 22dp disc with a 1dp ring, then a 2dp rim in the surface colour. The colour
+     itself is the view's foreground, which is tinted per swatch. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/sl_ring"/>
+        </shape>
+    </item>
+    <item
+        android:bottom="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:top="1dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/sl_surface"/>
+        </shape>
+    </item>
+</layer-list>

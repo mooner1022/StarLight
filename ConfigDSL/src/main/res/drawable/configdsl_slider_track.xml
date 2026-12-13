@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A slider's track: 5dp, the L3 fill with the gold part from its start up to the thumb. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_fill_2"/>
+            <corners android:radius="@dimen/sl_radius_pill"/>
+            <size android:height="5dp"/>
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <solid android:color="@color/sl_gold_primary"/>
+                <corners android:radius="@dimen/sl_radius_pill"/>
+                <size android:height="5dp"/>
+            </shape>
+        </clip>
+    </item>
+</layer-list>
