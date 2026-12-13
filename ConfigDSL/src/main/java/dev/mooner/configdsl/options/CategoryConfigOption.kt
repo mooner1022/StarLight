@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.view.isVisible
 import dev.mooner.configdsl.*
+import dev.mooner.configdsl.adapters.FormRecyclerView
 import dev.mooner.configdsl.utils.hasFlag
 import dev.mooner.configdsl.utils.legibleOnPage
 import kotlinx.coroutines.CoroutineScope
@@ -63,8 +64,12 @@ class CategoryConfigOption(
         val view = LayoutInflater
             .from(parent.context)
             .inflate(R.layout.config_category, parent, false)
-        return CategoryViewHolder(view)
+        return CategoryViewHolder(view).apply { inSheet = parent is FormRecyclerView || parent.isOnSheet() }
     }
+
+    /** Whether the list is laid out inside a sheet, which its host marks with the [R.id.sl_sheet_surface] tag. */
+    private fun View.isOnSheet(): Boolean =
+        generateSequence(this) { it.parent as? View }.any { it.getTag(R.id.sl_sheet_surface) != null }
 
     override fun dataFromJson(jsonElement: JsonElement): MutableMap<String, JsonElement> =
         jsonElement.jsonObject.toMutableMap()
@@ -87,7 +92,7 @@ class CategoryConfigOption(
                 text = it
                 visibility = View.VISIBLE
                 // Whatever colour the title was given, it has to be readable on the light theme too.
-                setTextColor(context.legibleOnPage(textColor ?: context.getColor(R.color.text)))
+                setTextColor(context.legibleOnPage(textColor ?: context.getColor(R.color.sl_text_2)))
             }
         } ?: let {
             holder.title.visibility = View.GONE
@@ -223,6 +228,19 @@ class CategoryConfigOption(
         val title    : TextView     = itemView.findViewById(R.id.title)
         val container: LinearLayout = itemView.findViewById(R.id.itemContainer)
 
+        init {
+            // The group is a card; its rows' presses stop at the card's rounded corners.
+            container.clipToOutline = true
+        }
+
+        /** Whether the group sits on a sheet. A sheet is the L1 surface itself, so a group on it steps down to L2. */
+        internal var inSheet: Boolean = false
+            set(value) {
+                field = value
+                if (value)
+                    container.setBackgroundResource(R.drawable.bg_sl_fill_md)
+            }
+
         internal var boundOption: CategoryConfigOption? = null
         internal val rows: MutableList<BaseViewHolder> = arrayListOf()
         internal val dividers: MutableList<View?> = arrayListOf()
@@ -231,13 +249,15 @@ class CategoryConfigOption(
             container.removeAllViews()
             rows.clear()
             dividers.clear()
-            val dividerInset = container.resources.getDimensionPixelSize(R.dimen.configdsl_divider_inset)
-            val dividerEndInset = container.resources.getDimensionPixelSize(R.dimen.card_radius)
+            // The hairline between two rows runs from where their text starts to the row's padding at the end.
+            val dividerInset = container.resources.getDimensionPixelSize(R.dimen.sl_divider_inset)
+            val dividerEndInset = container.resources.getDimensionPixelSize(R.dimen.sl_row_pad)
+            val dividerHeight = container.resources.getDimensionPixelSize(R.dimen.sl_stroke)
             options.forEachIndexed { index, option ->
                 dividers += if (index > 0)
                     View(container.context).apply {
-                        setBackgroundResource(R.color.configdsl_divider)
-                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply {
+                        setBackgroundResource(R.color.sl_line)
+                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dividerHeight).apply {
                             marginStart = dividerInset
                             marginEnd = dividerEndInset
                         }
@@ -245,9 +265,21 @@ class CategoryConfigOption(
                 else
                     null
                 val row = option.onCreateViewHolder(container)
+                if (inSheet)
+                    row.stepDownForSheet()
                 container.addView(row.itemView)
                 rows += row
             }
+        }
+
+        /** A group on a sheet is L2 itself, so what a row of it draws on L2 moves one step further on. */
+        private fun BaseViewHolder.stepDownForSheet() {
+            if (this is StringConfigOption.StringViewHolder)
+                editTextString.setBackgroundResource(R.drawable.configdsl_input_in_sheet)
+            itemView.findViewById<View>(R.id.spinner)?.setBackgroundResource(R.drawable.configdsl_spinner_in_sheet)
+            itemView.findViewById<View>(R.id.index)?.setBackgroundResource(R.drawable.bg_sl_fill_2_xs)
+            itemView.findViewById<View>(R.id.listBlock)?.setBackgroundResource(R.drawable.bg_sl_fill_2)
+            itemView.findViewById<View>(R.id.lines)?.setBackgroundResource(R.drawable.bg_sl_fill_2)
         }
 
         override fun setEnabled(enabled: Boolean) {}

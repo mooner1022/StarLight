@@ -18,10 +18,11 @@ import kotlinx.serialization.json.JsonNull
 import kotlin.time.Duration
 
 enum class OptionStatus(@ColorRes val colorRes: Int) {
-    OK(R.color.configdsl_status_ok),
-    WARNING(R.color.configdsl_status_warning),
-    ERROR(R.color.configdsl_status_error),
-    LOADING(R.color.text_sub);
+    // The inks of the statuses: they are drawn as an icon and as text, not as a dot or a fill.
+    OK(R.color.sl_ok),
+    WARNING(R.color.sl_attn),
+    ERROR(R.color.sl_danger),
+    LOADING(R.color.sl_text_2);
 
     val isAlert: Boolean
         get() = this == WARNING || this == ERROR
@@ -75,7 +76,7 @@ class InfoConfigOption(
 
         holder.value.text = value
         holder.value.isVisible = !value.isNullOrEmpty() && !isLoading
-        holder.value.setTextColor(context.getColor(status?.takeIf(OptionStatus::isAlert)?.colorRes ?: R.color.text_sub))
+        holder.value.setTextColor(context.getColor(status?.takeIf(OptionStatus::isAlert)?.colorRes ?: R.color.sl_text_2))
         holder.progress.isVisible = isLoading
         if (status != null && !isLoading)
             holder.icon.imageTintList = ColorStateList.valueOf(context.getColor(status.colorRes))

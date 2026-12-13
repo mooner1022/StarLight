@@ -1,11 +1,13 @@
 package dev.mooner.configdsl.options
 
 import android.content.Context
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.isVisible
 import dev.mooner.configdsl.*
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -32,9 +34,13 @@ class MultiChoiceConfigOption(
             .from(parent.context)
             .inflate(R.layout.config_info, parent, false)
         return MultiChoiceViewHolder(view).apply {
-            // One chosen label per line, lined up at the end like a single value is.
+            // One chosen label per line, lined up at the end like a single value is, as a smaller summary before
+            // the chevron of a row that opens a choice.
             value.maxLines = Int.MAX_VALUE
             value.gravity = Gravity.END
+            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            value.setLineSpacing(0f, 1.3f)
+            itemView.findViewById<View>(R.id.chevron)?.isVisible = true
         }
     }
 

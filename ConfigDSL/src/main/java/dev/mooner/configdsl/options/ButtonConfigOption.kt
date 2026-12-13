@@ -10,6 +10,8 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.isInvisible
@@ -65,6 +67,8 @@ data class ButtonConfigOption(
     override fun onDraw(holder: ButtonViewHolder, data: Boolean) {
         holder.applyStyle(style)
         holder.setRunning(isRunning)
+        // Only a row that does something shows the chevron of one that opens.
+        holder.chevron?.isVisible = onClickListener != null || action != null
         if (onClickListener == null && action == null)
             return
         holder.layout.setOnClickListener { view ->
@@ -109,13 +113,19 @@ data class ButtonConfigOption(
         val layout: ConstraintLayout = itemView.findViewById(R.id.layout_configButton)
         val progress: CircularProgressIndicator? = itemView.findViewById(R.id.progress)
 
+        // What a row shows at its end, beside its title: a value, a colour's swatch and the chevron of a row that
+        // opens something. The rows that share this layout ask for the ones they need.
+        internal val value  : TextView?  = itemView.findViewById(R.id.value)
+        internal val swatch : View?      = itemView.findViewById(R.id.swatch)
+        internal val chevron: ImageView? = itemView.findViewById(R.id.chevron)
+
         internal fun applyStyle(style: ButtonStyle) {
             val color = when (style) {
                 ButtonStyle.DEFAULT -> null
-                ButtonStyle.PRIMARY -> context.getColor(R.color.main_bright)
-                ButtonStyle.DANGER  -> context.getColor(R.color.configdsl_status_error)
+                ButtonStyle.PRIMARY -> context.getColor(R.color.sl_text_gold)
+                ButtonStyle.DANGER  -> context.getColor(R.color.sl_danger)
             }
-            title.setTextColor(color ?: context.getColor(R.color.text))
+            title.setTextColor(color ?: context.getColor(R.color.sl_text_1))
             if (color != null)
                 icon.imageTintList = ColorStateList.valueOf(color)
         }

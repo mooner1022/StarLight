@@ -8,6 +8,7 @@ package dev.mooner.configdsl.options
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import dev.mooner.configdsl.*
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -42,6 +43,8 @@ data class PasswordConfigOption(
         jsonElement.jsonPrimitive.content
 
     override fun onDraw(holder: ButtonConfigOption.ButtonViewHolder, data: String) {
+        // A password that is set shows as dots, and the row opens a sheet to set another.
+        showMask(holder, isSet = data.isNotEmpty())
         holder.layout.setOnClickListener {
             if (!holder.layout.isEnabled)
                 return@setOnClickListener
@@ -51,9 +54,22 @@ data class PasswordConfigOption(
                 validate = { text ->
                     require(text).also { error -> hasError = error != null }
                 },
-                onConfirm = { password -> notifyUpdated(hashCode(password)) },
+                onConfirm = { password ->
+                    val hashed = hashCode(password)
+                    showMask(holder, isSet = hashed.isNotEmpty())
+                    notifyUpdated(hashed)
+                },
             )
         }
+    }
+
+    private fun showMask(holder: ButtonConfigOption.ButtonViewHolder, isSet: Boolean) {
+        holder.value?.text = MASK
+        holder.value?.isVisible = isSet
+    }
+
+    private companion object {
+        const val MASK = "••••••••"
     }
 }
 

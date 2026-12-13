@@ -9,12 +9,14 @@ package dev.mooner.configdsl.options
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import dev.mooner.configdsl.*
 import dev.mooner.configdsl.utils.hasFlag
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.Locale
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
@@ -53,7 +55,21 @@ data class ColorPickerConfigOption(
         // What the picker opens on; updated on each pick, as the row isn't drawn again after one.
         var current = data.let { def -> if (def == 0x0) null else def }
 
-        holder.icon.imageTintList = current?.let(ColorStateList::valueOf)
+        // The row shows its colour: in its icon, and as a hex value with a swatch at its end. It opens a picker,
+        // not a page, so it takes no chevron.
+        holder.chevron?.isVisible = false
+        val showColor = { color: Int? ->
+            // With no colour picked the icon keeps the tint it was drawn with.
+            if (color != null)
+                holder.icon.imageTintList = ColorStateList.valueOf(color)
+            holder.value?.isVisible = color != null
+            holder.swatch?.isVisible = color != null
+            if (color != null) {
+                holder.value?.text = hexOf(color)
+                holder.swatch?.foregroundTintList = ColorStateList.valueOf(color)
+            }
+        }
+        showColor(current)
         holder.layout.setOnClickListener { view ->
             ConfigDSL.dialogProvider.color(
                 context     = view.context,
@@ -66,12 +82,19 @@ data class ColorPickerConfigOption(
                 if (selected == null)
                     return@color
                 current = selected
-                holder.icon.imageTintList = ColorStateList.valueOf(selected)
+                showColor(selected)
                 onColorSelectedListener?.invoke(holder.layout, selected)
                 notifyUpdated(selected)
             }
         }
     }
+
+    /** "#RRGGBB", and "#AARRGGBB" for a colour that isn't opaque. */
+    private fun hexOf(color: Int): String =
+        if (color ushr 24 == 0xFF)
+            String.format(Locale.ROOT, "#%06X", color and 0xFFFFFF)
+        else
+            String.format(Locale.ROOT, "#%08X", color)
 
     companion object {
 
