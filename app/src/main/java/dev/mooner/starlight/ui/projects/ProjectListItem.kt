@@ -372,14 +372,14 @@ class ProjectListItem(
                     .category("beta_features")
                     .getString("custom_buttons")
                     ?.let<_, List<Map<String, PrimitiveTypedString>>>(Session.json::decodeFromString)
-                    ?.map { it["button_id"]!!.castAs<String>() to Icon.entries.toTypedArray()[it["button_icon"]!!.castAs()] }
+                    ?.map { it["button_id"]!!.castAs<String>() to (Icon.entries.getOrNull(it["button_icon"]!!.castAs<Int>()) ?: Icon.LAYERS) }
                     ?: listOf()
             }.getOrElse {
                 config
                     .category("beta_features")
                     .getList("custom_buttons")
                     ?.map<_, ProjectButtonData>(Session.json::decodeFromJsonElement)
-                    ?.map { it.id to (it.icon?.let(Icon.entries::get) ?: Icon.LAYERS) }
+                    ?.map { it.id to (it.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS) }
                     ?: listOf()
             }
         } catch (e: Exception) {

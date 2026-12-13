@@ -240,14 +240,14 @@ class ProjectConfigActivity: AppCompatActivity() {
                     .category("beta_features")
                     .getString("custom_buttons")
                     ?.let<_, List<Map<String, PrimitiveTypedString>>>(json::decodeFromString)
-                    ?.map { it["button_id"]!!.castAs<String>() to Icon.entries.toTypedArray()[it["button_icon"]!!.castAs()] }
+                    ?.map { it["button_id"]!!.castAs<String>() to (Icon.entries.getOrNull(it["button_icon"]!!.castAs<Int>()) ?: Icon.LAYERS) }
                     ?: listOf()
             }.getOrElse {
                 config
                     .category("beta_features")
                     .getList("custom_buttons")
                     ?.map<_, ProjectButtonData>(json::decodeFromJsonElement)
-                    ?.map { it.id to (it.icon?.let(Icon.entries::get) ?: Icon.LAYERS) }
+                    ?.map { it.id to (it.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS) }
                     ?: listOf()
             }
         } catch (e: Exception) {
@@ -404,10 +404,8 @@ class ProjectConfigActivity: AppCompatActivity() {
                                     binding.title.text = data.id
                                     binding.description.visibility = View.GONE
 
-                                    val icon = if (data.icon != null)
-                                        Icon.entries[data.icon]
-                                    else
-                                        Icon.LAYERS
+                                    // An icon a later version added to the end has no place here yet.
+                                    val icon = data.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS
                                     binding.icon.load(icon.drawableRes)
                                 }
                             }
