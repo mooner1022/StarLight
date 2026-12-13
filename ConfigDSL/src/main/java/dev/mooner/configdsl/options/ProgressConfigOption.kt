@@ -35,6 +35,8 @@ class ProgressConfigOption(
 
     override val default: Unit = Unit
     override val hasError: Boolean = false
+    override val storesValue: Boolean
+        get() = false
 
     @Volatile
     var state: ProgressState = initialState

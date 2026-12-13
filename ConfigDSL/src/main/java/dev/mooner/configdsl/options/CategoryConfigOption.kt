@@ -43,6 +43,13 @@ class CategoryConfigOption(
 
     val isDevModeOnly get() = flags hasFlag FLAG_DEV_MODE_ONLY
 
+    /** Whether the category belongs on the status face, see [FLAG_STATUS]. */
+    val isStatus get() = flags hasFlag FLAG_STATUS
+
+    /** This category with [items] of it only: they are handed to the copy, which is used in place of this one. */
+    internal fun withItems(items: List<ConfigOption<*, *>>): CategoryConfigOption =
+        CategoryConfigOption(id, title, flags, textColor, items)
+
     override val icon        : IconInfo = IconInfo.none()
     override val default     : MutableMap<String, JsonElement> = hashMapOf()
     override val description : String? = null
@@ -221,6 +228,23 @@ class CategoryConfigOption(
         const val FLAG_NONE: Int = 0x0
 
         const val FLAG_DEV_MODE_ONLY: Int = 0x1
+
+        /**
+         * Puts the category on the status face of a screen that has one, as a plugin's settings screen does: the
+         * face for what the plugin shows and does now, apart from the settings that are saved.
+         *
+         * Only the items that keep no value go there: info, progress, text list and button. The others, and an
+         * option a plugin makes itself unless it says otherwise ([ConfigOption.storesValue]), stay with the
+         * settings under the same title, as nothing is saved on the status face. A category split this way is two
+         * groups: a `dependency` or `visibleWhen` in one that names an item of the other sees the value there was
+         * when its group was drawn, not a change made since.
+         *
+         * A host that doesn't know this flag, as StarLight before 1.3.0, shows the category among the settings as
+         * it always did. The value is compiled into the plugin, so using it doesn't need a newer host.
+         *
+         * @since 1.3.0
+         */
+        const val FLAG_STATUS: Int = 0x2
     }
 
     class CategoryViewHolder(itemView: View): BaseViewHolder(itemView) {

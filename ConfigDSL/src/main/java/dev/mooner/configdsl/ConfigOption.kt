@@ -157,6 +157,16 @@ abstract class ConfigOption<VH: BaseViewHolder, T: Any> {
 
     abstract val hasError: Boolean
 
+    /**
+     * Whether this option keeps a value in the config. One that only shows something or does something, as an info
+     * row and a button do, keeps none: it can stand on the status face of a screen that has one, where nothing is
+     * saved (see [dev.mooner.configdsl.options.CategoryConfigOption.FLAG_STATUS]).
+     *
+     * @since 1.3.0
+     */
+    open val storesValue: Boolean
+        get() = true
+
     abstract fun onCreateViewHolder(parent: ViewGroup): VH
 
     abstract fun onDraw(holder: VH, data: T)

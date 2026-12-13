@@ -42,6 +42,9 @@ data class ButtonConfigOption(
 
     override val default: Boolean = false
 
+    override val storesValue: Boolean
+        get() = false
+
     private var isEnabled = true
 
     internal var style: ButtonStyle = ButtonStyle.DEFAULT
