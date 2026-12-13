@@ -8,9 +8,7 @@ package dev.mooner.configdsl
 
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -57,7 +55,7 @@ abstract class ConfigBuilderBase<T: BaseViewHolder, V: Any> {
         addBinding { flow.collect { updateDescription(it) } }
 
     fun bindDescription(every: Duration, block: suspend () -> String?) =
-        bindDescription(tickerFlow(every, block))
+        addBinding { everyTick(every, block) { updateDescription(it) } }
 
     fun visibleWhen(id: String, predicate: (JsonElement?) -> Boolean) {
         visibleRule = ValueRule(id, predicate)
@@ -84,12 +82,5 @@ abstract class ConfigBuilderBase<T: BaseViewHolder, V: Any> {
         if (value == null) {
             throw IllegalArgumentException("Required field '$fieldName' of config option '${_id ?: "(no id)"}' is null")
         }
-    }
-}
-
-internal fun <T> tickerFlow(every: Duration, block: suspend () -> T): Flow<T> = flow {
-    while (true) {
-        emit(block())
-        delay(every)
     }
 }

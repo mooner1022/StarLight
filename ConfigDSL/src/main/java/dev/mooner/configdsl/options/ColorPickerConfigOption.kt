@@ -83,7 +83,9 @@ data class ColorPickerConfigOption(
                     return@color
                 current = selected
                 showColor(selected)
-                onColorSelectedListener?.invoke(holder.layout, selected)
+                onColorSelectedListener?.let { listener ->
+                    guardedTap(holder.layout, ConfigDSL.CALL_LISTENER) { listener(holder.layout, selected) }
+                }
                 notifyUpdated(selected)
             }
         }

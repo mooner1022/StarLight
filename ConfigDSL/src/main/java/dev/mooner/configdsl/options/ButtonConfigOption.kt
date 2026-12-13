@@ -77,9 +77,12 @@ data class ButtonConfigOption(
         holder.layout.setOnClickListener { view ->
             if (!isEnabled || isRunning)
                 return@setOnClickListener
-            val message = confirmMessage
+            val lazyMessage = confirmMessage
                 ?: return@setOnClickListener perform(view)
-            showConfirmDialog(view.context, displayTitle, message()) { confirmed ->
+            // A question that can't be asked wasn't answered: nothing is done.
+            val message = guardedTap(view, ConfigDSL.CALL_MESSAGE) { lazyMessage() }
+                ?: return@setOnClickListener
+            showConfirmDialog(view.context, displayTitle, message) { confirmed ->
                 if (confirmed)
                     perform(view)
             }
@@ -87,7 +90,7 @@ data class ButtonConfigOption(
     }
 
     private fun perform(view: View) {
-        onClickListener?.invoke(view)
+        onClickListener?.let { listener -> guardedTap(view, ConfigDSL.CALL_LISTENER) { listener(view) } }
         val action = action ?: return
         val scope = optionScope ?: return
         val actionScope = ConfigActionScopeImpl(view, this)
@@ -99,6 +102,9 @@ data class ButtonConfigOption(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                actionScope.peek(e.message ?: e.toString(), PeekType.ERROR)
+            } catch (e: LinkageError) {
+                reportError(ConfigDSL.CALL_ACTION, e)
                 actionScope.peek(e.message ?: e.toString(), PeekType.ERROR)
             } finally {
                 isRunning = false

@@ -46,6 +46,7 @@ private fun Context.startPluginScreenSample(sample: String) =
 
 private const val SAMPLE_FACES = "faces"
 private const val SAMPLE_PLAIN = "plain"
+private const val SAMPLE_BROKEN = "broken"
 
 private val sampleConnected = MutableStateFlow(true)
 
@@ -54,7 +55,109 @@ private val sampleConnected = MutableStateFlow(true)
  * categories about the connection are marked as status, so the screen has its two faces; otherwise none is, and
  * everything is on the one page a plugin's settings always were.
  */
-internal fun pluginScreenSample(sample: String): ConfigStructure = config {
+internal fun pluginScreenSample(sample: String): ConfigStructure =
+    if (sample == SAMPLE_BROKEN) brokenPluginSample() else connectionPluginSample(sample)
+
+/**
+ * The settings of a plugin whose every piece of code fails. The screen has to stay, the rows beside the failing ones
+ * have to go on, and what is changed has to be saved all the same.
+ */
+private fun brokenPluginSample(): ConfigStructure = config {
+    fun fail(what: String): Nothing = throw IllegalStateException("$what 실패 (미리보기)")
+    category {
+        id = "bindings"
+        title = "갱신"
+        flags = CategoryConfigOption.FLAG_STATUS
+        items {
+            info {
+                id = "ticker_ok"
+                title = "정상 갱신"
+                description = "옆의 항목이 실패해도 계속 바뀌어야 해요"
+                icon = Icon.TIMER
+                bindValue(1.seconds) { "${System.currentTimeMillis() / 1000 % 1000}" }
+            }
+            info {
+                id = "ticker_broken"
+                title = "항상 실패하는 갱신"
+                description = "값이 비어 있어요"
+                icon = Icon.ERROR
+                bindValue(1.seconds) { fail("주기 갱신") }
+            }
+            info {
+                id = "ticker_flaky"
+                title = "가끔 실패하는 갱신"
+                description = "세 번에 두 번 실패하고, 다음 주기에 다시 읽어요"
+                icon = Icon.REFRESH
+                var calls = 0
+                bindValue(1.seconds) { if (++calls % 3 != 0) fail("주기 갱신") else "${calls / 3}번째 값" }
+            }
+            info {
+                id = "flow_broken"
+                title = "도중에 끝나는 흐름"
+                description = "첫 값을 보인 뒤 실패해요"
+                icon = Icon.ERROR
+                bindValue(flow { emit("첫 값"); delay(1.seconds); fail("흐름") })
+            }
+            info {
+                id = "info_listener"
+                title = "실패하는 누름"
+                description = "눌러도 화면이 남아 있어야 해요"
+                icon = Icon.ERROR
+                setOnClickListener { _ -> fail("누름") }
+            }
+            button {
+                id = "button_listener"
+                title = "실패하는 버튼"
+                icon = Icon.ERROR
+                setOnClickListener { _ -> fail("버튼") }
+            }
+            button {
+                id = "button_confirm"
+                title = "확인 문구가 실패하는 버튼"
+                description = "묻지 못했으니 아무 일도 하지 않아요"
+                icon = Icon.ERROR
+                confirm { fail("확인 문구") }
+                action { peek("실행되면 안 돼요", PeekType.ERROR) }
+            }
+            button {
+                id = "button_action"
+                title = "실패하는 동작"
+                icon = Icon.ERROR
+                action { delay(300.milliseconds); fail("동작") }
+            }
+        }
+    }
+    category {
+        id = "values"
+        title = "값"
+        items {
+            toggle {
+                id = "rule_source"
+                title = "표시 규칙이 보는 값"
+                description = "바꾸면 아래 규칙이 실패해요. 저장 버튼은 나와야 해요."
+                defaultValue = false
+                icon = Icon.SETTINGS
+            }
+            info {
+                id = "rule_broken"
+                title = "규칙이 실패하는 항목"
+                description = "규칙이 실패하면 보이는 채로 둬요"
+                icon = Icon.ERROR
+                visibleWhen("rule_source") { fail("표시 규칙") }
+            }
+            toggle {
+                id = "toggle_listener"
+                title = "실패하는 리스너"
+                description = "리스너가 실패해도 값은 저장돼야 해요"
+                defaultValue = false
+                icon = Icon.ERROR
+                setOnValueChangedListener { _, _ -> fail("토글 리스너") }
+            }
+        }
+    }
+}
+
+private fun connectionPluginSample(sample: String): ConfigStructure = config {
     val status = if (sample == SAMPLE_FACES) CategoryConfigOption.FLAG_STATUS else CategoryConfigOption.FLAG_NONE
     category {
         id = "control"
@@ -186,6 +289,13 @@ private fun Context.previewStructure(): ConfigStructure = config {
                 description = "같은 구조를 표식 없이, 지금까지의 플러그인처럼"
                 icon = Icon.SETTINGS
                 action { context.startPluginScreenSample(SAMPLE_PLAIN) }
+            }
+            button {
+                id = "plugin_screen_broken"
+                title = "코드가 모두 실패하는 화면"
+                description = "갱신, 누름, 표시 규칙이 예외를 던지는 플러그인"
+                icon = Icon.ERROR
+                action { context.startPluginScreenSample(SAMPLE_BROKEN) }
             }
         }
     }

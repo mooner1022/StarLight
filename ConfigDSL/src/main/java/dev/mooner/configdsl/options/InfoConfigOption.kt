@@ -83,7 +83,9 @@ class InfoConfigOption(
         if (status != null && !isLoading)
             holder.icon.imageTintList = ColorStateList.valueOf(context.getColor(status.colorRes))
 
-        holder.itemView.setOnClickListener(onClick?.let { listener -> View.OnClickListener { listener(it) } })
+        holder.itemView.setOnClickListener(onClick?.let { listener ->
+            View.OnClickListener { view -> guardedTap(view, ConfigDSL.CALL_LISTENER) { listener(view) } }
+        })
         holder.itemView.setOnLongClickListener(
             if (copyable) View.OnLongClickListener { copyValue(context) } else null
         )
@@ -126,7 +128,7 @@ class InfoConfigBuilder: ConfigBuilderBase<InfoConfigOption.InfoViewHolder, Unit
         addBinding { flow.collect { (this as InfoConfigOption).updateValue(it) } }
 
     fun bindValue(every: Duration, block: suspend () -> String?) =
-        bindValue(tickerFlow(every, block))
+        addBinding { everyTick(every, block) { (this as InfoConfigOption).updateValue(it) } }
 
     override fun build(): InfoConfigOption {
         requiredField("title", title)

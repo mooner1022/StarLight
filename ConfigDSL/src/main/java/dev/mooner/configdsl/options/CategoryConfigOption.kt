@@ -17,6 +17,7 @@ import dev.mooner.configdsl.*
 import dev.mooner.configdsl.adapters.FormRecyclerView
 import dev.mooner.configdsl.utils.hasFlag
 import dev.mooner.configdsl.utils.legibleOnPage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -132,8 +133,19 @@ class CategoryConfigOption(
             childEvents.onEach(::onChildEvent).launchIn(scope)
             for (option in childOptions) {
                 option.scope = scope
+                // Each on its own: one that fails stops, and the others of the option and of the category go on.
                 for (binding in option.bindings)
-                    scope.launch { option.binding() }
+                    scope.launch {
+                        try {
+                            option.binding()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            option.reportError(ConfigDSL.CALL_BINDING, e)
+                        } catch (e: LinkageError) {
+                            option.reportError(ConfigDSL.CALL_BINDING, e)
+                        }
+                    }
             }
         }
 
@@ -200,7 +212,11 @@ class CategoryConfigOption(
         var hasVisibleAbove = false
         childOptions.forEachIndexed { index, option ->
             val rule = option.visibleRule
-            val visible = rule == null || rule.predicate(currentJson(rule.id))
+            // A rule that fails leaves its row shown. It runs inside the loop that passes on each changed value to
+            // be saved, which what it throws would end.
+            val visible = rule == null || option.guarded(ConfigDSL.CALL_VISIBLE_WHEN, fallback = true, once = true) {
+                rule.predicate(currentJson(rule.id))
+            }
             holder.rows[index].itemView.isVisible = visible
             holder.dividers[index]?.isVisible = visible && hasVisibleAbove
             if (visible)

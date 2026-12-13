@@ -225,6 +225,9 @@ abstract class ConfigOption<VH: BaseViewHolder, T: Any> {
 
     internal var visibleRule: ValueRule? = null
 
+    /** The kinds of call whose failure was told once already, of those told only once. */
+    internal val reportedCalls: MutableSet<String> = hashSetOf()
+
     @Volatile
     internal var scope: CoroutineScope? = null
 
