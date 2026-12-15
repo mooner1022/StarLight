@@ -104,7 +104,7 @@
                         android:id="@+id/approvals"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="34dp"
+                        android:layout_marginStart="@dimen/configdsl_row_body_inset"
                         android:layout_marginEnd="4dp"
                         android:layout_marginBottom="6dp"
                         android:orientation="vertical"/>
@@ -115,10 +115,11 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:clipToPadding="false"
                         android:orientation="vertical"
                         android:paddingHorizontal="@dimen/sl_row_pad"
-                        android:paddingTop="@dimen/sl_row_pad_v"
-                        android:paddingBottom="4dp">
+                        android:paddingTop="10dp"
+                        android:paddingBottom="6dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -139,7 +140,7 @@
 
                             <TextView
                                 android:id="@+id/maxStepsValue"
-                                style="@style/SL.RowValue"
+                                style="@style/ConfigDSL.ValueBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 tools:text="50"/>
@@ -147,20 +148,17 @@
 
                         <TextView
                             style="@style/AgentRowBody"
-                            android:layout_marginStart="34dp"
+                            android:layout_marginStart="@dimen/configdsl_row_body_inset"
                             android:text="@string/agent_max_steps_desc"/>
 
                         <SeekBar
                             android:id="@+id/maxSteps"
+                            style="@style/ConfigDSL.Slider"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="18dp"
-                            android:layout_marginTop="4dp"
-                            android:layout_marginEnd="-2dp"
-                            android:max="19"
-                            android:progressBackgroundTint="@color/sl_fill_2"
-                            android:progressTint="@color/sl_gold_primary"
-                            android:thumbTint="@color/sl_gold_primary"/>
+                            android:layout_marginStart="@dimen/configdsl_row_body_inset"
+                            android:layout_marginTop="2dp"
+                            android:max="19"/>
                     </LinearLayout>
 
                     <View
