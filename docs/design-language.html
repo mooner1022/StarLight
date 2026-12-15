@@ -714,18 +714,18 @@
     }
     [data-theme="dark"] .sl-list-card { border-color: transparent; }
     .sl-cat-header {
-      display: flex; align-items: center; gap: 6px; padding: 12px 14px 2px;
+      display: flex; align-items: center; gap: 6px; padding: 12px 12px 2px;
       font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing: 0.01em;
       line-height: 1.3;
     }
     .sl-cat-header .cnt { font-family: var(--font-mono); color: var(--text-3); font-weight: 400; }
     .sl-row {
-      display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 5px 14px;
+      display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 7px 12px;
       cursor: pointer; transition: background var(--dur-fast); position: relative;
     }
     .sl-row + .sl-row::before,
     .sl-row-wrap + .sl-row-wrap > .sl-row::before {
-      content: ''; position: absolute; top: 0; left: 64px; right: 14px;
+      content: ''; position: absolute; top: 0; left: 62px; right: 12px;
       height: 1px; background: var(--line);
     }
     .sl-row-wrap.expanded + .sl-row-wrap > .sl-row::before { left: 0; right: 0; }
@@ -1905,7 +1905,7 @@
             <tr>
               <td class="audit-cat">본문 밀도 &amp; 재설계</td>
               <td class="audit-before">폴더블 거터 <span class="tag-old">64dp × 2</span>, 칩 <code>48dp</code>, 설정 행 <code>64dp</code>. AI의 라이트 모드 다크 박스 및 스토어 <code>268dp</code> 히어로.</td>
-              <td class="audit-after">스카이 헤더 규격은 그대로 보존하고, 거터 <strong>20dp</strong>(sw600dp부터 24dp, 최대 <code>840dp</code>), 버튼 <strong>38dp</strong>(작은 버튼 34dp), 설정 행 <strong>56dp</strong>, 엔티티 행 <strong>58dp</strong>, AI·스토어는 테마 일체형 Warm Celestial 카드로 정리.</td>
+              <td class="audit-after">스카이 헤더 규격은 그대로 보존하고, 거터 <strong>20dp</strong>(sw600dp부터 24dp, 최대 <code>840dp</code>), 버튼 <strong>38dp</strong>(작은 버튼 34dp), 설정 행 <strong>56dp</strong>, 엔티티 행 <strong>62dp</strong>, AI·스토어는 테마 일체형 Warm Celestial 카드로 정리.</td>
             </tr>
           </tbody>
         </table>
@@ -2132,7 +2132,7 @@
             <div class="space-bar-row"><code>20px</code><div class="space-bar-track"><div class="space-bar-fill" style="width:44%;"></div></div><span style="color:var(--text-2);font-size:11.5px;">거터 / sw600dp부터 24dp (구 64dp)</span></div>
             <div class="space-bar-row"><code>26px</code><div class="space-bar-track"><div class="space-bar-fill" style="width:56%;"></div></div><span style="color:var(--text-2);font-size:11.5px;">설정 줄 아이콘 (<code>row_icon</code>) · 트레이·탭 24dp</span></div>
             <div class="space-bar-row"><code>38px</code><div class="space-bar-track"><div class="space-bar-fill" style="width:72%;"></div></div><span style="color:var(--text-2);font-size:11.5px;">버튼 · 툴바 (작은 버튼 34 · 입력 40 · 터치 48)</span></div>
-            <div class="space-bar-row"><code>56px</code><div class="space-bar-track"><div class="space-bar-fill" style="width:94%;"></div></div><span style="color:var(--text-2);font-size:11.5px;">설정 행 최소 높이 · 엔티티 행 58dp (구 64dp)</span></div>
+            <div class="space-bar-row"><code>56px</code><div class="space-bar-track"><div class="space-bar-fill" style="width:94%;"></div></div><span style="color:var(--text-2);font-size:11.5px;">설정 행 최소 높이 · 엔티티 행 62dp · 아이콘 사방 12dp (구 64dp)</span></div>
           </div>
         </div>
       </div>
@@ -2184,7 +2184,7 @@
 
         <!-- Unified Entity List Card: L1 Pure Surface + L2 Fill_1 Action Tray -->
         <div class="stage-card">
-          <div class="card-label"><span>통합 엔티티 리스트 카드 (L1 카드 · L2 액션 트레이)</span><span>행 58dp · 펼침 200ms</span></div>
+          <div class="card-label"><span>통합 엔티티 리스트 카드 (L1 카드 · L2 액션 트레이)</span><span>행 62dp · 아이콘 사방 12dp · 펼침 200ms</span></div>
           <div class="sl-list-card">
             <div class="sl-cat-header">메신저 &amp; 스크립트 <span class="cnt">2</span></div>
             <div class="sl-row-wrap expanded">
@@ -2488,11 +2488,11 @@ ReferenceError: replyBuilder is not defined (index.js:42)</span></div>
           </div>
 
           <ul class="spec-list">
-            <li><strong>목록</strong>: 분류(메신저 연동 · 스크립트 엔진 · 라이브러리 · 유틸리티 · 개발 도구 · 기타)마다 카드 하나, 분류 이름은 카드 안 첫 줄(12sp Bold + Maple Mono 개수). 행은 프로젝트와 같은 뼈대(58dp · 38dp 아이콘 · 13dp 점)이고, 스위치는 <strong>펼쳤을 때만</strong> 보입니다.</li>
+            <li><strong>목록</strong>: 분류(메신저 연동 · 스크립트 엔진 · 라이브러리 · 유틸리티 · 개발 도구 · 기타)마다 카드 하나, 분류 이름은 카드 안 첫 줄(12sp Bold + Maple Mono 개수). 행은 프로젝트와 같은 뼈대(62dp · 38dp 아이콘 · 사방 12dp · 구분선 62dp부터 · 13dp 점)이고, 스위치는 <strong>펼쳤을 때만</strong> 보입니다. 아이콘 상자로 시작하는 줄(프로젝트 · 플러그인 · 새 프로젝트의 언어 · AI 제공자 · 저장소의 플러그인과 의존성)은 모두 상자를 카드 가장자리에서 왼쪽·위 12dp에 두고, 글이 상자보다 길면 상자를 첫 줄에 맞춥니다.</li>
             <li><strong>상태</strong>: 점은 늘 상태 색(정상 <code>ok_dot</code> · 확인 필요 <code>attn_dot</code> · 실패 <code>danger_dot</code> · 꺼짐 <code>fill_3</code>). 부제는 <strong>문제일 때만</strong> 색을 입히고(제외 attn · 실패 danger), "설정 필요 · v0.3.0"이나 "새로 설치됨 · 재시작 후 적용"은 <code>text_2</code> 그대로입니다. 쓸 수 없는 동작은 α 0.38, 제거 예정 행은 α 0.5.</li>
             <li><strong>설치</strong>: "설치" → 시트에서 저장소 열기(금색 강조) 또는 <code>.slp</code> 파일 고르기 → 이름·버전·ID·설명과 버전 변화("새로 설치해요" · "vA → vB 버전으로 업데이트해요"), <code>⚠</code> 경고 줄을 글로 보여 주는 확인 시트 → 하단 피크 "설치 완료. 재시작하면 적용돼요." → 행 상태와 위쪽 금색 배너("재시작"). 단계별 진행 화면은 따로 없습니다.</li>
             <li><strong>초기 설정</strong>: "&lt;이름&gt; 초기 설정" 시트에 플러그인의 설정 폼을 넣고 "완료" / "나중에". 확인하는 동안 버튼은 "확인 중…"(전체 α 0.38), 잘못된 값은 시트의 오류 안내로 알립니다. 앱을 열 때 한 번, 목록 배너, 정보 화면에서 열 수 있습니다.</li>
-            <li><strong>저장소 홈</strong>: 하늘 헤더 + 저장소 칩(34dp) · 검색 44dp · 분류 칩 38dp(모서리 14dp, 고르면 <code>gold_primary</code>) · 추천 카드 116dp · 업데이트 카드 · 분류별 카드 목록(행 최소 68dp, 아이콘 44dp, 요약 2줄, "개발자 · 버전 · 크기"). 불러오는 동안은 스켈레톤.</li>
+            <li><strong>저장소 홈</strong>: 하늘 헤더 + 저장소 칩(34dp) · 검색 44dp · 분류 칩 38dp(모서리 14dp, 고르면 <code>gold_primary</code>) · 추천 카드 116dp · 업데이트 카드 · 분류별 카드 목록(행 최소 68dp, 아이콘 44dp · 카드 가장자리에서 왼쪽·위 12dp, 요약 2줄, "개발자 · 버전 · 크기"). 불러오는 동안은 스켈레톤.</li>
             <li><strong>저장소 상세</strong>: 정보는 카드 밖 캔버스에 둡니다. 아이콘 72dp · 이름 22sp Bold · 버전(금색 필) · 분류(캔버스 위 중립 필) · 설치 버튼(38dp, 진행 중엔 4dp 바) · 통계 3칸(크기 · API · 업데이트) · 태그는 필 없이 <code>#태그</code> 12sp <code>text_3</code> · 미리보기 · 소개 · 변경 사항 · 필요한 플러그인 · 정보 행. 재시작 대기는 화면 아래 금색 테두리 바로 알립니다.</li>
           </ul>
         </div>
@@ -3647,7 +3647,10 @@ ReferenceError: replyBuilder is not defined (index.js:42)</span></div>
     <dimen name="sl_row_icon">26dp</dimen>       <!-- 1.75dp stroke outline; a line icon is drawn a step larger than the old filled 24dp -->
     <dimen name="sl_row_chevron">22dp</dimen>
     <dimen name="sl_divider_inset">52dp</dimen>  <!-- Starts under text, not icon: 14 + 26 + 12 -->
-    <dimen name="sl_divider_inset_entity">64dp</dimen> <!-- The same for an entity row: 14 + 38 + 12 -->
+    <dimen name="sl_entity_pad">12dp</dimen> <!-- A row that starts with an icon box: the box is 12dp from the card's edge -->
+    <dimen name="sl_entity_row_pad_v">7dp</dimen>
+    <dimen name="sl_entity_row_min_height">62dp</dimen>
+    <dimen name="sl_divider_inset_entity">62dp</dimen> <!-- The hairline of such a row: 12 + 38 + 12 -->
     <dimen name="sl_entity_icon">38dp</dimen>
     <dimen name="sl_entity_icon_radius">11dp</dimen>
     <dimen name="sl_status_dot">13dp</dimen>
