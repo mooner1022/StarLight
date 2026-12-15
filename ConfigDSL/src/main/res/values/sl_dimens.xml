@@ -27,8 +27,13 @@
     <dimen name="sl_row_chevron">22dp</dimen>
     <!-- Where the hairline between two rows starts: under the text, not under the icon (14 + 22 + 12). -->
     <dimen name="sl_divider_inset">52dp</dimen>
-    <!-- The same for an entity row, whose icon box is 38dp (14 + 38 + 12). -->
-    <dimen name="sl_divider_inset_entity">64dp</dimen>
+    <!-- A row that starts with an icon box (a project, a plugin, a conversation, a provider, a store entry). The box
+         stands 12dp from the card's edge on every side, which makes a row with a 38dp box 62dp, and the hairline to
+         the next row starts under the text (12 + 38 + 12). -->
+    <dimen name="sl_entity_pad">12dp</dimen>
+    <dimen name="sl_entity_row_pad_v">7dp</dimen>
+    <dimen name="sl_entity_row_min_height">62dp</dimen>
+    <dimen name="sl_divider_inset_entity">62dp</dimen>
     <dimen name="sl_entity_icon">38dp</dimen>
     <dimen name="sl_entity_icon_radius">11dp</dimen>
     <dimen name="sl_status_dot">13dp</dimen>

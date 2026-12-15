@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     android:gravity="center"
-    android:minHeight="@dimen/sl_row_min_height"
+    android:minHeight="@dimen/sl_entity_row_min_height"
     android:orientation="horizontal">
 
     <!-- A language to pick: L2 inside the sheet; the code sets the gold surface and stroke of the picked one. -->
@@ -26,12 +26,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="start|center_vertical"
-            android:minHeight="@dimen/sl_row_min_height"
+            android:minHeight="@dimen/sl_entity_row_min_height"
             android:orientation="horizontal"
-            android:paddingStart="@dimen/sl_row_pad"
-            android:paddingTop="10dp"
-            android:paddingEnd="@dimen/sl_row_pad"
-            android:paddingBottom="10dp">
+            android:paddingStart="@dimen/sl_entity_pad"
+            android:paddingTop="@dimen/sl_entity_row_pad_v"
+            android:paddingEnd="@dimen/sl_entity_pad"
+            android:paddingBottom="@dimen/sl_entity_row_pad_v">
 
             <ImageView
                 android:id="@+id/ivIcon"

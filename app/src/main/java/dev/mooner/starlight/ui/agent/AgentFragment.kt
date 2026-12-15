@@ -193,7 +193,7 @@ class AgentFragment : Fragment() {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(SlR.dimen.sl_stroke)).apply {
                 if (inset) {
                     marginStart = resources.getDimensionPixelSize(SlR.dimen.sl_divider_inset_entity)
-                    marginEnd = resources.getDimensionPixelSize(SlR.dimen.sl_row_pad)
+                    marginEnd = resources.getDimensionPixelSize(SlR.dimen.sl_entity_pad)
                 }
             })
     }

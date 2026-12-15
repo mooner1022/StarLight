@@ -2,7 +2,7 @@
 <!-- The hairline between two rows that start with a 38dp icon box, from where the text starts. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:insetLeft="@dimen/sl_divider_inset_entity"
-    android:insetRight="@dimen/sl_row_pad">
+    android:insetRight="@dimen/sl_entity_pad">
     <shape android:shape="rectangle">
         <solid android:color="@color/sl_line"/>
         <size android:height="@dimen/sl_stroke"/>

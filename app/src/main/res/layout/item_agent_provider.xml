@@ -7,15 +7,16 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sl_row"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="@dimen/sl_entity_row_min_height"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/sl_row_pad"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="@dimen/sl_entity_pad"
+    android:paddingVertical="@dimen/sl_entity_pad">
 
     <ImageView
         android:id="@+id/logo"
         android:layout_width="@dimen/sl_entity_icon"
         android:layout_height="@dimen/sl_entity_icon"
+        android:layout_gravity="top"
         android:background="@drawable/bg_sl_entity_icon"
         android:importantForAccessibility="no"
         android:padding="9dp"

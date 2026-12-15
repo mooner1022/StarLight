@@ -6,8 +6,8 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/sl_row_pad"
-    android:paddingVertical="12dp">
+    android:paddingHorizontal="@dimen/sl_entity_pad"
+    android:paddingVertical="@dimen/sl_entity_pad">
 
     <View
         android:layout_width="44dp"

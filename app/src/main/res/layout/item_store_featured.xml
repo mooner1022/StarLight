@@ -12,7 +12,8 @@
     android:foreground="@drawable/bg_store_featured_press"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="14dp">
+    android:paddingHorizontal="@dimen/sl_entity_pad"
+    android:paddingVertical="14dp">
 
     <FrameLayout
         android:id="@+id/iconFrame"

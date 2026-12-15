@@ -10,7 +10,7 @@
     android:gravity="center_vertical"
     android:minHeight="56dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/sl_row_pad"
+    android:paddingHorizontal="@dimen/sl_entity_pad"
     android:paddingVertical="@dimen/sl_ai_conv_row_pad_v">
 
     <FrameLayout

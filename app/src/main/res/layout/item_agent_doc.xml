@@ -15,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/sl_stroke"
         android:layout_marginStart="@dimen/sl_divider_inset_entity"
-        android:layout_marginEnd="@dimen/sl_row_pad"
+        android:layout_marginEnd="@dimen/sl_entity_pad"
         android:background="@color/sl_line"
         android:visibility="gone"/>
 
@@ -24,8 +24,8 @@
         android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/sl_row_pad"
-        android:paddingVertical="12dp">
+        android:paddingHorizontal="@dimen/sl_entity_pad"
+        android:paddingVertical="@dimen/sl_entity_pad">
 
         <FrameLayout
             android:layout_width="@dimen/sl_entity_icon"

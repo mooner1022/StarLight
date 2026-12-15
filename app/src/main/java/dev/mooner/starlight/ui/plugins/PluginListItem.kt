@@ -187,7 +187,7 @@ class PluginListItem(
         divider.visibility = if (rowPosition.hasNext) View.VISIBLE else View.GONE
         divider.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             marginStart = if (expanded) 0 else resources.getDimensionPixelSize(SlR.dimen.sl_divider_inset_entity)
-            marginEnd = if (expanded) 0 else resources.getDimensionPixelSize(SlR.dimen.sl_row_pad)
+            marginEnd = if (expanded) 0 else resources.getDimensionPixelSize(SlR.dimen.sl_entity_pad)
         }
     }
 

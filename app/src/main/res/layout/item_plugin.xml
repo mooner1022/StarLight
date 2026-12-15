@@ -14,8 +14,9 @@
     android:foreground="@drawable/bg_lists_stroke_middle"
     android:orientation="vertical">
 
-    <!-- 58dp with 5dp over and under what it holds, which leaves 48dp: the toggle's box is that tall, so the row is
-         as tall with the toggle as without it. Everything in it is centered. -->
+    <!-- 62dp with 7dp over and under what it holds, which leaves 48dp: the toggle's box is that tall, so the row is
+         as tall with the toggle as without it. Everything in it is centered, so the 38dp icon box has 12dp over and
+         under it, as much as it has before it. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
@@ -23,11 +24,11 @@
         android:background="@drawable/bg_sl_row"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:minHeight="58dp"
-        android:paddingStart="@dimen/sl_row_pad"
-        android:paddingTop="5dp"
-        android:paddingEnd="@dimen/sl_row_pad"
-        android:paddingBottom="5dp">
+        android:minHeight="@dimen/sl_entity_row_min_height"
+        android:paddingStart="@dimen/sl_entity_pad"
+        android:paddingTop="@dimen/sl_entity_row_pad_v"
+        android:paddingEnd="@dimen/sl_entity_pad"
+        android:paddingBottom="@dimen/sl_entity_row_pad_v">
 
         <FrameLayout
             android:id="@+id/iconFrame"
@@ -134,5 +135,5 @@
         android:id="@+id/divider"
         style="@style/SL.Hairline"
         android:layout_marginStart="@dimen/sl_divider_inset_entity"
-        android:layout_marginEnd="@dimen/sl_row_pad"/>
+        android:layout_marginEnd="@dimen/sl_entity_pad"/>
 </LinearLayout>

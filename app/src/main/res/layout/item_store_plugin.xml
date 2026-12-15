@@ -9,8 +9,8 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_store_row_single"
     android:minHeight="68dp"
-    android:paddingHorizontal="@dimen/sl_row_pad"
-    android:paddingTop="12dp">
+    android:paddingHorizontal="@dimen/sl_entity_pad"
+    android:paddingTop="@dimen/sl_entity_pad">
 
     <FrameLayout
         android:id="@+id/iconFrame"

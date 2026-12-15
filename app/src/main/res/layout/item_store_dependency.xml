@@ -6,10 +6,10 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sl_row"
     android:gravity="center_vertical"
-    android:minHeight="@dimen/sl_row_min_height"
+    android:minHeight="@dimen/sl_entity_row_min_height"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/sl_row_pad"
-    android:paddingVertical="@dimen/sl_row_pad_v">
+    android:paddingHorizontal="@dimen/sl_entity_pad"
+    android:paddingVertical="@dimen/sl_entity_row_pad_v">
 
     <FrameLayout
         android:id="@+id/iconFrame"
