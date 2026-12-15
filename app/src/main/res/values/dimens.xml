@@ -31,6 +31,9 @@
     <dimen name="bottom_bar_total_height">0dp</dimen>
 
     <dimen name="fragment_top_padding">20dp</dimen>
+    <!-- The settings tab's first card is a ConfigDSL category, which keeps 12dp above itself: with this it starts 20dp
+         under the header, where the first card of every other tab does. -->
+    <dimen name="settings_top_padding">8dp</dimen>
 
     <!-- A page's title is centered where a main tab's is, so that it does not move when a page opens over a tab: the
          tab's sits 110dp under the status bar, and a page's box is 40dp tall. Its subtitle and content follow the

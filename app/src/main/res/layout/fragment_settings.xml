@@ -15,7 +15,7 @@
         android:layout_marginEnd="@dimen/sl_gutter"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingTop="@dimen/fragment_top_padding"
+        android:paddingTop="@dimen/settings_top_padding"
         android:paddingBottom="@dimen/bottom_bar_total_height"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
