@@ -10,6 +10,7 @@ import android.content.Context
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.MutableDataMap
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.button
 import dev.mooner.configdsl.options.spinner
@@ -63,7 +64,7 @@ class CheckUpdateConfigActivity: dev.mooner.starlight.utils.ConfigActivity() {
                         title = activity.getString(R.string.update_check_title)
                         description = activity.lastUpdateCheckDescription()
                         icon = Icon.CLOUD_DOWNLOAD
-                        iconTintColor = color("#748DA6")
+                        iconTintColor = activity.getColor(SlR.color.sl_info)
                         action {
                             if (activity.checkUpdate())
                                 setDescription(activity.lastUpdateCheckDescription())
@@ -79,7 +80,6 @@ class CheckUpdateConfigActivity: dev.mooner.starlight.utils.ConfigActivity() {
                         title = activity.getString(R.string.update_auto_title)
                         description = activity.getString(R.string.update_auto_desc)
                         icon = Icon.REFRESH
-                        iconTintColor = color("#9CB4CC")
                         defaultValue = true
                     }
                     spinner {
@@ -87,7 +87,6 @@ class CheckUpdateConfigActivity: dev.mooner.starlight.utils.ConfigActivity() {
                         title = activity.getString(R.string.update_channel_title)
                         description = activity.getString(R.string.update_channel_desc)
                         icon = Icon.BRANCH
-                        iconTintColor = color("#F2D7D9")
                         items = VersionChecker.Channel.entries.map(VersionChecker.Channel::name)
                         defaultIndex = VersionChecker.Channel.STABLE.ordinal
                     }
@@ -97,7 +96,7 @@ class CheckUpdateConfigActivity: dev.mooner.starlight.utils.ConfigActivity() {
                         title = activity.getString(R.string.update_changes_title)
                         description = activity.getString(R.string.update_changes_desc, versionName)
                         icon = Icon.LIST_BULLETED
-                        iconTintColor = color("#C1AEFC")
+                        iconTintColor = activity.getColor(SlR.color.sl_info)
                         setOnClickListener { _ ->
                             activity.showChangelogDialog(activity.getString(R.string.update_changes_dialog_title, versionName))
                         }

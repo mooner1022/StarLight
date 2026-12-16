@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A question the agent asks, a step at a time: its choices as rows, and a field for an answer of one's own. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -10,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_agent_approval"
+        android:background="@drawable/bg_agent_card"
         android:orientation="vertical"
         android:padding="14dp">
 
@@ -22,59 +23,44 @@
 
             <TextView
                 android:id="@+id/step"
+                style="@style/SL.Text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="@font/wantedsans_bold"
-                android:textColor="@color/agent_accent"
+                android:textColor="@color/sl_text_gold"
                 android:textSize="12sp"
                 tools:text="1/3 · 접두사"/>
 
             <!-- The field and its stop button are away while a question is asked: this is the way to stop then. -->
             <TextView
                 android:id="@+id/stop"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackground"
-                android:fontFamily="@font/wantedsans_medium"
-                android:gravity="center"
-                android:paddingHorizontal="8dp"
-                android:text="@string/agent_stop"
-                android:textColor="@color/agent_text_faint"
-                android:textSize="12.5sp"/>
+                style="@style/SL.Btn.Ghost.Muted.Sm"
+                android:text="@string/agent_stop"/>
 
             <TextView
                 android:id="@+id/skip"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackground"
-                android:fontFamily="@font/wantedsans_medium"
-                android:gravity="center"
-                android:paddingHorizontal="8dp"
-                android:text="@string/agent_question_skip"
-                android:textColor="@color/agent_text_faint"
-                android:textSize="12.5sp"/>
+                style="@style/SL.Btn.Ghost.Muted.Sm"
+                android:text="@string/agent_question_skip"/>
         </LinearLayout>
 
         <TextView
             android:id="@+id/question"
+            style="@style/SL.RowTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:fontFamily="@font/wantedsans_bold"
-            android:textColor="@color/agent_text"
-            android:textSize="15sp"
+            android:ellipsize="none"
+            android:maxLines="12"
             tools:text="명령어 접두사를 무엇으로 할까요?"/>
 
         <TextView
             android:id="@+id/multipleHint"
+            style="@style/SL.Text.Sub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:fontFamily="@font/wantedsans_medium"
             android:text="@string/agent_question_multiple"
-            android:textColor="@color/agent_text_muted"
-            android:textSize="12.5sp"
             android:visibility="gone"/>
 
         <LinearLayout
@@ -86,20 +72,16 @@
 
         <EditText
             android:id="@+id/custom"
-            android:layout_width="match_parent"
+            style="@style/SL.Input"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_agent_code"
-            android:fontFamily="@font/wantedsans_medium"
+            android:gravity="top"
             android:hint="@string/agent_question_custom_hint"
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textCapSentences"
             android:maxLines="5"
-            android:minHeight="48dp"
-            android:paddingHorizontal="14dp"
+            android:minHeight="@dimen/sl_input_height"
             android:paddingVertical="10dp"
-            android:textColor="@color/agent_text"
-            android:textColorHint="@color/agent_text_faint"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:visibility="gone"
             tools:visibility="visible"/>
 
@@ -113,15 +95,8 @@
 
             <TextView
                 android:id="@+id/back"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_agent_button_plain"
-                android:fontFamily="@font/wantedsans_bold"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:text="@string/agent_question_back"
-                android:textColor="@color/agent_text"
-                android:textSize="13sp"/>
+                style="@style/SL.Btn.Secondary.Sm"
+                android:text="@string/agent_question_back"/>
 
             <View
                 android:layout_width="0dp"
@@ -130,15 +105,8 @@
 
             <TextView
                 android:id="@+id/next"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_agent_button_gold"
-                android:fontFamily="@font/wantedsans_bold"
-                android:gravity="center"
-                android:paddingHorizontal="18dp"
-                android:text="@string/agent_question_next"
-                android:textColor="@color/agent_on_gold"
-                android:textSize="13sp"/>
+                style="@style/SL.Btn.Primary.Sm"
+                android:text="@string/agent_question_next"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -19,6 +19,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentEditorLogsBinding
 import dev.mooner.starlight.databinding.ItemEditorLogBinding
@@ -65,6 +66,8 @@ class EditorLogsFragment: Fragment() {
             layoutManager = LinearLayoutManager(context)
             adapter = logsAdapter
             itemAnimator = null
+            // The logs scroll inside their rounded panel and are cut at the panel's edge.
+            (parent as View).clipToOutline = true
         }
         updateSummary()
 
@@ -110,7 +113,7 @@ class EditorLogsFragment: Fragment() {
         binding.textLogsSummary.text = resources.getQuantityString(R.plurals.editor_log_count, count, count)
         binding.textNoLogs.isVisible = count == 0
         binding.buttonClearLogs.isEnabled = count > 0
-        binding.buttonClearLogs.alpha = if (count > 0) 1f else 0.4f
+        binding.buttonClearLogs.alpha = if (count > 0) 1f else 0.38f
     }
 
     override fun onDestroyView() {
@@ -146,11 +149,10 @@ class EditorLogsFragment: Fragment() {
             val color = context.getColor(colorOf(log.type))
             holder.binding.apply {
                 viewLevel.backgroundTintList = ColorStateList.valueOf(color)
-                textLogMeta.text = listOfNotNull(
-                    log.type.name,
-                    TimeUtils.formatMillis(log.millis, "HH:mm:ss"),
-                    log.tag,
-                ).joinToString(" · ")
+                // The level and the tag lead in the level's color; the time follows as data.
+                textLogLevel.setTextColor(color)
+                textLogLevel.text = listOfNotNull(log.type.name, log.tag).joinToString(" · ")
+                textLogMeta.text = TimeUtils.formatMillis(log.millis, "HH:mm:ss")
                 textLogMessage.text = log.message
                 root.setOnLongClickListener {
                     context.getSystemService(ClipboardManager::class.java)
@@ -166,12 +168,12 @@ class EditorLogsFragment: Fragment() {
 
         private fun colorOf(type: LogType): Int =
             when (type) {
-                LogType.INFO     -> R.color.code_string
-                LogType.DEBUG    -> R.color.code_purple
-                LogType.WARN     -> R.color.code_yellow
-                LogType.ERROR    -> R.color.code_orange
-                LogType.CRITICAL -> R.color.code_error
-                LogType.VERBOSE  -> R.color.monokai_pro_sky
+                LogType.INFO     -> SlR.color.sl_log_info
+                LogType.DEBUG    -> SlR.color.sl_log_debug
+                LogType.WARN     -> SlR.color.sl_log_warn
+                LogType.ERROR    -> SlR.color.sl_log_error
+                LogType.CRITICAL -> SlR.color.sl_danger
+                LogType.VERBOSE  -> SlR.color.sl_log_verbose
             }
 
         class ViewHolder(val binding: ItemEditorLogBinding): RecyclerView.ViewHolder(binding.root)

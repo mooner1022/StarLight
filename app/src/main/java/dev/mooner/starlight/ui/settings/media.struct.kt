@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import dev.mooner.configdsl.ConfigBuilder
 import dev.mooner.configdsl.Icon
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.options.InfoState
 import dev.mooner.configdsl.options.OptionStatus
 import dev.mooner.configdsl.options.button
@@ -64,6 +65,7 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     title = context.getString(R.string.media_settings_overlay_status_title)
                     description = context.getString(R.string.media_settings_overlay_status_desc)
                     icon = Icon.LAYERS
+                    iconTintColor = context.getColor(SlR.color.sl_attn)
                     bind(ticker { overlayState(context) })
                     setOnClickListener { view ->
                         runCatching { KakaoShare.openOverlaySettings(view.context) }
@@ -97,7 +99,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     max = 120
                     defaultValue = MediaSettings.DEF_TIMEOUT_SECONDS
                     icon = Icon.TIMER
-                    iconTintColor = color { COLOR }
                 }
                 spinner {
                     id = MediaSettings.CONF_MAX_FILE
@@ -105,7 +106,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     items = MediaSettings.FILE_LIMIT_LABELS
                     defaultIndex = MediaSettings.DEF_FILE_LIMIT
                     icon = Icon.FILE
-                    iconTintColor = color { COLOR }
                 }
                 seekbar {
                     id = MediaSettings.CONF_INTERVAL
@@ -115,7 +115,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     max = 50
                     defaultValue = 0
                     icon = Icon.ACCESS_TIME
-                    iconTintColor = color { COLOR }
                 }
                 seekbar {
                     id = MediaSettings.CONF_RETENTION
@@ -125,7 +124,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     max = 600
                     defaultValue = MediaSettings.DEF_RETENTION_SECONDS
                     icon = Icon.DELETE_SWEEP
-                    iconTintColor = color { COLOR }
                 }
                 choice {
                     id = MediaSettings.CONF_AFTER_SEND
@@ -136,7 +134,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     option(LeaveTo.KEY_STARLIGHT, context.getString(R.string.media_settings_after_send_starlight))
                     defaultKey = LeaveTo.KEY_HOME
                     icon = Icon.EXIT_TO_APP
-                    iconTintColor = color { COLOR }
                 }
                 seekbar {
                     id = MediaSettings.CONF_RETURN_DELAY
@@ -146,7 +143,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     max = 30
                     defaultValue = MediaSettings.DEF_RETURN_DELAY_SECONDS
                     icon = Icon.TIMER
-                    iconTintColor = color { COLOR }
                 }
                 seekbar {
                     id = MediaSettings.CONF_LEAVE_GRACE
@@ -156,7 +152,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     max = 30
                     defaultValue = MediaSettings.DEF_LEAVE_GRACE_TENTHS
                     icon = Icon.ACCESS_TIME
-                    iconTintColor = color { COLOR }
                 }
                 toggle {
                     id = MediaSettings.CONF_LOG_SENDS
@@ -164,7 +159,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     description = context.getString(R.string.media_settings_log_sends_desc)
                     defaultValue = false
                     icon = Icon.LIST_BULLETED
-                    iconTintColor = color { COLOR }
                 }
             }
         }
@@ -179,7 +173,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     description = context.getString(R.string.media_settings_cache_by_default_desc)
                     defaultValue = false
                     icon = Icon.CLOUD_DOWNLOAD
-                    iconTintColor = color { COLOR }
                 }
                 seekbar {
                     id = MediaSettings.CONF_CACHE_ITEMS
@@ -188,7 +181,6 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     max = 1000
                     defaultValue = MediaSettings.DEF_CACHE_ITEMS
                     icon = Icon.LAYERS
-                    iconTintColor = color { COLOR }
                 }
                 spinner {
                     id = MediaSettings.CONF_CACHE_SIZE
@@ -196,12 +188,12 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     items = MediaSettings.CACHE_LIMIT_LABELS
                     defaultIndex = MediaSettings.DEF_CACHE_LIMIT
                     icon = Icon.ARCHIVE
-                    iconTintColor = color { COLOR }
                 }
                 button {
                     id = "clear_cache"
                     title = context.getString(R.string.media_settings_clear_cache_title)
                     icon = Icon.DELETE
+                    iconTintColor = context.getColor(SlR.color.sl_danger)
                     bindDescription(ticker { cacheUsage(context) })
                     action {
                         val service = MediaSharing.service ?: return@action
@@ -235,6 +227,7 @@ internal fun ConfigBuilder.mediaPage(context: Context) = page {
                     id = "forget_rooms"
                     title = context.getString(R.string.media_settings_forget_rooms_title)
                     icon = Icon.DELETE_SWEEP
+                    iconTintColor = context.getColor(SlR.color.sl_danger)
                     action {
                         val service = MediaSharing.service ?: return@action
                         if (!confirm(

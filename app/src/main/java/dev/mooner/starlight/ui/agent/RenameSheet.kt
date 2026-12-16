@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.runtime.Titles
@@ -35,6 +36,7 @@ internal object RenameSheet {
         binding.name.setText(conversation.title)
         // Asking costs a request, so only where there is something to name and a model to ask.
         binding.suggest.isVisible = hub.settings.activeProvider() != null && Titles.canName(conversation)
+        FilePreview.shrinkIcons(context, binding.suggest)
 
         var suggesting: Job? = null
         lateinit var sheet: Sheet
@@ -50,13 +52,13 @@ internal object RenameSheet {
 
         fun setBusy(busy: Boolean) {
             binding.suggest.isEnabled = !busy
-            binding.suggest.alpha = if (busy) 0.5f else 1f
+            binding.suggest.alpha = if (busy) DISABLED_ALPHA else 1f
             binding.suggesting.isVisible = busy
         }
 
         sheet = context.showSheet {
             title = context.getString(R.string.agent_rename_title)
-            icon = R.drawable.ic_agent_edit
+            icon = SlR.drawable.ic_sl_edit
             this.note = note
             lifecycleOwner = owner
             content(binding.root, scrollable = false)
@@ -99,6 +101,9 @@ internal object RenameSheet {
             }
         }
     }
+
+    /** How faint a control is while it can't be used. */
+    private const val DISABLED_ALPHA = 0.38f
 
     /** Focuses [field] with the name selected, and opens the keyboard once the sheet's window has the focus. */
     private fun showKeyboard(field: EditText) {

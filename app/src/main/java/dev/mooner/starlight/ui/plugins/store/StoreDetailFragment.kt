@@ -1,29 +1,33 @@
 package dev.mooner.starlight.ui.plugins.store
 
-import android.animation.ArgbEvaluator
+import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.res.ColorStateList
-import android.graphics.Color
+import android.graphics.Rect
 import android.os.Bundle
 import android.transition.ChangeBounds
 import android.transition.TransitionManager
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
-import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.core.content.getSystemService
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -31,7 +35,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.FlexboxLayout
-import com.google.android.material.transition.MaterialContainerTransform
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentStoreDetailBinding
 import dev.mooner.starlight.databinding.ItemStoreDependencyBinding
@@ -41,12 +45,31 @@ import dev.mooner.starlight.databinding.ItemStoreStatBinding
 import dev.mooner.starlight.plugincore.plugin.ApiCompatibility
 import dev.mooner.starlight.plugincore.plugin.PluginDependency
 import dev.mooner.starlight.ui.plugins.apiCompatibilityText
-import dev.mooner.starlight.utils.isNightMode
 import dev.mooner.starlight.utils.restartApplication
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+
+/** How the page's main action looks: a button surface, the ink of its label and the ink of its icon. */
+private enum class ActionLook(
+    @DrawableRes val background: Int,
+    @ColorRes val ink: Int,
+    @ColorRes val iconInk: Int,
+) {
+    Primary(SlR.drawable.bg_sl_btn_primary, SlR.color.sl_btn_on_gold, SlR.color.sl_btn_on_gold),
+    Tonal(SlR.drawable.bg_sl_btn_tonal, SlR.color.sl_btn_gold, SlR.color.sl_btn_gold),
+    Secondary(SlR.drawable.bg_sl_btn_secondary, SlR.color.sl_btn_ink, SlR.color.sl_text_2),
+}
+
+/** A row of the information card. [mono] sets the value in the figure face, [copyable] lets a long press copy it. */
+private class InfoRow(
+    @StringRes val key: Int,
+    val value: String?,
+    @DrawableRes val icon: Int,
+    val mono: Boolean = false,
+    val copyable: Boolean = false,
+)
 
 class StoreDetailFragment : Fragment() {
 
@@ -59,25 +82,14 @@ class StoreDetailFragment : Fragment() {
 
     private lateinit var plugin: StorePlugin
     private lateinit var index: StoreIndex
-    private var haloAnimator: ValueAnimator? = null
+    private var installState: StoreInstallState? = null
+    private var verifyPulse: ObjectAnimator? = null
     private var dependencyRows: List<Pair<PluginDependency, ItemStoreDependencyBinding>> = emptyList()
+    private var releaseRows: List<Pair<StoreRelease, ItemStoreReleaseBinding>> = emptyList()
+    private val nameBounds = Rect()
 
     private val pluginId: String
         get() = requireArguments().getString(ARG_ID)!!
-
-    private val transitionName: String?
-        get() = requireArguments().getString(ARG_TRANSITION)
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        if (transitionName != null)
-            sharedElementEnterTransition = MaterialContainerTransform().apply {
-                drawingViewId = R.id.storeContainer
-                duration = 450
-                scrimColor = Color.TRANSPARENT
-                setAllContainerColors(requireContext().getColor(R.color.background))
-            }
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentStoreDetailBinding.inflate(inflater, container, false)
@@ -94,7 +106,14 @@ class StoreDetailFragment : Fragment() {
         }
         this.index = index
         this.plugin = plugin
-        binding.detailRoot.transitionName = transitionName
+        ViewCompat.setOnApplyWindowInsetsListener(binding.detailRoot) { target, windowInsets ->
+            val topInset = windowInsets.getInsets(
+                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+            ).top
+            target.updatePadding(top = topInset)
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(binding.detailRoot)
 
         bindHeader()
         bindStats()
@@ -107,10 +126,8 @@ class StoreDetailFragment : Fragment() {
 
         with(binding) {
             back.setOnClickListener { parentFragmentManager.popBackStack() }
-            share.setOnClickListener {
-                store.openUrl(plugin.source ?: StoreSource.REPOSITORY_URL)
-            }
-            install.onCompleted = { button -> store.burst(button) }
+            share.setOnClickListener { openSource() }
+            source.setOnClickListener { openSource() }
             install.setOnClickListener {
                 if (viewModel.installStateOf(plugin.id) == StoreInstallState.PendingRestart)
                     requireContext().restartApplication()
@@ -126,13 +143,17 @@ class StoreDetailFragment : Fragment() {
                 viewModel.installStates.collect { states ->
                     states[plugin.id]?.let { bindInstallState(it, animate = true) }
                     bindDependencyStates()
+                    bindReleaseStates()
                 }
             }
         }
 
-        playEnterAnimation(delayed = transitionName != null && savedInstanceState == null)
-        startHalo()
+        if (savedInstanceState == null)
+            playEnterAnimation()
     }
+
+    private fun openSource() =
+        store.openUrl(plugin.source ?: StoreSource.REPOSITORY_URL)
 
     private fun bindHeader() {
         with(binding) {
@@ -140,13 +161,14 @@ class StoreDetailFragment : Fragment() {
             icon.loadStoreImage(plugin.icon)
             name.text = plugin.name
             topTitle.text = plugin.name
-            authors.text = "${plugin.authorNames()} · ${index.categoryName(plugin.category)}"
+            authors.text = plugin.authorNames()
             if (plugin.isVerified)
                 authors.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_store_sparkle_small, 0, 0, 0)
-            pluginId.text = plugin.id
-            stars.seed = plugin.id.hashCode()
-            // Stars are the night's. By day the banner is a sunset.
-            stars.isVisible = requireContext().isNightMode()
+            summary.text = plugin.summary
+            summary.isVisible = plugin.summary.isNotBlank()
+            pillVersion.text = "v${plugin.latest.version}"
+            pillCategory.text = index.categoryName(plugin.category)
+            source.isVisible = plugin.source != null
 
             requireContext().apiCompatibilityText(ApiCompatibility.of(plugin.latest.apiVersion))?.let { text ->
                 warning.visibility = View.VISIBLE
@@ -156,74 +178,139 @@ class StoreDetailFragment : Fragment() {
     }
 
     private fun bindInstallState(state: StoreInstallState, animate: Boolean) {
+        val previous = installState
+        if (previous == state)
+            return
+        installState = state
+
         val latest = plugin.latest
+        val actionable = state == StoreInstallState.NotInstalled ||
+                state is StoreInstallState.UpdateAvailable ||
+                state == StoreInstallState.PendingRestart
+        val (labelRes, iconRes, look) = when (state) {
+            StoreInstallState.NotInstalled       -> Triple(R.string.plugin_store_install, SlR.drawable.ic_sl_download, ActionLook.Primary)
+            is StoreInstallState.UpdateAvailable -> Triple(R.string.plugin_store_update, SlR.drawable.ic_sl_refresh, ActionLook.Primary)
+            StoreInstallState.Installed          -> Triple(R.string.plugin_store_installed, SlR.drawable.ic_sl_check, ActionLook.Secondary)
+            is StoreInstallState.Downloading     -> Triple(R.string.plugin_store_install, SlR.drawable.ic_sl_download, ActionLook.Tonal)
+            StoreInstallState.Verifying          -> Triple(R.string.plugin_store_verifying, SlR.drawable.ic_sl_shield, ActionLook.Tonal)
+            StoreInstallState.PendingRestart     -> Triple(R.string.plugin_store_pending_restart, SlR.drawable.ic_sl_refresh, ActionLook.Primary)
+            StoreInstallState.Incompatible       -> Triple(R.string.plugin_store_incompatible, SlR.drawable.ic_sl_info, ActionLook.Secondary)
+        }
+        val hint = when (state) {
+            StoreInstallState.NotInstalled       -> getString(R.string.plugin_store_hint_install)
+            is StoreInstallState.UpdateAvailable -> getString(R.string.plugin_store_hint_update, "v${state.installed}", "v${latest.version}")
+            StoreInstallState.Installed          -> getString(R.string.plugin_store_hint_installed)
+            is StoreInstallState.Downloading     -> getString(
+                R.string.plugin_store_hint_downloading,
+                requireContext().formatSize(latest.size * state.progress / 100),
+                requireContext().formatSize(latest.size),
+            )
+            StoreInstallState.Verifying          -> getString(R.string.plugin_store_hint_verifying)
+            StoreInstallState.PendingRestart     -> getString(R.string.plugin_store_hint_pending)
+            StoreInstallState.Incompatible       -> null
+        }
+
         with(binding) {
-            install.setState(state, animate)
-            val hint = when (state) {
-                StoreInstallState.NotInstalled       -> getString(R.string.plugin_store_hint_install)
-                is StoreInstallState.UpdateAvailable -> getString(R.string.plugin_store_hint_update, "v${state.installed}", "v${latest.version}")
-                StoreInstallState.Installed          -> getString(R.string.plugin_store_hint_installed)
-                is StoreInstallState.Downloading     -> getString(
-                    R.string.plugin_store_hint_downloading,
-                    requireContext().formatSize(latest.size * state.progress / 100),
-                    requireContext().formatSize(latest.size),
-                )
-                StoreInstallState.Verifying          -> getString(R.string.plugin_store_hint_verifying)
-                StoreInstallState.PendingRestart     -> getString(R.string.plugin_store_hint_pending)
-                StoreInstallState.Incompatible       -> null
-            }
-            installHint.visibility = if (hint == null) View.GONE else View.VISIBLE
+            installLabel.setText(labelRes)
+            installIcon.setImageResource(iconRes)
+            install.setBackgroundResource(look.background)
+            installLabel.setTextColor(requireContext().getColorStateList(look.ink))
+            ImageViewCompat.setImageTintList(installIcon, requireContext().getColorStateList(look.iconInk))
+            install.isEnabled = actionable || state == StoreInstallState.Installed
+            install.isClickable = actionable
+
+            pillInstalled.isVisible = state == StoreInstallState.Installed ||
+                    state is StoreInstallState.UpdateAvailable ||
+                    state == StoreInstallState.PendingRestart
+
             installHint.text = hint
+            installHint.isVisible = hint != null
+            installNote.isVisible = hint != null
+            bindProgress(state, animate && previous is StoreInstallState.Downloading)
+
+            if (animate && previous?.isBusy == true && state == StoreInstallState.PendingRestart) {
+                install.animate().cancel()
+                install.scaleX = 0.94f
+                install.scaleY = 0.94f
+                install.animate().scaleX(1f).scaleY(1f)
+                    .setInterpolator(OvershootInterpolator(3f))
+                    .setDuration(resources.getInteger(SlR.integer.sl_dur_slow).toLong())
+                    .start()
+                store.burst(install)
+            }
+        }
+    }
+
+    /** The thin gold track under the action row, and the figure beside the hint. */
+    private fun bindProgress(state: StoreInstallState, animate: Boolean) {
+        with(binding) {
+            installProgress.isVisible = state.isBusy
+            installPercent.isVisible = state is StoreInstallState.Downloading
+            if (state is StoreInstallState.Downloading) {
+                installProgress.setProgress(state.progress, animate)
+                installPercent.text = getString(R.string.plugin_store_progress, state.progress)
+            }
+            if (state == StoreInstallState.Verifying) {
+                installProgress.progress = installProgress.max
+                if (verifyPulse == null)
+                    verifyPulse = ObjectAnimator.ofFloat(installProgress, View.ALPHA, 1f, 0.4f).apply {
+                        duration = resources.getInteger(SlR.integer.sl_dur_slow).toLong() * 2
+                        repeatMode = ValueAnimator.REVERSE
+                        repeatCount = ValueAnimator.INFINITE
+                        start()
+                    }
+            } else {
+                verifyPulse?.cancel()
+                verifyPulse = null
+                installProgress.alpha = 1f
+            }
         }
     }
 
     private fun bindStats() {
         val latest = plugin.latest
         val stats = listOf(
-            "v${latest.version}"                                    to R.string.plugin_store_stat_version,
-            requireContext().formatSize(latest.size)                to R.string.plugin_store_stat_size,
-            "${latest.apiVersion.major}.${latest.apiVersion.minor}" to R.string.plugin_store_stat_api,
-            compactDate(latest.releasedAtMillis)                    to R.string.plugin_store_stat_updated,
+            Triple(requireContext().formatSize(latest.size), R.string.plugin_store_stat_size, SlR.drawable.ic_sl_storage),
+            Triple("${latest.apiVersion.major}.${latest.apiVersion.minor}", R.string.plugin_store_stat_api, SlR.drawable.ic_sl_plugins),
+            Triple(compactDate(latest.releasedAtMillis), R.string.plugin_store_stat_updated, SlR.drawable.ic_sl_clock),
         )
-        val parent = binding.stats
-        stats.forEachIndexed { i, (value, label) ->
-            if (i > 0)
-                parent.addView(View(requireContext()).apply {
-                    setBackgroundColor(requireContext().getColor(R.color.store_chip_stroke))
-                }, LinearLayout.LayoutParams(dp(1f).toInt(), dp(28f).toInt()).apply {
-                    gravity = Gravity.CENTER_VERTICAL
-                })
-            ItemStoreStatBinding.inflate(layoutInflater, parent, true).apply {
-                this.value.text = value
-                this.label.setText(label)
+        for ((text, labelRes, iconRes) in stats)
+            ItemStoreStatBinding.inflate(layoutInflater, binding.stats, true).apply {
+                icon.setImageResource(iconRes)
+                value.text = text
+                label.setText(labelRes)
             }
-        }
     }
 
     private fun bindTags() {
         val parent = binding.tags
+        if (plugin.tags.isEmpty()) {
+            parent.visibility = View.GONE
+            return
+        }
+        // Tags are a quiet footnote to the header: plain words on the canvas, not a row of pills.
+        val gapTop = dp(10f).toInt()
+        val gapEnd = dp(12f).toInt()
         for (tag in plugin.tags) {
-            parent.addView(TextView(requireContext()).apply {
-                text = "# $tag"
-                setBackgroundResource(R.drawable.bg_store_pill)
-                setTextColor(requireContext().getColor(R.color.text_gold_deep))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                typeface = ResourcesCompat.getFont(requireContext(), R.font.nanumsquare_neo_bold)
-                val horizontal = dp(12f).toInt()
-                val vertical = dp(6f).toInt()
-                setPadding(horizontal, vertical, horizontal, vertical)
-            }, FlexboxLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply {
-                val margin = dp(4f).toInt()
-                setMargins(margin, margin, margin, margin)
-            })
+            parent.addView(
+                TextView(requireContext(), null, 0, SlR.style.SL_Text_Caption).apply { text = "#$tag" },
+                FlexboxLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { setMargins(0, gapTop, gapEnd, 0) },
+            )
         }
     }
 
     private fun bindScreenshots() {
+        val gutter = resources.getDimensionPixelSize(SlR.dimen.sl_gutter)
         with(binding.screenshots) {
+            // The row runs out to the edge of the screen and starts in line with the page's gutter.
+            updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginStart = -gutter
+                marginEnd = -gutter
+            }
+            setPaddingRelative(gutter, 0, gutter, 0)
             layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             adapter = StoreScreenshotAdapter(plugin) { frame ->
                 frame.animate().cancel()
@@ -271,6 +358,7 @@ class StoreDetailFragment : Fragment() {
                 latest.visibility = if (i == 0) View.VISIBLE else View.GONE
                 date.text = relativeTime(release.releasedAtMillis)
                 markwon.setMarkdown(changelog, release.changelog)
+                changelog.visibility = if (release.changelog.isBlank()) View.GONE else View.VISIBLE
                 meta.text = "API ${release.apiVersion.major}.${release.apiVersion.minor} · ${requireContext().formatSize(release.size)}"
                 val isCompatible = ApiCompatibility.of(release.apiVersion).isCompatible
                 installVersion.visibility = if (i > 0 && isCompatible) View.VISIBLE else View.GONE
@@ -279,6 +367,9 @@ class StoreDetailFragment : Fragment() {
                     root.visibility = View.GONE
             }
         }
+        releaseRows = plugin.releases.zip(rows)
+        bindReleaseStates()
+
         val older = rows.size - 1
         with(binding.releasesMore) {
             if (older <= 0) {
@@ -299,11 +390,18 @@ class StoreDetailFragment : Fragment() {
                 text = if (expand) getString(R.string.plugin_store_hide_older) else getString(R.string.plugin_store_older_versions, older)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(
                     0, 0,
-                    if (expand) dev.mooner.configdsl.R.drawable.ic_round_keyboard_arrow_up_24 else R.drawable.ic_round_keyboard_arrow_down_24,
+                    if (expand) SlR.drawable.ic_sl_chevron_up else SlR.drawable.ic_sl_chevron_down,
                     0,
                 )
             }
         }
+    }
+
+    /** Marks the release that is installed. */
+    private fun bindReleaseStates() {
+        val installed = viewModel.installedVersionOf(plugin.id)
+        for ((release, row) in releaseRows)
+            row.installed.visibility = if (installed != null && installed == release.version) View.VISIBLE else View.GONE
     }
 
     private fun bindDependencies() {
@@ -320,8 +418,10 @@ class StoreDetailFragment : Fragment() {
                 icon.loadStoreImage(target?.icon)
                 name.text = target?.name ?: dependency.pluginId
                 version.text = "${dependency.pluginId} · ${requireContext().dependencyRange(dependency)}"
-                if (target != null)
-                    root.setOnClickListener { store.openDetail(target.id, null) }
+                if (target != null) {
+                    chevron.visibility = View.VISIBLE
+                    root.setOnClickListener { store.openDetail(target.id) }
+                }
             }
         }
         bindDependencyStates()
@@ -330,51 +430,66 @@ class StoreDetailFragment : Fragment() {
     private fun bindDependencyStates() {
         for ((dependency, row) in dependencyRows) {
             val version = viewModel.installedVersionOf(dependency.pluginId)
-            val (text, color) = when {
-                version != null && dependency.accepts(version) -> R.string.plugin_store_dep_installed to R.color.status_ok
-                version != null                         -> R.string.plugin_store_dep_mismatch to R.color.status_warning
-                index.find(dependency.pluginId) == null -> R.string.plugin_store_dep_unknown to R.color.status_error
-                dependency.isOptional                   -> R.string.plugin_store_dep_optional to R.color.text_sub
-                else                                    -> R.string.plugin_store_dep_required to R.color.status_warning
+            val (text, pill, ink) = when {
+                version != null && dependency.accepts(version) ->
+                    Triple(R.string.plugin_store_dep_installed, SlR.drawable.bg_sl_pill_ok, SlR.color.sl_ok)
+                version != null ->
+                    Triple(R.string.plugin_store_dep_mismatch, SlR.drawable.bg_sl_pill_warn, SlR.color.sl_attn)
+                index.find(dependency.pluginId) == null ->
+                    Triple(R.string.plugin_store_dep_unknown, SlR.drawable.bg_sl_pill_err, SlR.color.sl_danger)
+                dependency.isOptional ->
+                    Triple(R.string.plugin_store_dep_optional, SlR.drawable.bg_sl_pill_neutral, SlR.color.sl_text_2)
+                else ->
+                    Triple(R.string.plugin_store_dep_required, SlR.drawable.bg_sl_pill_warn, SlR.color.sl_attn)
             }
             row.status.setText(text)
-            row.status.setTextColor(requireContext().getColor(color))
+            row.status.setBackgroundResource(pill)
+            row.status.setTextColor(requireContext().getColor(ink))
         }
     }
 
     private fun bindInfo() {
         val latest = plugin.latest
         val rows = buildList {
-            add(Triple(R.string.plugin_store_info_id, plugin.id, true))
-            add(Triple(R.string.plugin_store_info_developers, plugin.authorNames(), false))
-            add(Triple(R.string.plugin_store_info_category, index.categoryName(plugin.category), false))
-            add(Triple(R.string.plugin_store_info_license, plugin.license, false))
-            add(Triple(R.string.plugin_store_info_api, latest.apiVersion.toString(), false))
-            add(Triple(
+            add(InfoRow(R.string.plugin_store_info_id, plugin.id, SlR.drawable.ic_sl_code, mono = true, copyable = true))
+            add(InfoRow(R.string.plugin_store_info_developers, plugin.authorNames(), SlR.drawable.ic_sl_users))
+            add(InfoRow(R.string.plugin_store_info_category, index.categoryName(plugin.category), SlR.drawable.ic_sl_folder))
+            add(InfoRow(R.string.plugin_store_info_license, plugin.license, SlR.drawable.ic_sl_file_text))
+            add(InfoRow(R.string.plugin_store_info_api, latest.apiVersion.toString(), SlR.drawable.ic_sl_plugins, mono = true))
+            add(InfoRow(
                 R.string.plugin_store_info_native,
                 getString(if (latest.nativeLibrary) R.string.plugin_store_info_native_yes else R.string.plugin_store_info_native_no),
-                false,
+                SlR.drawable.ic_sl_server,
             ))
-            add(Triple(R.string.plugin_store_info_file, latest.fileName, false))
-            add(Triple(R.string.plugin_store_info_sha256, latest.sha256, true))
-            plugin.source?.let { add(Triple(R.string.plugin_store_info_source, it, true)) }
-            add(Triple(
+            add(InfoRow(R.string.plugin_store_info_file, latest.fileName, SlR.drawable.ic_sl_file, mono = true))
+            add(InfoRow(R.string.plugin_store_info_sha256, latest.sha256, SlR.drawable.ic_sl_key, mono = true, copyable = true))
+            plugin.source?.let {
+                add(InfoRow(R.string.plugin_store_info_source, it, SlR.drawable.ic_sl_link, mono = true, copyable = true))
+            }
+            add(InfoRow(
                 R.string.plugin_store_info_published,
                 DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(plugin.publishedAtMillis)),
-                false,
+                SlR.drawable.ic_sl_calendar,
             ))
         }
-        for ((key, nullableValue, copyable) in rows) {
-            val value = nullableValue.orEmpty()
+        val mono = ResourcesCompat.getFont(requireContext(), R.font.maple_mono_nl_regular)
+        for (row in rows) {
+            val value = row.value.orEmpty()
             ItemStoreInfoBinding.inflate(layoutInflater, binding.info, true).apply {
-                this.key.setText(key)
-                this.value.text = if (key == R.string.plugin_store_info_source) value.removePrefix("https://") else value
-                if (key == R.string.plugin_store_info_source)
+                icon.setImageResource(row.icon)
+                icon.visibility = View.VISIBLE
+                this.key.setText(row.key)
+                this.value.text = if (row.key == R.string.plugin_store_info_source) value.removePrefix("https://") else value
+                if (row.mono) {
+                    this.value.typeface = mono
+                    this.value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                }
+                if (row.key == R.string.plugin_store_info_source)
                     root.setOnClickListener { store.openUrl(value) }
-                if (copyable)
+                if (row.copyable)
                     root.setOnLongClickListener {
                         requireContext().getSystemService<ClipboardManager>()
-                            ?.setPrimaryClip(ClipData.newPlainText(getString(key), value))
+                            ?.setPrimaryClip(ClipData.newPlainText(getString(row.key), value))
                         store.showPeek(getString(R.string.plugin_store_copied))
                         true
                     }
@@ -382,77 +497,35 @@ class StoreDetailFragment : Fragment() {
         }
     }
 
-    private fun playEnterAnimation(delayed: Boolean) {
-        val baseDelay = if (delayed) 260L else 60L
-        with(binding) {
-            iconFrame.scaleX = 0.5f
-            iconFrame.scaleY = 0.5f
-            iconFrame.alpha = 0f
-            iconFrame.animate()
-                .scaleX(1f).scaleY(1f).alpha(1f)
-                .setStartDelay(baseDelay)
-                .setDuration(520)
-                .setInterpolator(OvershootInterpolator(2.2f))
+    /** The page's blocks settle in one after another, a little below where they end up. */
+    /** What is under the header rises into place; the header is there from the first frame, so the page never is empty. */
+    private fun playEnterAnimation() {
+        val baseDelay = 40L
+        val duration = resources.getInteger(SlR.integer.sl_dur_slow).toLong()
+        val offset = dp(12f)
+        binding.detailContent.children.drop(1).take(13).forEachIndexed { i, child ->
+            child.alpha = 0f
+            child.translationY = offset
+            child.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(baseDelay + i * 30L)
+                .setDuration(duration)
+                .setInterpolator(DecelerateInterpolator(2f))
                 .start()
-            val offset = dp(22f)
-            detailContent.children.take(14).forEachIndexed { i, child ->
-                child.alpha = 0f
-                child.translationY = offset
-                child.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setStartDelay(baseDelay + 40L + i * 35L)
-                    .setDuration(420)
-                    .setInterpolator(DecelerateInterpolator(2f))
-                    .start()
-            }
         }
-    }
-
-    private fun startHalo() {
-        haloAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 2600
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = LinearInterpolator()
-            addUpdateListener {
-                val binding = _binding ?: return@addUpdateListener
-                val t = it.animatedValue as Float
-                binding.haloOuter.setHaloPhase(t)
-                binding.haloInner.setHaloPhase((t + 0.5f) % 1f)
-            }
-            start()
-        }
-    }
-
-    private fun View.setHaloPhase(t: Float) {
-        val scale = 0.62f + t * 0.75f
-        scaleX = scale
-        scaleY = scale
-        alpha = (1f - t) * 0.45f
     }
 
     private fun onScrolled(scrollY: Int) {
         val binding = _binding ?: return
         with(binding) {
-            val range = (banner.height - topBar.height).coerceAtLeast(1)
-            val progress = (scrollY.toFloat() / range).coerceIn(0f, 1f)
-            topBarBackground.alpha = progress
-            topTitle.alpha = ((progress - 0.75f) / 0.25f).coerceIn(0f, 1f)
-            val tint = ArgbEvaluator().evaluate(
-                progress,
-                requireContext().getColor(R.color.store_hero_title),
-                requireContext().getColor(R.color.text),
-            ) as Int
-            back.imageTintList = ColorStateList.valueOf(tint)
-            share.imageTintList = ColorStateList.valueOf(tint)
-            stars.parallax = scrollY * 0.5f
-            val shift = scrollY * 0.45f
-            iconFrame.translationY = shift
-            haloOuter.translationY = shift
-            haloInner.translationY = shift
-            val scale = 1f - progress * 0.25f
-            iconFrame.scaleX = scale
-            iconFrame.scaleY = scale
+            // A hairline under the bar once content scrolls beneath it; the plugin's name takes over the bar
+            // when the one in the header has scrolled away.
+            topBarBackground.alpha = (scrollY / dp(16f)).coerceIn(0f, 1f)
+            name.getDrawingRect(nameBounds)
+            scroll.offsetDescendantRectToMyCoords(name, nameBounds)
+            val nameBottom = nameBounds.bottom - scrollY
+            topTitle.alpha = ((dp(12f) - nameBottom) / dp(24f)).coerceIn(0f, 1f)
         }
     }
 
@@ -460,21 +533,22 @@ class StoreDetailFragment : Fragment() {
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics)
 
     override fun onDestroyView() {
-        haloAnimator?.cancel()
-        haloAnimator = null
+        verifyPulse?.cancel()
+        verifyPulse = null
+        installState = null
         dependencyRows = emptyList()
+        releaseRows = emptyList()
         super.onDestroyView()
         _binding = null
     }
 
     companion object {
         private const val ARG_ID = "plugin_id"
-        private const val ARG_TRANSITION = "transition_name"
         private const val COLLAPSED_LINES = 6
 
-        fun newInstance(pluginId: String, transitionName: String?): StoreDetailFragment =
+        fun newInstance(pluginId: String): StoreDetailFragment =
             StoreDetailFragment().apply {
-                arguments = bundleOf(ARG_ID to pluginId, ARG_TRANSITION to transitionName)
+                arguments = bundleOf(ARG_ID to pluginId)
             }
     }
 }

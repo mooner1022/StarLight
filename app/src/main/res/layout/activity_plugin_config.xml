@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/sl_canvas"
     tools:context=".ui.plugins.config.PluginConfigActivity">
 
     <!-- The main screen\'s sky, behind the content. -->
@@ -13,7 +13,7 @@
         android:id="@+id/skyHeader"
         layout="@layout/view_sky_header"/>
 
-    <androidx.core.widget.NestedScrollView
+    <dev.mooner.starlight.ui.common.SteadyScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -30,12 +30,13 @@
                 android:orientation="vertical">
 
                 <TextView
+                        android:id="@+id/title"
                         style="@style/PageTitle"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:layout_marginStart="@dimen/title_margin_start"
                     android:layout_marginEnd="@dimen/page_title_margin_end"
-                        android:layout_marginTop="76dp"
+                        android:layout_marginTop="@dimen/page_title_margin_top"
                         android:text="@string/title_settings"/>
 
                 <TextView
@@ -43,8 +44,9 @@
                         style="@style/PageSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/page_subtitle_margin_top"
                         android:layout_marginStart="@dimen/title_margin_start"
-                        android:layout_marginBottom="30dp"
+                        android:layout_marginBottom="@dimen/page_subtitle_margin_bottom"
                         android:elevation="1dp"
                         android:text="PLUGIN_NAME"
                         app:layout_collapseMode="parallax"/>
@@ -55,24 +57,64 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/configRecyclerView"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                <!-- The page's content: a gutter from each side, and no wider than a reading column. -->
+                <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="25dp"
-                        android:overScrollMode="never"
+                        android:orientation="vertical"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="@dimen/card_margin_horizontal"
-                        android:layout_marginEnd="@dimen/card_margin_horizontal"
-                        android:layout_marginBottom="@dimen/card_margin_horizontal"/>
+                        app:layout_constraintWidth_max="@dimen/sl_max_content_width"
+                        android:layout_marginStart="@dimen/sl_gutter"
+                        android:layout_marginEnd="@dimen/sl_gutter"
+                        android:layout_marginBottom="@dimen/sl_gutter">
+
+                    <!-- Which face of the plugin is shown, for a plugin that has both: what it shows and does
+                         now, or its settings. -->
+                    <LinearLayout
+                            android:id="@+id/faces"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="16dp"
+                            android:background="@drawable/bg_sl_segment_track_canvas"
+                            android:contentDescription="@string/plugin_faces"
+                            android:orientation="horizontal"
+                            android:padding="3dp"
+                            android:visibility="gone">
+
+                        <TextView
+                                android:id="@+id/faceStatus"
+                                style="@style/SheetSegmentOption"
+                                android:text="@string/plugin_face_status"/>
+
+                        <TextView
+                                android:id="@+id/faceSettings"
+                                style="@style/SheetSegmentOption"
+                                android:text="@string/title_settings"/>
+                    </LinearLayout>
+
+                    <!-- The status face: nothing on it is saved. -->
+                    <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/statusRecyclerView"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:overScrollMode="never"
+                            android:visibility="gone"/>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/configRecyclerView"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:overScrollMode="never"/>
+                </LinearLayout>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </dev.mooner.starlight.ui.common.SteadyScrollView>
 
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -85,8 +127,9 @@
         android:clickable="true"
         android:visibility="invisible"
         android:focusable="true"
-        app:tint="#FFFFFF"
-        app:srcCompat="@drawable/ic_round_save_white_24" />
+        app:backgroundTint="@color/sl_gold_primary"
+        app:tint="@color/sl_on_gold"
+        app:srcCompat="@drawable/ic_sl_save" />
 
     <ImageButton
         android:id="@+id/leave"

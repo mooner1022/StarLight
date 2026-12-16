@@ -19,6 +19,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.mikepenz.fastadapter.FastAdapter
 import com.mikepenz.fastadapter.adapters.ItemAdapter
 import dev.mooner.peekalert.PeekAlert
@@ -36,12 +37,15 @@ import dev.mooner.starlight.plugincore.project.ProjectID
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.ui.common.showSheet
+import dev.mooner.starlight.ui.presets.ListRowPosition
+import dev.mooner.starlight.ui.presets.setStartIcon
 import dev.mooner.starlight.utils.*
 import dev.mooner.starlight.utils.align.Align
 import dev.mooner.starlight.utils.align.toGridItems
 import kotlinx.coroutines.*
 import java.lang.ref.WeakReference
 import kotlin.math.min
+import dev.mooner.configdsl.R as SlR
 
 class ProjectsFragment : Fragment(), View.OnClickListener {
 
@@ -157,6 +161,8 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         //itemAnimator = FadeInUpAnimator()
         layoutManager = LinearLayoutManager(activity)
         this.adapter = adapter
+        // A row that changes only takes on another part of the card's shape: no cross-fade for that.
+        (itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
     }
 
     private fun setSearchVisible(visible: Boolean) {
@@ -179,12 +185,12 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
                 !isEmpty -> visibility = View.GONE
                 isFiltered -> {
                     visibility = View.VISIBLE
-                    setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0)
+                    setCompoundDrawablesWithIntrinsicBounds(0, SlR.drawable.ic_sl_search, 0, 0)
                     text = getString(R.string.project_search_empty)
                 }
                 else -> {
                     visibility = View.VISIBLE
-                    setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_box_empty, 0, 0)
+                    setCompoundDrawablesWithIntrinsicBounds(0, SlR.drawable.ic_sl_projects, 0, 0)
                     text = getString(R.string.no_projects)
                 }
             }
@@ -248,7 +254,7 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         requireActivity().showSheet {
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.align_title)
-            icon = R.drawable.ic_round_sort_by_alpha_24
+            icon = SlR.drawable.ic_sl_sort
             grid(aligns.toGridItems(), selected = aligns.indexOf(alignState)) { sheet, index ->
                 alignState = aligns[index]
                 isReversed = sheet.isChecked(0)
@@ -283,6 +289,10 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
             listItems.getOrPut(project.info.id) { ProjectListItem(weakThis) }
                 .withProject(project)
         }
+        // The projects are one card: each row learns its part of it before the adapter binds them.
+        items.forEachIndexed { index, item ->
+            item.rowPosition = ListRowPosition.of(index, items.size)
+        }
         itemAdapter?.set(items)
         updateEmptyText(isFiltered = searchQuery.isNotEmpty(), isEmpty = items.isEmpty())
     }
@@ -290,7 +300,7 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
     private fun updateAlignChip() {
         binding.alignProject.text = getString(R.string.aligned_by)
             .format(if (isReversed) alignState.reversedName else alignState.name)
-        binding.alignProject.setChipIconResource(alignState.icon)
+        binding.alignProject.setStartIcon(alignState.icon)
     }
 
     private fun update() {
@@ -337,7 +347,7 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         private val ALIGN_GANADA: Align<Project> = Align(
             name = "가나다 순",
             reversedName = "가나다 역순",
-            icon = R.drawable.ic_round_sort_by_alpha_24,
+            icon = SlR.drawable.ic_sl_sort,
             comparator = compareBy(String.CASE_INSENSITIVE_ORDER) { it.info.name }
         )
 
@@ -345,7 +355,7 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         private val ALIGN_DATE: Align<Project> = Align(
             name = "생성일 순",
             reversedName = "생성일 역순",
-            icon = R.drawable.ic_baseline_edit_calendar_24,
+            icon = SlR.drawable.ic_sl_calendar,
             comparator = compareByDescending { it.info.createdMillis }
         )
 
@@ -353,7 +363,7 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         private val ALIGN_COMPILED: Align<Project> = Align(
             name = "컴파일 순",
             reversedName = "미 컴파일 순",
-            icon = R.drawable.ic_round_refresh_24,
+            icon = SlR.drawable.ic_sl_refresh,
             comparator = compareByDescending { it.isCompiled }
         )
 

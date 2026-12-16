@@ -29,6 +29,10 @@ class DebugRoomActivity: AppCompatActivity() {
         binding = ActivityDebugRoomBinding.inflate(layoutInflater)
         setContentView(binding.root)
         fitPage(binding.root)
+        // The room keeps its own page color, so the bar under it does too and not the app's canvas.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1)
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = getColor(R.color.debugroom_page_bg)
         bindLogNotifier()
 
         // Made anew, as on a rotation, the screen already has its room back, with what was being typed in it:

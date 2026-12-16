@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tab of the navigation bar or rail: gold when it is the open one. Its icon stays a line icon either way. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:color="@color/sl_text_gold"/>
+    <item android:state_checked="true" android:color="@color/sl_text_gold"/>
+    <item android:color="@color/sl_text_2"/>
+</selector>

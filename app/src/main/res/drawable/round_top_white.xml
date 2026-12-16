@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A panel on the page whose top is rounded. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android" >
 
 <item>
     <shape android:shape="rectangle" >
-        <solid android:color="@color/main_dark" />
+        <solid android:color="@color/sl_canvas" />
     </shape>
 </item>
 <item>
     <shape android:shape="rectangle">
-        <solid android:color="@color/projects_background" />
+        <solid android:color="@color/sl_surface" />
         <corners
-            android:topRightRadius="25dp"
-            android:topLeftRadius="25dp"
+            android:topRightRadius="@dimen/sl_radius_lg"
+            android:topLeftRadius="@dimen/sl_radius_lg"
             />
     </shape>
 </item>

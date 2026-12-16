@@ -1,6 +1,7 @@
 package dev.mooner.starlight.ui.settings.dev
 
 import android.content.Context
+import android.content.Intent
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.MutableDataMap
@@ -10,6 +11,7 @@ import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.peekalert.PeekAlert
 import dev.mooner.starlight.R
 import dev.mooner.starlight.plugincore.utils.TimeUtils
+import dev.mooner.starlight.ui.plugins.config.PluginConfigActivity
 import dev.mooner.starlight.utils.PeekLevel
 import dev.mooner.starlight.utils.createSimplePeek
 import dev.mooner.starlight.utils.findActivity
@@ -20,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -37,8 +40,265 @@ fun Context.startConfigDslPreview() {
     )
 }
 
+/** Opens the plugin settings screen on a made-up plugin: there is no other way to see it without a plugin. */
+private fun Context.startPluginScreenSample(sample: String) =
+    startActivity(Intent(this, PluginConfigActivity::class.java).putExtra(PluginConfigActivity.EXTRA_SAMPLE, sample))
+
+private const val SAMPLE_FACES = "faces"
+private const val SAMPLE_PLAIN = "plain"
+private const val SAMPLE_BROKEN = "broken"
+
+private val sampleConnected = MutableStateFlow(true)
+
+/**
+ * The settings of a made-up plugin that keeps a connection, for [PluginConfigActivity]. As [SAMPLE_FACES] its
+ * categories about the connection are marked as status, so the screen has its two faces; otherwise none is, and
+ * everything is on the one page a plugin's settings always were.
+ */
+internal fun pluginScreenSample(sample: String): ConfigStructure =
+    if (sample == SAMPLE_BROKEN) brokenPluginSample() else connectionPluginSample(sample)
+
+/**
+ * The settings of a plugin whose every piece of code fails. The screen has to stay, the rows beside the failing ones
+ * have to go on, and what is changed has to be saved all the same.
+ */
+private fun brokenPluginSample(): ConfigStructure = config {
+    fun fail(what: String): Nothing = throw IllegalStateException("$what 실패 (미리보기)")
+    category {
+        id = "bindings"
+        title = "갱신"
+        flags = CategoryConfigOption.FLAG_STATUS
+        items {
+            info {
+                id = "ticker_ok"
+                title = "정상 갱신"
+                description = "옆의 항목이 실패해도 계속 바뀌어야 해요"
+                icon = Icon.TIMER
+                bindValue(1.seconds) { "${System.currentTimeMillis() / 1000 % 1000}" }
+            }
+            info {
+                id = "ticker_broken"
+                title = "항상 실패하는 갱신"
+                description = "값이 비어 있어요"
+                icon = Icon.ERROR
+                bindValue(1.seconds) { fail("주기 갱신") }
+            }
+            info {
+                id = "ticker_flaky"
+                title = "가끔 실패하는 갱신"
+                description = "세 번에 두 번 실패하고, 다음 주기에 다시 읽어요"
+                icon = Icon.REFRESH
+                var calls = 0
+                bindValue(1.seconds) { if (++calls % 3 != 0) fail("주기 갱신") else "${calls / 3}번째 값" }
+            }
+            info {
+                id = "flow_broken"
+                title = "도중에 끝나는 흐름"
+                description = "첫 값을 보인 뒤 실패해요"
+                icon = Icon.ERROR
+                bindValue(flow { emit("첫 값"); delay(1.seconds); fail("흐름") })
+            }
+            info {
+                id = "info_listener"
+                title = "실패하는 누름"
+                description = "눌러도 화면이 남아 있어야 해요"
+                icon = Icon.ERROR
+                setOnClickListener { _ -> fail("누름") }
+            }
+            button {
+                id = "button_listener"
+                title = "실패하는 버튼"
+                icon = Icon.ERROR
+                setOnClickListener { _ -> fail("버튼") }
+            }
+            button {
+                id = "button_confirm"
+                title = "확인 문구가 실패하는 버튼"
+                description = "묻지 못했으니 아무 일도 하지 않아요"
+                icon = Icon.ERROR
+                confirm { fail("확인 문구") }
+                action { peek("실행되면 안 돼요", PeekType.ERROR) }
+            }
+            button {
+                id = "button_action"
+                title = "실패하는 동작"
+                icon = Icon.ERROR
+                action { delay(300.milliseconds); fail("동작") }
+            }
+        }
+    }
+    category {
+        id = "values"
+        title = "값"
+        items {
+            toggle {
+                id = "rule_source"
+                title = "표시 규칙이 보는 값"
+                description = "바꾸면 아래 규칙이 실패해요. 저장 버튼은 나와야 해요."
+                defaultValue = false
+                icon = Icon.SETTINGS
+            }
+            info {
+                id = "rule_broken"
+                title = "규칙이 실패하는 항목"
+                description = "규칙이 실패하면 보이는 채로 둬요"
+                icon = Icon.ERROR
+                visibleWhen("rule_source") { fail("표시 규칙") }
+            }
+            toggle {
+                id = "toggle_listener"
+                title = "실패하는 리스너"
+                description = "리스너가 실패해도 값은 저장돼야 해요"
+                defaultValue = false
+                icon = Icon.ERROR
+                setOnValueChangedListener { _, _ -> fail("토글 리스너") }
+            }
+        }
+    }
+}
+
+private fun connectionPluginSample(sample: String): ConfigStructure = config {
+    val status = if (sample == SAMPLE_FACES) CategoryConfigOption.FLAG_STATUS else CategoryConfigOption.FLAG_NONE
+    category {
+        id = "control"
+        title = "연결"
+        flags = status
+        items {
+            info {
+                id = "state"
+                title = "상태"
+                icon = Icon.INFO
+                bind(sampleConnected.map { if (it) InfoState("연결됨", OptionStatus.OK) else InfoState("중지됨") })
+                bindDescription(1.seconds) { "계정: 별빛 (1024)\n전달한 이벤트: ${System.currentTimeMillis() / 1000 % 1000}" }
+            }
+            info {
+                id = "ping"
+                title = "핑"
+                description = "1초마다 바뀌어요"
+                icon = Icon.TIMER
+                bindValue(1.seconds) { "${(20..90).random()}ms" }
+            }
+            button {
+                id = "toggle_connection"
+                title = "연결 끊기"
+                icon = Icon.POWER
+                bindTitle(sampleConnected.map { if (it) "연결 끊기" else "연결" })
+                action {
+                    delay(600.milliseconds)
+                    sampleConnected.value = !sampleConnected.value
+                    peek(if (sampleConnected.value) "연결됨" else "연결 끊김", PeekType.SUCCESS)
+                }
+            }
+            button {
+                id = "reconnect"
+                title = "다시 연결"
+                icon = Icon.REFRESH
+                action {
+                    delay(1.seconds)
+                    sampleConnected.value = true
+                    peek("연결됨", PeekType.SUCCESS)
+                }
+            }
+            toggle {
+                id = "auto_start"
+                title = "자동 연결"
+                description = "플러그인이 켜지면 바로 연결해요."
+                defaultValue = true
+                icon = Icon.POWER
+            }
+        }
+    }
+    category {
+        id = "sending"
+        title = "전송"
+        flags = status
+        items {
+            string {
+                id = "prefix"
+                title = "접두사"
+                description = "보내는 메시지 앞에 붙여요."
+                hint = "예: [봇]"
+                icon = Icon.SEND
+            }
+            textList {
+                id = "sendable_rooms"
+                title = "전송 가능한 방"
+                description = "StarLight 시작 후 알림을 받은 방에만 보낼 수 있어요."
+                icon = Icon.SEND
+                copyable = true
+                lines = listOf("개발자 테스트방 (18273645)", "StarLight 공식 채널 (90817263)")
+            }
+        }
+    }
+    category {
+        id = "account"
+        title = "계정"
+        items {
+            string {
+                id = "self_id"
+                title = "내 사용자 ID"
+                description = "비워 두면 데이터베이스에서 찾아요."
+                icon = Icon.KEY
+            }
+            string {
+                id = "self_name"
+                title = "내 이름"
+                description = "비워 두면 데이터베이스의 이름을 사용해요."
+                icon = Icon.ACCOUNT_BOX
+            }
+        }
+    }
+    category {
+        id = "logging"
+        title = "로그"
+        items {
+            toggle {
+                id = "log_events"
+                title = "이벤트 로그 표시"
+                description = "프로젝트에 전달하는 모든 이벤트를 로그에 남겨요."
+                defaultValue = false
+                icon = Icon.LIST_BULLETED
+            }
+            toggle {
+                id = "verbose"
+                title = "디버그 로그"
+                defaultValue = false
+                icon = Icon.DEVELOPER_MODE
+            }
+        }
+    }
+}
+
 private fun Context.previewStructure(): ConfigStructure = config {
     val accent = getColor(R.color.main_bright)
+    category {
+        id = "plugin_screen"
+        title = "플러그인 화면 · 상태와 설정"
+        textColor = accent
+        items {
+            button {
+                id = "plugin_screen_faces"
+                title = "상태와 설정이 나뉜 화면"
+                description = "카테고리에 FLAG_STATUS를 단 플러그인"
+                icon = Icon.LAYERS
+                action { context.startPluginScreenSample(SAMPLE_FACES) }
+            }
+            button {
+                id = "plugin_screen_plain"
+                title = "표식이 없는 화면"
+                description = "같은 구조를 표식 없이, 지금까지의 플러그인처럼"
+                icon = Icon.SETTINGS
+                action { context.startPluginScreenSample(SAMPLE_PLAIN) }
+            }
+            button {
+                id = "plugin_screen_broken"
+                title = "코드가 모두 실패하는 화면"
+                description = "갱신, 누름, 표시 규칙이 예외를 던지는 플러그인"
+                icon = Icon.ERROR
+                action { context.startPluginScreenSample(SAMPLE_BROKEN) }
+            }
+        }
+    }
     category {
         id = "peeks"
         title = "알림 · peek"

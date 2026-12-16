@@ -118,7 +118,7 @@ class AppUpdater(private val activity: ComponentActivity) {
         activity.showSheet {
             title = "새로운 버전 확인 (*˙˘˙*)!"
             message = markdown
-            icon = dev.mooner.configdsl.R.drawable.ic_round_download_24
+            icon = dev.mooner.configdsl.R.drawable.ic_sl_download
             cancelOnTouchOutside = false
             positive(R.string.ok) { download(version) }
             negative(R.string.cancel)
@@ -134,7 +134,7 @@ class AppUpdater(private val activity: ComponentActivity) {
 
         val alert = activity.createSimplePeek(text = "다운로드중...") {
             position = PeekAlert.Position.Bottom
-            iconRes = dev.mooner.configdsl.R.drawable.ic_round_download_24
+            iconRes = dev.mooner.configdsl.R.drawable.ic_sl_download
             autoHideMillis = null
         }.also { it.peek() }
 

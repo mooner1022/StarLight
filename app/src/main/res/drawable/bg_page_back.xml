@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The back button of a scrolling page. Its disc is not drawn until the content scrolls under the button
+     (bindPageHeader), where the arrow would otherwise lie on top of a row's text. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item android:id="@android:id/mask">
+        <inset android:inset="5dp">
+            <shape android:shape="oval">
+                <solid android:color="#FFFFFFFF"/>
+            </shape>
+        </inset>
+    </item>
+    <item android:id="@+id/page_back_chip">
+        <inset android:inset="5dp">
+            <shape android:shape="oval">
+                <solid android:color="@color/sl_elevated"/>
+                <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_ring"/>
+            </shape>
+        </inset>
+    </item>
+</ripple>

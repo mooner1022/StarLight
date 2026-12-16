@@ -10,6 +10,7 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 
 /**
  * Asks before a screen with a save button is left with changes that weren't saved, whether through the
@@ -28,7 +29,7 @@ fun ComponentActivity.confirmLeavingUnsaved(backButton: View, hasChanges: () -> 
             showSheet {
                 title = getString(R.string.unsaved_title)
                 message = getString(R.string.unsaved_message)
-                icon = R.drawable.ic_round_edit_24
+                icon = SlR.drawable.ic_sl_edit
                 positive(R.string.save) {
                     if (save())
                         finish()

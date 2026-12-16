@@ -12,7 +12,7 @@
     android:layout_height="match_parent"
     android:focusable="true"
     android:focusableInTouchMode="true"
-    android:background="@color/background"
+    android:background="@color/debugroom_page_bg"
     android:paddingBottom="16dp"
     tools:context=".ui.debugroom.DebugRoomFragment">
 
@@ -25,7 +25,7 @@
             android:id="@+id/top_bar"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:background="@color/background"
+            android:background="@color/debugroom_page_bg"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintStart_toStartOf="parent"
@@ -39,8 +39,8 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/back"
                 android:padding="10dp"
-                android:src="@drawable/ic_round_arrow_left_24"
-                app:tint="@color/text" />
+                android:src="@drawable/ic_debugroom_back"
+                app:tint="@color/debugroom_ink" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -56,7 +56,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/nanumsquare_round_extrabold"
                     android:maxLines="1"
-                    android:textColor="@color/text"
+                    android:textColor="@color/debugroom_ink"
                     android:textSize="18sp"
                     tools:text="DEBUG ROOM"/>
 
@@ -82,8 +82,8 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/debugroom_settings"
                 android:padding="10dp"
-                android:src="@drawable/ic_round_settings_24"
-                app:tint="@color/text" />
+                android:src="@drawable/ic_debugroom_settings"
+                app:tint="@color/debugroom_ink" />
 
         </LinearLayout>
 
@@ -159,7 +159,7 @@
             android:paddingTop="10dp"
             android:paddingEnd="12dp"
             android:paddingBottom="10dp"
-            android:textColor="@color/text"
+            android:textColor="@color/debugroom_ink"
             android:textColorHint="@color/debugroom_time"
             android:textSize="15sp"
             app:layout_constraintBottom_toBottomOf="parent"

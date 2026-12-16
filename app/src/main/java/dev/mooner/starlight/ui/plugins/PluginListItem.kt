@@ -5,10 +5,11 @@ import android.content.res.ColorStateList
 import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.transition.TransitionSet
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.core.view.updateLayoutParams
 import coil.load
 import coil.size.Scale
 import com.mikepenz.fastadapter.binding.AbstractBindingItem
@@ -26,6 +27,9 @@ import dev.mooner.starlight.plugincore.plugin.StarlightPlugin
 import dev.mooner.starlight.ui.plugins.config.PluginConfigActivity
 import dev.mooner.starlight.ui.plugins.info.startPluginInfoActivity
 import dev.mooner.starlight.ui.plugins.setup.hasSetup
+import dev.mooner.starlight.ui.presets.ListRowPosition
+import dev.mooner.starlight.ui.presets.applyListRowPosition
+import dev.mooner.configdsl.R as SlR
 
 class PluginListItem(
     private val key: String,
@@ -59,6 +63,9 @@ class PluginListItem(
     val category: PluginCategory
         get() = info?.category ?: PluginCategory.DEFAULT
 
+    /** The row's place in its category's card, which the list sets before it hands the rows to the adapter. */
+    var rowPosition: ListRowPosition = ListRowPosition.SINGLE
+
     private var binding: ItemPluginBinding? = null
     private var isExpanded: Boolean = false
 
@@ -71,6 +78,7 @@ class PluginListItem(
     override fun bindView(binding: ItemPluginBinding, payloads: List<Any>) {
         this.binding = binding
         binding.root.tag = this
+        binding.root.applyListRowPosition(rowPosition)
         binding.header.setOnClickListener {
             if (!isExpandable())
                 return@setOnClickListener
@@ -108,16 +116,23 @@ class PluginListItem(
 
         val status = context.pluginStatus(entry, change)
         subtitle.text = status.text
-        subtitle.setTextColor(context.getColor(if (status.isProblem) status.color else R.color.text_sub))
-        this.status.backgroundTintList = ColorStateList.valueOf(context.getColor(status.color))
+        subtitle.setTextColor(context.getColor(if (status.isProblem) status.color else SlR.color.sl_text_2))
+        this.status.backgroundTintList = ColorStateList.valueOf(context.getColor(status.dot))
 
+        // The plugin's own icon fills the icon box; without one, a line icon in gold sits in it.
         val iconFile = info?.id?.let(context::pluginIconFile)?.takeIf { it.isFile }
+        // The box's rounded corners clip what is in it; set here, as the XML attribute is read only from API 31.
+        icon.clipToOutline = true
         if (iconFile != null) {
+            icon.setPadding(0, 0, 0, 0)
             icon.imageTintList = null
             icon.load(iconFile) { scale(Scale.FIT) }
         } else {
-            icon.imageTintList = ColorStateList.valueOf(context.getColor(R.color.text))
-            icon.load(R.drawable.ic_round_plugins_24)
+            val padding = (context.resources.getDimensionPixelSize(SlR.dimen.sl_entity_icon) -
+                    context.resources.getDimensionPixelSize(SlR.dimen.sl_icon_20)) / 2
+            icon.setPadding(padding, padding, padding, padding)
+            icon.imageTintList = ColorStateList.valueOf(context.getColor(SlR.color.sl_text_gold))
+            icon.load(SlR.drawable.ic_sl_plugins)
         }
 
         toggle.setOnCheckedChangeListener(null)
@@ -140,11 +155,12 @@ class PluginListItem(
 
     private fun ItemPluginBinding.setExpanded(expanded: Boolean, animate: Boolean) {
         val expanded = expanded && isExpandable()
+        val animMillis = ANIM_DURATION
         if (animate)
             (root.parent?.parent as? ViewGroup)?.let {
                 TransitionManager.beginDelayedTransition(it, AutoTransition().apply {
                     ordering = TransitionSet.ORDERING_TOGETHER
-                    duration = ANIM_DURATION
+                    duration = animMillis
                 })
             }
         toggle.visibility = if (expanded && canToggle()) View.VISIBLE else View.GONE
@@ -155,12 +171,23 @@ class PluginListItem(
             if (expanded)
                 actions.bind()
         }
+        updateDivider(expanded)
         val rotation = if (expanded) 180f else 0f
         if (animate)
-            arrow.animate().rotation(rotation).setDuration(ANIM_DURATION).start()
+            arrow.animate().rotation(rotation).setDuration(animMillis).start()
         else {
             arrow.animate().cancel()
             arrow.rotation = rotation
+        }
+    }
+
+    /** The hairline under the row: under the text, or across the whole card while the row's tray is open. */
+    private fun ItemPluginBinding.updateDivider(expanded: Boolean) {
+        val resources = root.resources
+        divider.visibility = if (rowPosition.hasNext) View.VISIBLE else View.GONE
+        divider.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            marginStart = if (expanded) 0 else resources.getDimensionPixelSize(SlR.dimen.sl_divider_inset_entity)
+            marginEnd = if (expanded) 0 else resources.getDimensionPixelSize(SlR.dimen.sl_entity_pad)
         }
     }
 
@@ -193,15 +220,16 @@ class PluginListItem(
         }
     }
 
-    private fun TextView.setActionEnabled(enabled: Boolean) {
+    private fun View.setActionEnabled(enabled: Boolean) {
         isEnabled = enabled
-        alpha = if (enabled) 1f else 0.35f
+        alpha = if (enabled) 1f else resources.disabledAlpha()
     }
+
+    private fun android.content.res.Resources.disabledAlpha(): Float =
+        TypedValue().also { getValue(SlR.dimen.sl_disabled_alpha, it, true) }.float
 
     override fun createBinding(inflater: LayoutInflater, parent: ViewGroup?): ItemPluginBinding =
         ItemPluginBinding.inflate(inflater, parent, false)
-
-    companion object {
-        private const val ANIM_DURATION = 200L
-    }
 }
+
+private const val ANIM_DURATION = 200L

@@ -1,19 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app's bottom sheet: a handle, a header (icon box, title), a message, the content, and a footer with up to three
+  buttons. The sheet is the first layer, so what it holds sits on the second.
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_store_sheet"
-    android:orientation="vertical"
-    android:paddingTop="12dp">
+    android:background="@drawable/bg_sl_sheet"
+    android:orientation="vertical">
+
+    <!-- The sheet is L1: a config group laid out in it steps down to L2. -->
+    <tag android:id="@id/sl_sheet_surface" android:value="true"/>
 
     <View
-        android:layout_width="36dp"
-        android:layout_height="4dp"
+        android:layout_width="@dimen/sl_sheet_handle_width"
+        android:layout_height="@dimen/sl_sheet_handle_height"
         android:layout_gravity="center_horizontal"
-        android:background="@drawable/bg_store_sheet_handle"/>
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_sl_sheet_handle"/>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll"
@@ -27,14 +35,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="4dp">
+            android:paddingHorizontal="@dimen/sl_sheet_pad_h"
+            android:paddingBottom="16dp">
 
             <LinearLayout
                 android:id="@+id/header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -42,7 +49,7 @@
                     android:id="@+id/iconFrame"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="@drawable/bg_sheet_icon">
+                    android:background="@drawable/bg_sl_sheet_icon">
 
                     <ImageView
                         android:id="@+id/icon"
@@ -50,51 +57,45 @@
                         android:layout_height="20dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_store_sparkle"
-                        app:tint="@color/store_gold_deep"/>
+                        android:src="@drawable/ic_sl_sparkle"
+                        app:tint="@color/sl_text_gold"/>
                 </FrameLayout>
 
                 <TextView
                     android:id="@+id/title"
+                    style="@style/SL.Text.Title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="11dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/nanumsquare_round_extrabold"
-                    android:textColor="@color/text"
-                    android:textSize="19sp"
+                    android:textSize="18sp"
                     tools:text="필요한 플러그인 설치"/>
             </LinearLayout>
 
             <TextView
                 android:id="@+id/message"
+                style="@style/SL.Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="@font/nanumsquare_neo_regular"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/text_sub"
-                android:textSize="14sp"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/sl_text_2"
                 tools:text="통계 대시보드을(를) 사용하려면 다음 플러그인이 필요해요."/>
 
             <LinearLayout
                 android:id="@+id/content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"/>
 
             <TextView
                 android:id="@+id/note"
+                style="@style/SL.FieldNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:drawablePadding="8dp"
-                android:fontFamily="@font/nanumsquare_neo_regular"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/text_sub"
-                android:textSize="12sp"
-                app:drawableStartCompat="@drawable/ic_store_sparkle_small"
+                android:drawablePadding="6dp"
+                android:lineSpacingExtra="2dp"
                 tools:text="샘플 데이터로 만든 목업이에요."/>
 
             <LinearLayout
@@ -112,15 +113,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
+        android:paddingHorizontal="@dimen/sl_sheet_pad_h"
+        android:paddingBottom="16dp"
         android:visibility="gone"/>
 
     <View
         android:id="@+id/buttonsDivider"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:alpha="0"
-        android:background="@color/store_chip_stroke"/>
+        style="@style/SL.Hairline"
+        android:layout_marginHorizontal="@dimen/sl_sheet_pad_h"/>
 
     <LinearLayout
         android:id="@+id/buttons"
@@ -128,20 +128,13 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical|end"
         android:orientation="horizontal"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="20dp">
+        android:paddingHorizontal="@dimen/sl_sheet_pad_h"
+        android:paddingTop="12dp"
+        android:paddingBottom="18dp">
 
         <TextView
             android:id="@+id/neutral"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_store_text_button"
-            android:fontFamily="@font/nanumsquare_neo_extrabold"
-            android:gravity="center"
-            android:paddingHorizontal="18dp"
-            android:textColor="@color/text_sub"
-            android:textSize="14sp"
+            style="@style/SL.Btn.Ghost.Muted"
             tools:text="저장 안 함"/>
 
         <Space
@@ -151,28 +144,13 @@
 
         <TextView
             android:id="@+id/negative"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_store_text_button"
-            android:fontFamily="@font/nanumsquare_neo_extrabold"
-            android:gravity="center"
-            android:paddingHorizontal="18dp"
-            android:textColor="@color/text_gold_deep"
-            android:textSize="14sp"
+            style="@style/SL.Btn.Secondary"
             tools:text="취소"/>
 
         <TextView
             android:id="@+id/positive"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            style="@style/SL.Btn.Primary"
             android:layout_marginStart="8dp"
-            android:background="@drawable/bg_store_gold_pill"
-            android:fontFamily="@font/nanumsquare_neo_extrabold"
-            android:gravity="center"
-            android:minWidth="112dp"
-            android:paddingHorizontal="22dp"
-            android:textColor="@color/store_on_gold"
-            android:textSize="14sp"
             tools:text="모두 설치"/>
     </LinearLayout>
 </LinearLayout>

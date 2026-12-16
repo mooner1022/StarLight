@@ -609,15 +609,15 @@ class DebugRoomFragment: Fragment() {
         val activity = requireActivity()
         return listOf(
             activity.getColor(themeColor),
-            activity.getColor(R.color.main_bright),
-            activity.getColor(R.color.main_dark),
+            activity.getColor(R.color.debugroom_gold),
+            activity.getColor(R.color.debugroom_gold_dark),
             0xFF789395.toInt(),
             0xFF9CBDA1.toInt(),
         ).distinct()
     }
 
     private fun getStructure(): ConfigStructure {
-        val defaultColor = requireActivity().getColor(R.color.main_bright)
+        val defaultColor = requireActivity().getColor(R.color.debugroom_gold)
         return config {
             category {
                 id = "d_room"

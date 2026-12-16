@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A thin gold ring. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
     <stroke
         android:width="1.5dp"
-        android:color="@color/store_hero_accent"/>
+        android:color="@color/sl_border_gold"/>
 </shape>

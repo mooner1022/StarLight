@@ -22,6 +22,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import dev.mooner.configdsl.ConfigOption
 import dev.mooner.configdsl.Icon
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.RootConfigOption
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.InfoState
@@ -66,7 +67,7 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                 title = getString(R.string.settings_global_power_title)
                 description = getString(R.string.settings_global_power_desc)
                 icon = Icon.POWER
-                iconTintColor = color { "#7ACA8A" }
+                iconTintColor = requireContext().getColor(SlR.color.sl_ok)
                 defaultValue = true
             }
             info {
@@ -74,6 +75,7 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                 title = getString(R.string.settings_notification_access_title)
                 description = getString(R.string.settings_notification_access_desc)
                 icon = Icon.NOTIFICATIONS_ACTIVE
+                iconTintColor = requireContext().getColor(SlR.color.sl_attn)
                 val state = requireContext().notificationAccessState()
                 value = state.value
                 status = state.status
@@ -100,7 +102,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                 title = getString(R.string.settings_restart_application_title)
                 description = getString(R.string.settings_restart_application_desc)
                 icon = Icon.REFRESH
-                iconTintColor = requireContext().getColor(R.color.code_orange)
                 setOnClickListener { view ->
                     // The page this button is on is a screen of its own, over the one with this fragment: a sheet
                     // of the fragment's screen would be behind it, and show only once the page is left.
@@ -134,7 +135,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         title = getString(R.string.settings_compile_animation_title)
                         description = getString(R.string.settings_compile_animation_desc)
                         icon = Icon.COMPRESS
-                        iconTintColor = color { "#FEAC5E" }
                         defaultValue = true
                     }
                     toggle {
@@ -142,7 +142,7 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         title = getString(R.string.settings_load_global_libraries_title)
                         description = getString(R.string.settings_load_global_libraries_desc)
                         icon = Icon.FOLDER
-                        iconTintColor = color { "#4BC0C8" }
+                        iconTintColor = requireContext().getColor(SlR.color.sl_attn)
                         defaultValue = false
                         warnOnEnable(getString(R.string.settings_load_global_libraries_warning))
                     }
@@ -154,7 +154,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         max = 300
                         defaultValue = 60
                         icon = Icon.TIMER
-                        iconTintColor = color { "#C9A7EB" }
                     }
                 }
             }
@@ -168,7 +167,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         title = getString(R.string.settings_safe_mode_title)
                         description = getString(R.string.settings_safe_mode_desc)
                         icon = Icon.LAYERS_CLEAR
-                        iconTintColor = color { "#95D1CC" }
                         defaultValue = false
                         setOnValueChangedListener { view, _ ->
                             view.context.confirmRestart()
@@ -194,7 +192,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         title = getString(R.string.settings_log_received_message_title)
                         description = getString(R.string.settings_log_received_message_desc)
                         icon = Icon.MARK_CHAT_READ
-                        iconTintColor = color { "#7EAA92" }
                         defaultValue = false
                     }
                 }
@@ -209,7 +206,7 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         title = getString(R.string.settings_set_package_rules_title)
                         description = getString(R.string.settings_set_package_rules_desc)
                         icon = Icon.DEVELOPER_BOARD
-                        iconTintColor = color { "#7EAA92" }
+                        iconTintColor = requireContext().getColor(SlR.color.sl_info)
                         setOnClickListener { _ ->
                             requireActivity().startActivity<NotificationRulesActivity>()
                         }
@@ -219,7 +216,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         title = getString(R.string.settings_use_on_notification_posted_title)
                         description = getString(R.string.settings_use_on_notification_posted_desc)
                         icon = Icon.COMPRESS
-                        iconTintColor = color { "#87AAAA" }
                         defaultValue = false
                     }
                     button {
@@ -227,7 +223,7 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                         title = getString(R.string.settings_magic_title)
                         description = getString(R.string.settings_magic_desc)
                         icon = Icon.ECO
-                        iconTintColor = color { "#FFD9B7" }
+                        iconTintColor = requireContext().getColor(SlR.color.sl_info)
                         setOnClickListener { _ ->
                             requireActivity().startConfigActivity(
                                 title = getString(R.string.settings_magic_title),
@@ -252,7 +248,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                 title = getString(R.string.settings_log_retention_title)
                 description = getString(R.string.settings_log_retention_desc)
                 icon = Icon.ARCHIVE
-                iconTintColor = color { "#F59193" }
                 items = LogCollector.retentionDays.map { if (it == 0) getString(R.string.settings_log_retention_unlimited) else getString(R.string.settings_log_retention_days, it) }
                 defaultIndex = LogCollector.DEFAULT_RETENTION_INDEX
             }
@@ -261,7 +256,6 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                 title = getString(R.string.settings_log_buffer_size_title)
                 description = getString(R.string.settings_log_buffer_size_desc)
                 icon = Icon.LIST_BULLETED
-                iconTintColor = color { "#F9AE91" }
                 items = LogCollector.bufferSizes.map { getString(R.string.settings_log_buffer_size_count, it) }
                 defaultIndex = 0
             }
@@ -270,7 +264,7 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                 title = getString(R.string.settings_clear_logs_title)
                 description = requireContext().logFilesDescription()
                 icon = Icon.DELETE_SWEEP
-                iconTintColor = color { "#FF5C58" }
+                iconTintColor = requireContext().getColor(SlR.color.sl_danger)
                 confirm(getString(R.string.settings_clear_logs_confirm))
                 setOnClickListener { _ ->
                     LogCollector.clearLogFiles()

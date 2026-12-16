@@ -7,13 +7,13 @@
 package dev.mooner.starlight.ui.editor.drawer
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import com.mikepenz.fastadapter.binding.AbstractBindingItem
-import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.databinding.CardEditorAnnotationBinding
-import dev.mooner.starlight.plugincore.utils.color
 
 class EditorAnnotationItem private constructor(
     internal var annotation: EditorMessageFragment.Annotation
@@ -29,28 +29,29 @@ class EditorAnnotationItem private constructor(
             tvLineNumber.text        = "${annotation.row + 1}:${annotation.column + 1}"
             tvAnnotationMessage.text = annotation.text
             iconSeverity.setImageResource(getIconByType(annotation.type))
-            iconSeverity.imageTintList = ColorStateList.valueOf(getColorByType(annotation.type))
+            iconSeverity.imageTintList = ColorStateList.valueOf(getColorByType(root.context, annotation.type))
         }
     }
 
     override fun createBinding(inflater: LayoutInflater, parent: ViewGroup?): CardEditorAnnotationBinding =
         CardEditorAnnotationBinding.inflate(inflater, parent, false)
 
+    /** An error and a warning share the triangle, set apart by its color; anything else is a note. */
     private fun getIconByType(type: String): Int {
         return when(type) {
-            "error"   -> R.drawable.ic_round_error_outline_24
-            "warning" -> R.drawable.ic_round_warning_24
-            else      -> R.drawable.ic_round_info_24
+            "error", "warning" -> SlR.drawable.ic_sl_warning
+            else               -> SlR.drawable.ic_sl_info
         }
     }
 
-    private fun getColorByType(type: String): Int {
-        return when(type) {
-            "error"   -> color { "#FF6188" }
-            "warning" -> color { "#FEC64C" }
-            "info"    -> color { "#78dce8" }
-            else      -> getColorByType("info")
-        }
+    private fun getColorByType(context: Context, type: String): Int {
+        return context.getColor(
+            when(type) {
+                "error"   -> SlR.color.sl_danger
+                "warning" -> SlR.color.sl_attn
+                else      -> SlR.color.sl_info
+            }
+        )
     }
 
     companion object {

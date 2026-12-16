@@ -1,6 +1,5 @@
 package dev.mooner.starlight.ui.widget
 
-import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import androidx.lifecycle.Lifecycle
@@ -15,6 +14,7 @@ import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.widget.WidgetScope
 import dev.mooner.starlight.plugincore.widget.widget
 import dev.mooner.starlight.plugincore.widget.x
+import dev.mooner.configdsl.R as SlR
 
 const val WIDGET_STATUS = "widget_status"
 
@@ -28,7 +28,7 @@ val StatusWidget = widget(WIDGET_STATUS) {
     span(default = 4 x 2, min = 2 x 1, max = 8 x 4)
 
     content {
-        val binding = panel(R.drawable.ic_round_power_settings_new_24, R.string.widget_status)
+        val binding = panel(SlR.drawable.ic_sl_power, R.string.widget_status)
         val isDetailed = span.y >= 3
         binding.panelContent.orientation = if (isDetailed) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
 
@@ -39,12 +39,12 @@ val StatusWidget = widget(WIDGET_STATUS) {
                 binding.setSummary(translate {
                     Locale.ENGLISH { "All good" }
                     Locale.KOREAN  { "모두 정상" }
-                }, R.color.status_ok)
+                }, Tone.OK)
             else
                 binding.setSummary(translate {
                     Locale.ENGLISH { "${problems.size} to check" }
                     Locale.KOREAN  { "${problems.size}개 확인 필요" }
-                }, R.color.status_error)
+                }, Tone.GOLD)
 
             if (isCompact) {
                 val fixable = problems.firstOrNull { (diagnostic, _) -> diagnostic.isFixable }
@@ -71,19 +71,23 @@ val StatusWidget = widget(WIDGET_STATUS) {
 
 private fun WidgetScope.createIconItem(entry: DiagnosticEntry, showLabel: Boolean): View {
     val (diagnostic, result) = entry
-    return LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER
-        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+    val label = if (showLabel) shortTileLabel(diagnostic) else null
+    return createTile(diagnostic.icon, result.level.tone, label).apply {
         contentDescription = "${diagnostic.title}: ${result.summary}"
-        addView(createIcon(diagnostic.icon, result.level.colorRes, size = 22))
-        if (showLabel)
-            addView(createText(diagnostic.title, sizeSp = 11f, colorRes = R.color.text).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, context.dp(4), 0, 0)
-            })
         bindFix(this, diagnostic, result)
     }
+}
+
+private fun shortTileLabel(diagnostic: Diagnostic): String = when (diagnostic.id) {
+    "package_rules" -> translate {
+        Locale.ENGLISH { "Packages" }
+        Locale.KOREAN  { "패키지" }
+    }
+    "notification_access" -> translate {
+        Locale.ENGLISH { "Alerts" }
+        Locale.KOREAN  { "알림" }
+    }
+    else -> diagnostic.title
 }
 
 private fun WidgetScope.createDetailedItem(entry: DiagnosticEntry): View {
@@ -91,20 +95,21 @@ private fun WidgetScope.createDetailedItem(entry: DiagnosticEntry): View {
     return createRow(
         title = diagnostic.title,
         value = result.summary,
-        valueColorRes = result.level.colorRes,
+        tone = result.level.tone,
         icon = diagnostic.icon,
+        pill = true,
     ).also { bindFix(it, diagnostic, result) }
 }
 
 private fun bindFix(view: View, diagnostic: Diagnostic, result: DiagnosticResult) {
     if (result.level.isProblem && diagnostic.isFixable)
-        view.setClickAction { diagnostic.fix(it.context) }
+        view.setTileClickAction { diagnostic.fix(it.context) }
 }
 
-private val DiagnosticLevel.colorRes: Int
+private val DiagnosticLevel.tone: Tone
     get() = when (this) {
-        DiagnosticLevel.OK      -> R.color.status_ok
-        DiagnosticLevel.INFO    -> R.color.text_sub
-        DiagnosticLevel.WARNING -> R.color.status_warning
-        DiagnosticLevel.ERROR   -> R.color.status_error
+        DiagnosticLevel.OK      -> Tone.OK
+        DiagnosticLevel.INFO    -> Tone.INFO
+        DiagnosticLevel.WARNING -> Tone.WARN
+        DiagnosticLevel.ERROR   -> Tone.ERROR
     }

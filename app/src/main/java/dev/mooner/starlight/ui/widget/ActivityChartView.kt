@@ -5,8 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.view.View
-import dev.mooner.starlight.R
 import dev.mooner.starlight.utils.getColorCompat
+import dev.mooner.configdsl.R as SlR
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -25,11 +25,10 @@ class ActivityChartView(context: Context) : View(context) {
     private val rect = RectF()
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColorCompat(R.color.main_dark)
+        color = context.getColorCompat(SlR.color.sl_gold_primary)
     }
     private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColorCompat(R.color.text_sub)
-        alpha = 64
+        color = context.getColorCompat(SlR.color.sl_fill_2)
     }
 
     override fun onDraw(canvas: Canvas) {

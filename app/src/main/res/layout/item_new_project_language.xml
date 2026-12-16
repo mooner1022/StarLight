@@ -5,62 +5,66 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    android:background="@android:color/transparent"
     android:gravity="center"
-    android:minHeight="52dp"
+    android:minHeight="@dimen/sl_entity_row_min_height"
     android:orientation="horizontal">
 
+    <!-- A language to pick: L2 inside the sheet; the code sets the gold surface and stroke of the picked one. -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_wrapper"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        app:strokeWidth="2dp"
-        tools:strokeColor="@color/main_bright"
-        app:cardBackgroundColor="@color/background_selection_card"
-        app:cardCornerRadius="10dp"
-        app:cardElevation="@dimen/card_elevation">
+        app:cardBackgroundColor="@color/sl_fill_1"
+        app:cardCornerRadius="@dimen/sl_radius_md"
+        app:cardElevation="0dp"
+        app:rippleColor="@color/sl_ripple_gold"
+        app:strokeWidth="0dp"
+        tools:strokeColor="@color/sl_border_gold">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="start|center_vertical"
+            android:minHeight="@dimen/sl_entity_row_min_height"
             android:orientation="horizontal"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp">
+            android:paddingStart="@dimen/sl_entity_pad"
+            android:paddingTop="@dimen/sl_entity_row_pad_v"
+            android:paddingEnd="@dimen/sl_entity_pad"
+            android:paddingBottom="@dimen/sl_entity_row_pad_v">
 
             <ImageView
                 android:id="@+id/ivIcon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="12dp"
+                android:layout_width="@dimen/sl_entity_icon"
+                android:layout_height="@dimen/sl_entity_icon"
                 android:importantForAccessibility="no"/>
 
             <LinearLayout
                 android:id="@+id/textWrapper"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
+                android:layout_marginStart="@dimen/sl_row_gap"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/tvLanguageId"
+                    android:id="@+id/tvLanguageName"
+                    style="@style/SL.RowTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/wantedsans_medium"
-                    android:textColor="@color/text_sub"
-                    tools:text="js_neon · .js"/>
+                    tools:text="JS(NeonJS)"/>
 
                 <TextView
-                    android:id="@+id/tvLanguageName"
+                    android:id="@+id/tvLanguageId"
+                    style="@style/SL.Text.Code"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/wantedsans_regular"
-                    android:textColor="@color/text"
-                    android:textSize="18sp"
-                    tools:text="JS(NeonJS)"/>
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/sl_text_2"
+                    android:textSize="12sp"
+                    tools:text="js_neon · .js"/>
             </LinearLayout>
         </LinearLayout>
 

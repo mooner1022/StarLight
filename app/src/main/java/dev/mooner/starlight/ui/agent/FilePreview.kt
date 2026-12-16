@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import coil.load
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.model.Card
 import dev.mooner.starlight.databinding.SheetAgentFilePreviewBinding
@@ -62,7 +63,7 @@ internal object FilePreview {
         binding.name.text = card.name
         binding.meta.text = listOfNotNull(card.project, card.path?.takeIf { it != card.name },
             Formatter.formatShortFileSize(activity, file.length())).joinToString(" · ")
-        binding.icon.setImageResource(if (kind == Kind.IMAGE) R.drawable.ic_agent_image else R.drawable.ic_round_article_24)
+        binding.icon.setImageResource(iconOf(card, kind))
         shrinkIcons(activity, binding.share, binding.save, binding.openWith)
         binding.close.setOnClickListener { dialog.dismiss() }
         binding.share.setOnClickListener { share(activity, card, file) }
@@ -88,7 +89,7 @@ internal object FilePreview {
                         Formatter.formatShortFileSize(activity, MAX_PREVIEW_BYTES.toLong()))
                 }
                 if (kind == Kind.MARKDOWN)
-                    MarkdownRenderer(activity, AgentUi.markdown(activity)).render(binding.content, text)
+                    MarkdownRenderer(activity, AgentUi.markdown(activity), textSizeSp = 14f).render(binding.content, text)
                 else {
                     binding.code.isVisible = true
                     binding.code.text = text
@@ -103,6 +104,14 @@ internal object FilePreview {
         activity.lifecycle.addObserver(closer)
         dialog.setOnDismissListener { activity.lifecycle.removeObserver(closer) }
         dialog.show()
+    }
+
+    /** The icon of a file shown in the app: a picture, a document, or code. */
+    fun iconOf(card: Card, kind: Kind): Int = when {
+        kind == Kind.IMAGE    -> SlR.drawable.ic_sl_image
+        kind == Kind.MARKDOWN -> SlR.drawable.ic_sl_file_text
+        card.name.substringAfterLast('.', "").lowercase() in DOCUMENT_EXTENSIONS -> SlR.drawable.ic_sl_file_text
+        else                  -> SlR.drawable.ic_sl_file_code
     }
 
     /** The start of [file] as text, and whether there was more. */
@@ -176,6 +185,7 @@ internal object FilePreview {
 
     private const val FILE_AUTHORITY = "dev.mooner.starlight.provider"
     private const val MAX_PREVIEW_BYTES = 256 * 1024
+    private val DOCUMENT_EXTENSIONS = setOf("txt", "log", "csv")
     private val MARKDOWN_EXTENSIONS = setOf("md", "markdown", "mdown", "mkd")
     private val TEXT_TYPES = setOf("application/json", "application/javascript", "application/xml", "application/x-javascript")
     private val TEXT_EXTENSIONS = setOf("txt", "js", "mjs", "ts", "json", "csv", "log", "xml", "yml", "yaml", "kt", "java", "py", "html", "css", "ini", "conf")

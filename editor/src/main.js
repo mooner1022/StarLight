@@ -34,7 +34,7 @@ let apis = new Map();
 const snippets = new Map();
 
 const fontTheme = (size) => EditorView.theme({
-    ".cm-scroller": { fontFamily: "\"JetBrains Mono\", monospace", fontSize: `${size}px` },
+    ".cm-scroller": { fontFamily: "\"Maple Mono\", monospace", fontSize: `${size}px` },
 });
 
 const apiCompletions = (context) => {

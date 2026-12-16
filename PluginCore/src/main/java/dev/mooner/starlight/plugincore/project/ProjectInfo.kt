@@ -64,7 +64,101 @@ data class ProjectInfo (
      * The IDs of the API levels the project chose; `null` for a project from before levels, which has every API.
      */
     var apiLevels       : Set<String>? = null,
-)
+    /**
+     * The key of the icon the user chose for the project in the app's list, such as `chat`; `null` when none was
+     * chosen, and the list shows the first letter of the name. The app has the icons: a key it doesn't know shows as
+     * none.
+     *
+     * @since 1.3.0
+     */
+    var icon            : String? = null,
+    /**
+     * The color of the project's icon in the app's list: the key of one of the app's colors, such as `blue`, or any
+     * color as `#RRGGBB`; `null` for the app's gold.
+     *
+     * @since 1.3.0
+     */
+    var iconColor       : String? = null,
+) {
+    // What follows is the class as PluginCore 1.2.0 and earlier compiled it, before `icon` and `iconColor`: the
+    // constructor, the one Kotlin calls when arguments are left to their defaults, and `copy` with its own. A plugin
+    // built against those versions calls them by these signatures, which the constructor above no longer has. They
+    // are hidden from source: code compiled now gets the constructor above.
+
+    /** @suppress */
+    @Deprecated("For plugins built against PluginCore 1.2.0 or earlier.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        id: ProjectID, version: Int, name: String, mainScript: String, languageId: String, isEnabled: Boolean,
+        isPinned: Boolean, createdMillis: Long, allowedEventIds: MutableSet<String>, packages: MutableSet<String>,
+        apiLevels: Set<String>?,
+    ) : this(id, version, name, mainScript, languageId, isEnabled, isPinned, createdMillis, allowedEventIds, packages,
+        apiLevels, null, null)
+
+    /**
+     * A bit of [mask] is set for each argument left to its default, the first argument's lowest.
+     * @suppress
+     */
+    @Suppress("UNUSED_PARAMETER")
+    @Deprecated("For plugins built against PluginCore 1.2.0 or earlier.", level = DeprecationLevel.HIDDEN)
+    constructor(
+        id: ProjectID?, version: Int, name: String?, mainScript: String?, languageId: String?, isEnabled: Boolean,
+        isPinned: Boolean, createdMillis: Long, allowedEventIds: MutableSet<String>?, packages: MutableSet<String>?,
+        apiLevels: Set<String>?, mask: Int, marker: kotlin.jvm.internal.DefaultConstructorMarker?,
+    ) : this(
+        id = if (mask and (1 shl 0) != 0) UUID.randomUUID() else id!!,
+        version = if (mask and (1 shl 1) != 0) 0 else version,
+        name = name!!,
+        mainScript = mainScript!!,
+        languageId = languageId!!,
+        isEnabled = isEnabled,
+        isPinned = if (mask and (1 shl 6) != 0) false else isPinned,
+        createdMillis = if (mask and (1 shl 7) != 0) System.currentTimeMillis() else createdMillis,
+        allowedEventIds = if (mask and (1 shl 8) != 0) hashSetOf("starlight.*") else allowedEventIds!!,
+        packages = if (mask and (1 shl 9) != 0) hashSetOf("com.kakao.talk") else packages!!,
+        apiLevels = if (mask and (1 shl 10) != 0) null else apiLevels,
+    )
+
+    /**
+     * The copy keeps the icon and its color.
+     * @suppress
+     */
+    @Deprecated("For plugins built against PluginCore 1.2.0 or earlier.", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        id: ProjectID, version: Int, name: String, mainScript: String, languageId: String, isEnabled: Boolean,
+        isPinned: Boolean, createdMillis: Long, allowedEventIds: MutableSet<String>, packages: MutableSet<String>,
+        apiLevels: Set<String>?,
+    ): ProjectInfo =
+        copy(id, version, name, mainScript, languageId, isEnabled, isPinned, createdMillis, allowedEventIds, packages,
+            apiLevels, icon, iconColor)
+
+    /** @suppress */
+    companion object {
+        /**
+         * `copy` with arguments left as they are in [info]: a bit of [mask] for each, the first's lowest.
+         * @suppress
+         */
+        @Suppress("UNUSED_PARAMETER", "FunctionName")
+        @Deprecated("For plugins built against PluginCore 1.2.0 or earlier.", level = DeprecationLevel.HIDDEN)
+        @JvmStatic
+        fun `copy$default`(
+            info: ProjectInfo, id: ProjectID?, version: Int, name: String?, mainScript: String?, languageId: String?,
+            isEnabled: Boolean, isPinned: Boolean, createdMillis: Long, allowedEventIds: MutableSet<String>?,
+            packages: MutableSet<String>?, apiLevels: Set<String>?, mask: Int, marker: Any?,
+        ): ProjectInfo = info.copy(
+            id = if (mask and (1 shl 0) != 0) info.id else id!!,
+            version = if (mask and (1 shl 1) != 0) info.version else version,
+            name = if (mask and (1 shl 2) != 0) info.name else name!!,
+            mainScript = if (mask and (1 shl 3) != 0) info.mainScript else mainScript!!,
+            languageId = if (mask and (1 shl 4) != 0) info.languageId else languageId!!,
+            isEnabled = if (mask and (1 shl 5) != 0) info.isEnabled else isEnabled,
+            isPinned = if (mask and (1 shl 6) != 0) info.isPinned else isPinned,
+            createdMillis = if (mask and (1 shl 7) != 0) info.createdMillis else createdMillis,
+            allowedEventIds = if (mask and (1 shl 8) != 0) info.allowedEventIds else allowedEventIds!!,
+            packages = if (mask and (1 shl 9) != 0) info.packages else packages!!,
+            apiLevels = if (mask and (1 shl 10) != 0) info.apiLevels else apiLevels,
+        )
+    }
+}
 
 class ProjectInfoBuilder {
     var name       : String by notNull()
@@ -74,6 +168,10 @@ class ProjectInfoBuilder {
     var apiLevels  : Set<String>? = null
     /** The allowed-event entries to start with; `starlight.*` when not set. The events given for starting code join them. */
     var allowedEventIds: Set<String>? = null
+    /** The key of the project's icon in the app's list; the first letter of its name when not set. */
+    var icon       : String? = null
+    /** The color of the project's icon, as a key of the app's or as `#RRGGBB`; the app's gold when not set. */
+    var iconColor  : String? = null
 
     fun build() = ProjectInfo(
         name = name,
@@ -81,6 +179,8 @@ class ProjectInfoBuilder {
         languageId = languageId,
         isEnabled = false,
         apiLevels = apiLevels ?: Session.apiLevelManager.defaultLevelIds,
+        icon = icon,
+        iconColor = iconColor,
         //packages = packages
     ).also { info ->
         allowedEventIds?.let { ids ->

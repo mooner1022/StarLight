@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="debugroom_page_bg">#000000</color>
+    <color name="debugroom_card">#171717</color>
+    <color name="debugroom_ink">#D5D5D5</color>
     <color name="debugroom_bubble_bot">#2C2C30</color>
     <color name="debugroom_name">#A6A6AC</color>
     <color name="debugroom_time">#7C7C82</color>

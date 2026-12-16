@@ -16,6 +16,7 @@ import coil.load
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.MutableDataMap
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.adapters.ConfigAdapter
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.findOption
@@ -39,6 +40,7 @@ import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.ui.common.confirmLeavingUnsaved
 import dev.mooner.starlight.ui.common.showSheet
+import dev.mooner.starlight.ui.projects.ProjectIconPicker
 import dev.mooner.starlight.ui.projects.events.EventCatalog
 import dev.mooner.starlight.ui.projects.events.showEventPicker
 import dev.mooner.starlight.utils.*
@@ -238,14 +240,14 @@ class ProjectConfigActivity: AppCompatActivity() {
                     .category("beta_features")
                     .getString("custom_buttons")
                     ?.let<_, List<Map<String, PrimitiveTypedString>>>(json::decodeFromString)
-                    ?.map { it["button_id"]!!.castAs<String>() to Icon.entries.toTypedArray()[it["button_icon"]!!.castAs()] }
+                    ?.map { it["button_id"]!!.castAs<String>() to (Icon.entries.getOrNull(it["button_icon"]!!.castAs<Int>()) ?: Icon.LAYERS) }
                     ?: listOf()
             }.getOrElse {
                 config
                     .category("beta_features")
                     .getList("custom_buttons")
                     ?.map<_, ProjectButtonData>(json::decodeFromJsonElement)
-                    ?.map { it.id to (it.icon?.let(Icon.entries::get) ?: Icon.LAYERS) }
+                    ?.map { it.id to (it.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS) }
                     ?: listOf()
             }
         } catch (e: Exception) {
@@ -270,7 +272,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                         description = project.directory.path
                         copyable = true
                         icon = Icon.FOLDER
-                        iconTintColor = color { "#93B5C6" }
                     }
                     button {
                         id = "rename_project"
@@ -279,15 +280,22 @@ class ProjectConfigActivity: AppCompatActivity() {
                             Locale.KOREAN  { "프로젝트 이름 변경" }
                         }
                         icon = Icon.EDIT
+                        iconTintColor = getColor(SlR.color.sl_info)
                         //iconTintColor = color { "#94A684" }
                         setOnClickListener(::showProjectRenameDialog)
+                    }
+                    button {
+                        id = "change_icon"
+                        title = getString(R.string.project_config_icon_title)
+                        icon = null
+                        iconResId = SlR.drawable.ic_sl_palette
+                        setOnClickListener(::showProjectIconDialog)
                     }
                     toggle {
                         id = "shutdown_on_error"
                         title = getString(R.string.project_config_shutdown_on_error_title)
                         defaultValue = true
                         icon = Icon.ERROR
-                        iconTintColor = color { "#FF5C58" }
                     }
                     // Read by PluginCore's ProjectImpl, which warns about a run that holds a worker this long.
                     seekbar {
@@ -298,7 +306,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                         max = 120
                         defaultValue = 10
                         icon = Icon.TIMER
-                        iconTintColor = color { "#E0A458" }
                     }
                 }
             }
@@ -312,7 +319,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                         title = getString(R.string.api_levels_title)
                         description = getString(R.string.api_levels_description)
                         icon = Icon.LAYERS
-                        iconTintColor = color { "#B8A4C9" }
                         for (level in Session.apiLevelManager.getLevels())
                             option(level.id, level.name)
                     }
@@ -328,7 +334,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                         title = getString(R.string.event_picker_title)
                         description = eventSummary()
                         icon = Icon.NOTIFICATIONS_ACTIVE
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_info)
                         setOnClickListener(::openEventPicker)
                     }
                 }
@@ -360,7 +366,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                                 max = 10
                                 defaultValue = project.getLanguage().defaultConcurrency
                                 icon = Icon.COMPRESS
-                                iconTintColor = color { "#57837B" }
                             }
                         }
                         if (addCustomButtons) {
@@ -368,7 +373,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                                 id = "custom_buttons"
                                 title = getString(R.string.project_config_custom_buttons_title)
                                 icon = Icon.SETTINGS
-                                iconTintColor = color { "#57837B" }
                                 structure {
                                     string {
                                         id = "button_id"
@@ -400,10 +404,8 @@ class ProjectConfigActivity: AppCompatActivity() {
                                     binding.title.text = data.id
                                     binding.description.visibility = View.GONE
 
-                                    val icon = if (data.icon != null)
-                                        Icon.entries[data.icon]
-                                    else
-                                        Icon.LAYERS
+                                    // An icon a later version added to the end has no place here yet.
+                                    val icon = data.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS
                                     binding.icon.load(icon.drawableRes)
                                 }
                             }
@@ -427,7 +429,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                             peek(getString(R.string.project_config_reload_info_done), PeekType.SUCCESS)
                         }
                         icon = Icon.REFRESH
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                     button {
                         id = "interrupt_thread"
@@ -445,7 +447,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                         }
                         icon = Icon.LAYERS_CLEAR
                         //backgroundColor = Color.parseColor("#B8DFD8")
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                     button {
                         id = "destroy_scope"
@@ -459,7 +461,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                         }
                         icon = Icon.DEVELOPER_BOARD_OFF
                         //backgroundColor = Color.parseColor("#B8DFD8")
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                     button {
                         id = "delete_project"
@@ -469,7 +471,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                             showSheet {
                                 title = getString(R.string.project_config_delete_project_confirm_title)
                                 message = getString(R.string.project_config_delete_project_confirm_message)
-                                icon = R.drawable.ic_round_delete_forever_24
+                                icon = SlR.drawable.ic_sl_delete
                                 positive(R.string.delete) {
                                     projectManager.removeProject(
                                         project,
@@ -483,10 +485,31 @@ class ProjectConfigActivity: AppCompatActivity() {
                         }
                         icon = Icon.DELETE_SWEEP
                         //backgroundColor = Color.parseColor("#B8DFD8")
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                 }
             }
+        }
+    }
+
+    /** Saved as it is chosen, like the name: it is the project's info, not one of the settings the page drafts. */
+    private fun showProjectIconDialog() {
+        val picker = ProjectIconPicker(this, { project.info.name }, project.info.icon, project.info.iconColor)
+        showSheet {
+            title = getString(R.string.project_config_icon_title)
+            message = getString(R.string.project_config_icon_message)
+            icon = SlR.drawable.ic_sl_palette
+            content(picker.view)
+            positive(R.string.ok) {
+                if (picker.icon == project.info.icon && picker.color == project.info.iconColor)
+                    return@positive
+                project.info.icon = picker.icon
+                project.info.iconColor = picker.color
+                project.saveInfo()
+                project.requestUpdate()
+                peek(getString(R.string.project_config_icon_done), PeekType.SUCCESS)
+            }
+            negative(R.string.cancel)
         }
     }
 
@@ -503,7 +526,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                 Locale.ENGLISH { "What name should it be changed to?" }
                 Locale.KOREAN  { "어떤 이름으로 변경할까요?" }
             }
-            icon = R.drawable.ic_round_edit_24
+            icon = SlR.drawable.ic_sl_edit
             configStruct(this@ProjectConfigActivity) {
                 struct {
                     category {

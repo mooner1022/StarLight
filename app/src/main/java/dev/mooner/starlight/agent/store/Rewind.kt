@@ -13,7 +13,9 @@ object Rewind {
         /** Loads the project saved in the zip [archive]. */
         fun restore(archive: File)
         fun setEvents(name: String, allowedEventIds: List<String>)
-        /** The events and switch of the project [name] as they are now, or null if there is no such project. */
+        /** Sets the icon of the project [name] and its color, as `project.json` holds them. */
+        fun setLook(name: String, icon: String?, color: String?)
+        /** The events, switch and icon of the project [name] as they are now, or null if there is no such project. */
         fun info(name: String): CheckpointStore.SavedInfo?
     }
 
@@ -127,6 +129,7 @@ object Rewind {
                 continue
             runCatching {
                 projects.setEvents(entry.project, info.allowedEventIds)
+                info.look?.let { projects.setLook(entry.project, it.icon, it.color) }
                 enabled[entry.project] = info.isEnabled
                 touched += entry.project
                 restored += describe(entry)
@@ -142,6 +145,6 @@ object Rewind {
     fun describe(entry: CheckpointStore.Entry): String = when (entry.kind) {
         Kind.FILE    -> "${entry.project}/${entry.path}"
         Kind.PROJECT -> "${entry.project} (project)"
-        Kind.INFO    -> "${entry.project} (events and switch)"
+        Kind.INFO    -> "${entry.project} (events, switch and icon)"
     }
 }

@@ -9,161 +9,133 @@
     android:background="@color/transparent"
     android:clipToPadding="false"
     android:fillViewport="true"
-    tools:background="@color/background">
+    tools:background="@color/sl_canvas">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="@dimen/card_margin_horizontal"
+        android:paddingHorizontal="@dimen/sl_gutter"
         android:paddingTop="@dimen/fragment_top_padding"
         android:paddingBottom="24dp">
 
-        <androidx.cardview.widget.CardView
+        <!-- Where a request starts: the warm celestial card, the same surface in both themes' own colors. -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/agent_night_mid"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="0dp">
-
-            <!-- The stars fill whatever height the content gives, so they don't size the card themselves. -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_agent_night">
-
-                <dev.mooner.starlight.ui.plugins.store.StarFieldView
-                    android:id="@+id/stars"
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"/>
-
-                <ImageView
-                    android:layout_width="104dp"
-                    android:layout_height="104dp"
-                    android:layout_marginTop="-22dp"
-                    android:layout_marginEnd="-26dp"
-                    android:alpha="0.35"
-                    android:importantForAccessibility="no"
-                    android:rotation="12"
-                    android:src="@drawable/ic_logo_transparent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"/>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="18dp"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <ImageView
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_agent_sparkle"
-                        app:tint="@color/agent_gold"/>
-
-                    <TextView
-                        android:id="@+id/heroTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:fontFamily="@font/wantedsans_bold"
-                        android:text="@string/agent_hero_title"
-                        android:textColor="@color/agent_on_night"
-                        android:textSize="22sp"/>
-
-                    <TextView
-                        android:id="@+id/heroBody"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="@font/wantedsans_regular"
-                        android:lineSpacingExtra="2dp"
-                        android:text="@string/agent_hero_body"
-                        android:textColor="@color/agent_on_night_muted"
-                        android:textSize="13.5sp"/>
-
-                    <TextView
-                        android:id="@+id/model"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:layout_marginTop="14dp"
-                        android:background="@drawable/bg_agent_night_chip"
-                        android:drawablePadding="4dp"
-                        android:ellipsize="end"
-                        android:fontFamily="@font/wantedsans_medium"
-                        android:gravity="center_vertical"
-                        android:maxLines="1"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="8dp"
-                        android:textColor="@color/agent_on_night"
-                        android:textSize="12.5sp"
-                        app:drawableEndCompat="@drawable/ic_round_keyboard_arrow_down_24"
-                        app:drawableTint="@color/agent_on_night_muted"
-                        tools:text="Claude Opus 5.5 · Anthropic"/>
-
-                    <include
-                        android:id="@+id/composer"
-                        layout="@layout/view_agent_composer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"/>
-
-                    <TextView
-                        android:id="@+id/connect"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="16dp"
-                        android:background="@drawable/bg_agent_button_gold"
-                        android:fontFamily="@font/wantedsans_bold"
-                        android:gravity="center"
-                        android:text="@string/agent_setup_action"
-                        android:textColor="@color/agent_on_gold"
-                        android:textSize="15sp"
-                        android:visibility="gone"/>
-                </LinearLayout>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </androidx.cardview.widget.CardView>
-
-        <HorizontalScrollView
-            android:id="@+id/suggestionsScroll"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:clipToPadding="false"
-            android:scrollbars="none">
+            android:background="@drawable/bg_sl_celestial"
+            android:orientation="vertical"
+            android:padding="14dp">
 
             <LinearLayout
-                android:id="@+id/suggestions"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"/>
-        </HorizontalScrollView>
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/sl_icon_20"
+                    android:layout_height="@dimen/sl_icon_20"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_sl_sparkle"
+                    app:tint="@color/sl_text_gold"/>
+
+                <TextView
+                    android:id="@+id/heroTitle"
+                    style="@style/SL.Text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/wantedsans_bold"
+                    android:letterSpacing="-0.01"
+                    android:maxLines="1"
+                    android:text="@string/agent_hero_title"
+                    android:textSize="15.5sp"/>
+
+                <!-- The model in use; sits on the header row to keep the composer compact. -->
+                <TextView
+                    android:id="@+id/model"
+                    style="@style/SL.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_agent_model_pill"
+                    android:drawablePadding="4dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/wantedsans_medium"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:maxWidth="176dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="7dp"
+                    android:textColor="@color/sl_text_2"
+                    android:textSize="12sp"
+                    app:drawableEndCompat="@drawable/ic_agent_chevron_small"
+                    app:drawableTint="@color/sl_text_3"
+                    tools:text="Claude Opus 5.5 · Anthropic"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/heroBody"
+                style="@style/SL.Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="@string/agent_hero_body"/>
+
+            <include
+                android:id="@+id/composer"
+                layout="@layout/view_agent_composer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"/>
+
+            <HorizontalScrollView
+                android:id="@+id/suggestionsScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:clipToPadding="false"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/suggestions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"/>
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/connect"
+                style="@style/SL.Btn.Primary"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp"
+                android:text="@string/agent_setup_action"
+                android:visibility="gone"/>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/runningTitle"
             style="@style/AgentSectionTitle"
             android:layout_marginStart="4dp"
             android:layout_marginTop="22dp"
-            android:text="@string/agent_section_running"
-            android:textColor="@color/text"/>
+            android:text="@string/agent_section_running"/>
 
+        <!-- Each list is one card; its rows are parted by hairlines that start at the text. -->
         <LinearLayout
             android:id="@+id/running"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_sl_card"
             android:orientation="vertical"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="14dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -172,47 +144,40 @@
                 android:layout_width="0dp"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="@string/agent_section_recent"
-                android:textColor="@color/text"/>
+                android:text="@string/agent_section_recent"/>
 
             <ImageButton
                 android:id="@+id/newChat"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                style="@style/SL.IconBtn.Ghost"
                 android:contentDescription="@string/agent_new_chat"
-                android:src="@drawable/ic_round_add_24"
-                app:tint="@color/text_sub"/>
+                android:src="@drawable/ic_sl_add"/>
 
             <ImageButton
                 android:id="@+id/settings"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                style="@style/SL.IconBtn.Ghost"
                 android:contentDescription="@string/agent_settings"
-                android:src="@drawable/ic_round_settings_24"
-                app:tint="@color/text_sub"/>
+                android:src="@drawable/ic_sl_settings"/>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/conversations"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_sl_card"
             android:orientation="vertical"/>
 
         <TextView
             android:id="@+id/empty"
+            style="@style/SL.Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_agent_surface"
-            android:fontFamily="@font/wantedsans_regular"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="28dp"
+            android:paddingVertical="30dp"
             android:text="@string/agent_no_conversations"
-            android:textColor="@color/agent_text_muted"
-            android:textSize="14sp"/>
+            android:textColor="@color/sl_text_3"
+            android:textSize="13.5sp"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

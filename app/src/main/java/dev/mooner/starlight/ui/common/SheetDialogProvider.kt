@@ -5,6 +5,7 @@ import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.TextInputLayout
@@ -16,6 +17,7 @@ import dev.mooner.starlight.databinding.ItemSheetOptionBinding
 import dev.mooner.starlight.databinding.ItemSheetPasswordBinding
 import dev.mooner.starlight.utils.peek
 import dev.mooner.starlight.utils.showConfirmDialog
+import dev.mooner.configdsl.R as SlR
 
 object SheetDialogProvider : ConfigDialogProvider {
 
@@ -25,7 +27,7 @@ object SheetDialogProvider : ConfigDialogProvider {
     override fun form(context: Context, title: String, content: View, onConfirm: () -> Unit, onDismiss: () -> Unit) {
         context.showSheet {
             this.title = title
-            icon = R.drawable.ic_round_edit_24
+            icon = SlR.drawable.ic_sl_edit
             this.content(content)
             positive(R.string.ok) { onConfirm() }
             negative(R.string.cancel)
@@ -35,17 +37,17 @@ object SheetDialogProvider : ConfigDialogProvider {
 
     override fun password(context: Context, title: String, validate: (String) -> String?, onConfirm: (String) -> Unit) {
         val binding = ItemSheetPasswordBinding.inflate(LayoutInflater.from(context))
-        binding.input.doAfterTextChanged { binding.root.error = validate(it.toString()) }
+        binding.input.doAfterTextChanged { binding.root.showError(validate(it.toString())) }
         context.showSheet {
             this.title = title
-            icon = dev.mooner.configdsl.R.drawable.ic_round_lock_24
+            icon = SlR.drawable.ic_sl_lock
             content(binding.root)
             negative(R.string.cancel)
             positive(R.string.ok, autoDismiss = false) { sheet ->
                 val password = binding.input.text.toString()
                 val error = validate(password)
                 if (error != null) {
-                    binding.root.error = error
+                    binding.root.showError(error)
                     return@positive
                 }
                 sheet.dismiss()
@@ -77,7 +79,7 @@ object SheetDialogProvider : ConfigDialogProvider {
         var result: String? = null
         context.showSheet {
             this.title = title
-            icon = R.drawable.ic_round_edit_24
+            icon = SlR.drawable.ic_sl_edit
             content(binding.root)
             negative(R.string.cancel)
             positive(R.string.ok) { result = binding.input.text.toString() }
@@ -95,7 +97,7 @@ object SheetDialogProvider : ConfigDialogProvider {
         }
         sheet = context.showSheet {
             this.title = title
-            icon = dev.mooner.configdsl.R.drawable.ic_round_format_list_bulleted_24
+            icon = SlR.drawable.ic_sl_list
             content(cards.view)
             negative(R.string.cancel)
             positive(R.string.ok) { result = current }
@@ -113,13 +115,19 @@ object SheetDialogProvider : ConfigDialogProvider {
         }
         context.showSheet {
             this.title = title
-            icon = dev.mooner.configdsl.R.drawable.ic_round_format_list_bulleted_24
+            icon = SlR.drawable.ic_sl_list
             content(cards.view)
             negative(R.string.cancel)
             positive(R.string.ok) { result = checked.sorted().toSet() }
             onDismiss { onResult(result) }
         }
     }
+}
+
+/** Shows [message] as why the value of the field is refused, with the field itself taking the danger surface. */
+private fun TextInputLayout.showError(message: String?) {
+    error = message
+    setBoxBackgroundColor(ContextCompat.getColor(context, if (message == null) SlR.color.sl_fill_1 else SlR.color.sl_danger_soft))
 }
 
 private class OptionCards(

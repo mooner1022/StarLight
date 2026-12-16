@@ -69,6 +69,8 @@
     <string name="agent_thinking">Reasoning</string>
     <string name="agent_tool_arguments">Input</string>
     <string name="agent_tool_output">Output</string>
+    <string name="agent_step_show_all">Show all</string>
+    <string name="agent_step_cut">This is long, so only its beginning is shown.</string>
     <string name="agent_approval_title">Allow this?</string>
     <string name="agent_allow">Allow</string>
     <string name="agent_deny">Deny</string>
@@ -218,6 +220,7 @@
     <string name="agent_tool_delete_file">Delete a file</string>
     <string name="agent_tool_compile">Compiled</string>
     <string name="agent_tool_set_events">Changed events</string>
+    <string name="agent_tool_set_icon">Changed an icon</string>
     <string name="agent_tool_create_project">Created a project</string>
     <string name="agent_tool_set_enabled">Turn a project on/off</string>
     <string name="agent_tool_delete_project">Delete a project</string>
@@ -348,4 +351,8 @@
     <string name="agent_docs_no_docs">No docs</string>
     <string name="agent_docs_copy">Copy</string>
     <string name="agent_docs_source_plugin">%1$s (%2$s)</string>
+
+    <!-- The time the step going on now has taken, at the end of the chat's working line -->
+    <string name="agent_elapsed_seconds">· %d s</string>
+    <string name="agent_elapsed_minutes">· %1$d min %2$d s</string>
 </resources>

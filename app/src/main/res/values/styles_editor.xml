@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The file tree's tabs in the editor's side drawer: Files, Logs, Problems. -->
+    <style name="EditorDrawerTab" parent="TextAppearance.MaterialComponents.Button">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- A key cap in the bar under the editor. The bar builds them in code, which gives each its colors. -->
+    <style name="EditorHotKey">
+        <item name="android:fontFamily">@font/maple_mono_nl_regular</item>
+        <item name="android:textSize">11.5sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minWidth">34dp</item>
+        <item name="android:minHeight">28dp</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+</resources>

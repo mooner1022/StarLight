@@ -6,9 +6,22 @@
 
 package dev.mooner.starlight.ui.logs
 
+import androidx.annotation.ColorRes
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
 import java.util.regex.Pattern
+import dev.mooner.configdsl.R as SlR
+
+/** The ink of a level in the Logs tab: its tag in a card, its bar in a line of text, the dot of its filter chip. */
+@ColorRes
+internal fun LogType.colorRes(): Int = when (this) {
+    LogType.INFO     -> SlR.color.sl_log_info
+    LogType.DEBUG    -> SlR.color.sl_log_debug
+    LogType.WARN     -> SlR.color.sl_log_warn
+    LogType.ERROR    -> SlR.color.sl_log_error
+    LogType.CRITICAL -> SlR.color.sl_danger
+    LogType.VERBOSE  -> SlR.color.sl_log_verbose
+}
 
 /**
  * Which logs the Logs tab shows: the ones of [types], with a tag that has one of [tags] in it, whose message has

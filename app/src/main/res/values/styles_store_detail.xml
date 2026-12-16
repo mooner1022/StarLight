@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A group of rows on a plugin's page: one L1 card whose rows carry their own padding. -->
+    <style name="StoreDetailGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_store_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <!-- A version in the header: a gold pill set in the figure face. -->
+    <style name="StoreDetailVersionPill" parent="SL.Pill.Gold">
+        <item name="android:fontFamily">@font/maple_mono_nl_regular</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+</resources>

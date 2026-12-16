@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.provider.ProviderKind
 
@@ -58,11 +59,12 @@ internal object ProviderBrand {
     @ColorInt
     fun wash(context: Context, kind: ProviderKind): Int =
         ColorUtils.compositeColors(ColorUtils.setAlphaComponent(color(context, kind), 0x24),
-            ContextCompat.getColor(context, R.color.agent_surface))
+            ContextCompat.getColor(context, SlR.color.sl_surface))
 
-    /** A circle in the provider's [wash], behind its logo. */
+    /** A box with the corners of an entity's icon, in the provider's [wash], behind its logo. */
     fun badge(context: Context, kind: ProviderKind): Drawable = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = context.resources.getDimension(SlR.dimen.sl_entity_icon_radius)
         setColor(wash(context, kind))
     }
 }

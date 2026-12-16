@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  StarLight design language v2.2 (docs/design-language.html), by day: warm stone neutrals and champagne gold.
+  The app and ConfigDSL share these; the older color names in both modules point here.
+  Layers: L0 canvas (the page) > L1 surface (cards) > L2 fill_1 (what sits in a card) > L3 fill_2 (pressed, tracks).
+  A bottom sheet is itself L1, so the groups in it are L2.
+  The canvas is a step deeper than the document's (#F2F2EE), so that a card stands off the page; the fills are the
+  document's, since a deeper fill read as a hole in a sheet. The hairline is a step deeper too (#E8E8E4).
+-->
+<resources>
+    <color name="sl_canvas">#EEEEE9</color>
+    <color name="sl_surface">#FFFFFF</color>
+    <color name="sl_fill_1">#F4F4F1</color>
+    <color name="sl_fill_2">#EAEAE6</color>
+    <!-- A neutral button or track in a card: a step deeper than L2, so that it reads as something to press and a
+         group of rows does not. -->
+    <color name="sl_control">#F0F0EC</color>
+    <color name="sl_fill_3">#D7D7D2</color>
+    <color name="sl_elevated">#FFFFFF</color>
+    <color name="sl_nav">#E0EEEEE9</color>
+    <color name="sl_scrim">#80000000</color>
+
+    <!-- Hairlines between rows, the edge of a raised surface, and the gold edge of a card by night. -->
+    <color name="sl_line">#E5E5E0</color>
+    <color name="sl_ring">#1A14161A</color>
+    <!-- A control that sits on the canvas itself, not in a card. L2 is made to read on a card, not on the page, so
+         such a control is the surface in a ring by day and L2 in a ring by night. -->
+    <color name="sl_on_canvas_fill">@color/sl_surface</color>
+    <color name="sl_on_canvas_stroke">@color/sl_ring</color>
+    <color name="sl_border_gold">#57AD977A</color>
+    <!-- A card's outline: the ring by day. By night a card has none: its step up from the canvas carries it. -->
+    <color name="sl_card_stroke">@color/sl_ring</color>
+
+    <!-- Ink, all at least 4.5:1 on white. -->
+    <color name="sl_text_1">#16181C</color>
+    <color name="sl_text_2">#5A5F67</color>
+    <color name="sl_text_3">#696E76</color>
+    <color name="sl_text_gold">#855F2A</color>
+    <color name="sl_on_gold">#261E13</color>
+
+    <color name="sl_gold_primary">#DFC199</color>
+    <color name="sl_gold_deep">#AD977A</color>
+    <color name="sl_gold_bright">#F4E1BC</color>
+    <color name="sl_gold_soft">#F3EAE0</color>
+    <color name="sl_gold_soft_hover">#EBDCC9</color>
+
+    <!-- Status. The plain name is for text and icons, _dot for a dot or a fill, _soft for the surface under them. -->
+    <color name="sl_ok">#1F7A4F</color>
+    <color name="sl_ok_dot">#38B874</color>
+    <color name="sl_ok_soft">#1C1F7A4F</color>
+    <color name="sl_attn">#935700</color>
+    <color name="sl_attn_dot">#E09B00</color>
+    <color name="sl_attn_soft">#FFF3D9</color>
+    <color name="sl_attn_line">#47E09B00</color>
+    <color name="sl_danger">#C5282D</color>
+    <color name="sl_danger_dot">#E5484D</color>
+    <color name="sl_danger_soft">#1AC5282D</color>
+    <color name="sl_info">#287EA6</color>
+    <color name="sl_info_dot">#3B9EC9</color>
+    <color name="sl_info_soft">#1C287EA6</color>
+
+    <color name="sl_log_info">#1F7A4F</color>
+    <color name="sl_log_debug">#8A5886</color>
+    <color name="sl_log_warn">#935700</color>
+    <color name="sl_log_error">#C5282D</color>
+    <color name="sl_log_verbose">#1B7E8C</color>
+
+    <color name="sl_switch_off">#D7D7D2</color>
+    <color name="sl_switch_on">#C6A476</color>
+    <color name="sl_switch_thumb">#FFFFFF</color>
+
+    <color name="sl_ripple_gold">#1FAD977A</color>
+    <color name="sl_ripple_surface">#1416181C</color>
+
+    <!-- The warm celestial card (AI, the store's featured plugin): a faint glow in its top end corner. -->
+    <color name="sl_celestial_start">#FFFFFF</color>
+    <color name="sl_celestial_end">#FBF8F3</color>
+    <color name="sl_celestial_glow">#2EF59193</color>
+    <color name="sl_celestial_glow_mid">#26DFC199</color>
+
+    <!-- Code is on a dark surface in both themes. -->
+    <color name="sl_code_bg">#191A1E</color>
+    <color name="sl_code_text">#E7E5EE</color>
+
+    <!-- The brand sparkle in front of a title. -->
+    <color name="sl_sparkle">@color/sl_gold_deep</color>
+</resources>

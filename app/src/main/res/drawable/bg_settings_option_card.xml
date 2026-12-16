@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A choice card: L2 until it is the selected one, then the soft gold surface with its gold hairline. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/bg_sl_gold_soft_md"/>
+    <item android:drawable="@drawable/bg_sl_fill_md"/>
+</selector>

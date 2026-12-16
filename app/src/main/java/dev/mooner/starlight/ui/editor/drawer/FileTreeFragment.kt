@@ -67,6 +67,8 @@ class FileTreeFragment : Fragment() {
         binding.rvFileTree.apply {
             adapter = treeAdapter
             itemAnimator = null
+            // The tree scrolls inside its rounded panel and is cut at the panel's edge.
+            (this.parent as View).clipToOutline = true
         }
 
         binding.buttonNewFile.setOnClickListener {

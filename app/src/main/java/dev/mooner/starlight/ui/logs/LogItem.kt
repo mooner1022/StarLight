@@ -10,16 +10,15 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.mikepenz.fastadapter.binding.AbstractBindingItem
 import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.starlight.ID_VIEW_ITEM_LOG
-import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.CardLogBinding
 import dev.mooner.starlight.plugincore.logger.LogData
-import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.utils.peek
 import java.text.SimpleDateFormat
 import java.util.*
@@ -45,24 +44,16 @@ class LogItem: AbstractBindingItem<CardLogBinding>() {
         val context = binding.root.context
 
         binding.setViewByType(viewType)
-        val color = when(data.type) {
-            LogType.INFO     -> R.color.log_info
-            LogType.DEBUG    -> R.color.log_debug
-            LogType.WARN     -> R.color.log_warn
-            LogType.ERROR    -> R.color.log_error
-            LogType.CRITICAL -> R.color.log_critical
-            LogType.VERBOSE  -> R.color.log_verbose
-        }.let(context::getColor)
+        val color = context.getColor(data.type.colorRes())
         when(viewType) {
             ViewType.NORMAL -> {
-                //binding.logInfoColor.setCardBackgroundColor(context.getColor(color))
                 binding.logTitleText.setTextColor(color)
                 binding.logTitleText.text = data.tag ?: data.type.name
                 binding.logContentText.text = data.message
                 binding.logTimeStampText.text = formatDate(data.millis)
             }
             ViewType.TEXT -> {
-                binding.textModeStateIndicator.setBackgroundColor(color)
+                binding.textModeStateIndicator.backgroundTintList = ColorStateList.valueOf(color)
                 binding.textModeMessage.text = data.toSimpleString()
             }
         }

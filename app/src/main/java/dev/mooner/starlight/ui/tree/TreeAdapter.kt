@@ -136,7 +136,6 @@ abstract class TreeAdapter <T> (
     }
 
     companion object {
-        private const val INDENT_DP = 16
         private const val BASE_PADDING_DP = 4
     }
 
@@ -148,10 +147,13 @@ abstract class TreeAdapter <T> (
         val icon: ImageView  = binding.imageViewIcon
         val name: TextView   = binding.textViewLabel
         val meta: TextView   = binding.textViewMeta
+        /** Shown over a file whose tab has changes that aren't saved. */
+        val dirtyDot: View   = binding.dirtyDot
 
         fun <T> setIndent(node: Node<T>) {
+            val step = binding.root.resources.getDimensionPixelSize(dev.mooner.configdsl.R.dimen.sl_tree_indent_step)
             binding.root.apply {
-                setPadding(dp(BASE_PADDING_DP + node.depth * INDENT_DP), paddingTop, paddingRight, paddingBottom)
+                setPadding(dp(BASE_PADDING_DP) + node.depth * step, paddingTop, paddingRight, paddingBottom)
             }
         }
     }

@@ -2,6 +2,7 @@ package dev.mooner.starlight.ui.widget
 
 import androidx.lifecycle.Lifecycle
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
@@ -36,22 +37,22 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
     }
 
     content {
-        val binding = panel(R.drawable.ic_round_error_outline_24, R.string.widget_errors)
+        val binding = panel(SlR.drawable.ic_sl_warning, R.string.widget_errors)
         val includeWarnings = settings.boolean(SETTING_INCLUDE_WARNINGS)
         binding.root.setClickAction { it.context.showLogsDialog() }
 
         fun render() {
             val errors = LogStats.errorCount
             val warnings = LogStats.warningCount
-            val colorRes = when {
-                errors > 0   -> R.color.status_error
-                warnings > 0 -> R.color.status_warning
-                else         -> R.color.status_ok
+            val tone = when {
+                errors > 0   -> Tone.ERROR
+                warnings > 0 -> Tone.WARN
+                else         -> Tone.OK
             }
             binding.setSummary(translate {
                 Locale.ENGLISH { "Errors $errors · Warnings $warnings" }
                 Locale.KOREAN  { "오류 $errors · 경고 $warnings" }
-            }, colorRes)
+            }, tone)
             if (isCompact)
                 return
 
@@ -67,10 +68,12 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
                 createRow(
                     title = "${project.info.name}: ${log.message.lineSequence().first()}",
                     value = TimeUtils.formatMillis(log.millis, "HH:mm"),
-                    valueColorRes = R.color.text_sub,
-                    icon = R.drawable.ic_round_error_outline_24,
-                    iconTintRes = if (log.isError) R.color.status_error else R.color.status_warning,
+                    tone = Tone.MUTED,
+                    icon = SlR.drawable.ic_sl_warning,
+                    iconTint = if (log.isError) Tone.ERROR.ink else Tone.WARN.ink,
+                    titleColor = SlR.color.sl_text_1,
                     fill = false,
+                    mono = true,
                 )
             })
         }

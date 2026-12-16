@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The chat area and its bubbles; a bubble color the user picks replaces these and gets its own text color. -->
-    <color name="debugroom_chat_bg">@color/cardview</color>
+    <!-- The room keeps the design it had before the app-wide restyle, so it holds its own copies of the
+         colors it took from the app then and does not follow the tokens. -->
+    <color name="debugroom_page_bg">#EDEDF1</color>
+    <color name="debugroom_card">#FFFFFF</color>
+    <color name="debugroom_ink">#4C4C4C</color>
+    <color name="debugroom_gold">#DFC199</color>
+    <color name="debugroom_gold_dark">#AD977A</color>
+    <color name="debugroom_chat_bg">@color/debugroom_card</color>
     <color name="debugroom_bubble_self">@color/store_gold</color>
     <color name="debugroom_bubble_bot">#ECECF0</color>
     <color name="debugroom_text_dark">#2E2833</color>

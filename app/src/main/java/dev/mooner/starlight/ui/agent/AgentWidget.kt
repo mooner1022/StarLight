@@ -7,6 +7,7 @@ import dev.mooner.starlight.agent.runtime.AgentNotifier
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.widget.widget
 import dev.mooner.starlight.plugincore.widget.x
+import dev.mooner.starlight.ui.widget.Tone
 import dev.mooner.starlight.ui.widget.createRow
 import dev.mooner.starlight.ui.widget.isCompact
 import dev.mooner.starlight.ui.widget.panel
@@ -14,6 +15,8 @@ import dev.mooner.starlight.ui.widget.rowCapacity
 import dev.mooner.starlight.ui.widget.setClickAction
 import dev.mooner.starlight.ui.widget.setContent
 import dev.mooner.starlight.ui.widget.setSummary
+import dev.mooner.starlight.ui.widget.setTileClickAction
+import dev.mooner.configdsl.R as SlR
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -29,7 +32,7 @@ val AgentWidget = widget(WIDGET_AGENT) {
     span(default = 4 x 2, min = 2 x 1, max = 8 x 4)
 
     content {
-        val binding = panel(R.drawable.ic_agent_sparkle, R.string.agent_widget)
+        val binding = panel(SlR.drawable.ic_sl_sparkle, R.string.agent_widget)
         val hub = AgentHub.get(context)
 
         repeatWhile(Lifecycle.State.STARTED) {
@@ -39,9 +42,9 @@ val AgentWidget = widget(WIDGET_AGENT) {
             combine(hub.store.summaries, phases) { summaries, live -> summaries to live }.collect { (summaries, live) ->
                 val running = summaries.filter { it.id in live }
                 if (running.isNotEmpty())
-                    binding.setSummary(context.getString(R.string.agent_widget_running, running.size), R.color.agent_meteor)
+                    binding.setSummary(context.getString(R.string.agent_widget_running, running.size), Tone.INFO)
                 else
-                    binding.setSummary(context.getString(R.string.agent_widget_idle), R.color.text_gold)
+                    binding.setSummary(context.getString(R.string.agent_widget_idle), Tone.GOLD, pill = false)
                 val target = running.firstOrNull()?.id
                 binding.root.setClickAction { view -> view.context.startActivity(AgentChatActivity.intent(view.context, target)) }
                 if (isCompact)
@@ -52,10 +55,12 @@ val AgentWidget = widget(WIDGET_AGENT) {
                     createRow(
                         title = item.title,
                         value = run?.let { AgentNotifier.phaseText(context, it) } ?: AgentUi.relativeTime(context, item.updatedAt),
-                        valueColorRes = if (run != null) R.color.agent_meteor else R.color.text_sub,
+                        tone = if (run != null) Tone.INFO else Tone.MUTED,
+                        titleColor = SlR.color.sl_text_1,
                         fill = false,
+                        pill = run != null,
                     ).apply {
-                        setClickAction { view -> view.context.startActivity(AgentChatActivity.intent(view.context, item.id)) }
+                        setTileClickAction { view -> view.context.startActivity(AgentChatActivity.intent(view.context, item.id)) }
                     }
                 })
             }

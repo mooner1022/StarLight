@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The card hairline over the first row of a card: top and both sides. The shape is pushed past the bottom edge, where
+  the view clips it, so the line along its bottom is out of sight.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="-2dp">
+        <shape android:shape="rectangle">
+            <corners
+                android:topLeftRadius="@dimen/sl_radius_md"
+                android:topRightRadius="@dimen/sl_radius_md"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
+        </shape>
+    </item>
+</layer-list>

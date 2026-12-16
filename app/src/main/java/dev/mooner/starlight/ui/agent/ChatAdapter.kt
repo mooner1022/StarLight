@@ -8,6 +8,7 @@ import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.TextView
@@ -16,19 +17,20 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.graphics.toColorInt
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
+import coil.dispose
 import coil.load
 import coil.transform.RoundedCornersTransformation
 import com.google.android.material.card.MaterialCardView
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.agent.AgentHub
-import dev.mooner.starlight.agent.model.AgentJson
 import dev.mooner.starlight.agent.model.Approval
 import dev.mooner.starlight.agent.model.AttachmentKind
 import dev.mooner.starlight.agent.model.Card
@@ -65,10 +67,9 @@ import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.ui.debugroom.DebugRoomActivity
 import dev.mooner.starlight.ui.editor.DefaultEditorActivity
 import dev.mooner.starlight.ui.projects.config.ProjectConfigActivity
+import dev.mooner.starlight.ui.projects.loadProjectIcon
 import dev.mooner.starlight.utils.startActivityWithExtra
 import io.noties.markwon.Markwon
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import java.io.File
 
 /** One line of the chat. */
@@ -96,7 +97,8 @@ sealed class ChatRow(val key: String) {
     /** A message the user sent during a run, waiting for the agent to read it. */
     data class Queued(val index: Int, val text: String) : ChatRow("queued:$index")
     data class Usage(val id: String, val usage: TurnUsage) : ChatRow(id)
-    data class Live(val run: LiveRun) : ChatRow("live")
+    /** The run in progress; [since] is when its last finished step was saved, which the step going on now is timed from. */
+    data class Live(val run: LiveRun, val since: Long = 0L) : ChatRow("live")
 }
 
 /** Turns a conversation, and the run in progress, into chat rows. */
@@ -180,7 +182,7 @@ internal object ChatRows {
         }
         if (live != null) {
             rows += collapse(run, expandedGroups)
-            rows += ChatRow.Live(live)
+            rows += ChatRow.Live(live, conversation.messages.lastOrNull()?.createdAt ?: 0L)
         } else
             closeRun(conversation.messages.size)
         hub.runtime.queued(conversation.id).forEachIndexed { index, queued ->
@@ -245,6 +247,43 @@ class ChatAdapter(
     private val hub = AgentHub.get(context)
     private val renderer = MarkdownRenderer(context, markwon)
     private val expanded = hashSetOf<String>()
+    /** When a run began while this chat was showing, or 0 for one that was already going on when it opened. */
+    private var liveSeenAt = 0L
+    private var hadLive = false
+    private var submitted = false
+    private var list: RecyclerView? = null
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        list = recyclerView
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        list = null
+    }
+
+    /** Whether the row at [position] is a step of the activity timeline, which [ActivityRail] joins to its neighbors. */
+    internal fun isStep(position: Int): Boolean = when (currentList.getOrNull(position)) {
+        is ChatRow.Tool, is ChatRow.Thinking -> true
+        else                                 -> false
+    }
+
+    override fun submitList(list: List<ChatRow>?) {
+        trackLive(list)
+        super.submitList(list)
+    }
+
+    override fun submitList(list: List<ChatRow>?, commitCallback: Runnable?) {
+        trackLive(list)
+        super.submitList(list, commitCallback)
+    }
+
+    private fun trackLive(list: List<ChatRow>?) {
+        val hasLive = list?.lastOrNull { it is ChatRow.Live } != null
+        if (hasLive && !hadLive)
+            liveSeenAt = if (submitted) System.currentTimeMillis() else 0L
+        hadLive = hasLive
+        submitted = true
+    }
 
     class Holder(val binding: ViewBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -283,7 +322,9 @@ class ChatAdapter(
             TYPE_QUEUED -> ItemAgentQueuedBinding.inflate(inflater, parent, false)
             TYPE_NOTICE   -> ItemAgentNoticeBinding.inflate(inflater, parent, false)
             TYPE_USAGE    -> ItemAgentUsageBinding.inflate(inflater, parent, false)
-            else          -> ItemAgentLiveBinding.inflate(inflater, parent, false)
+            else          -> ItemAgentLiveBinding.inflate(inflater, parent, false).also {
+                it.elapsed.tag = ElapsedTicker(it.elapsed) { millis -> AgentUi.elapsed(context, millis) }
+            }
         }
         return Holder(binding)
     }
@@ -315,10 +356,11 @@ class ChatAdapter(
             binding.contexts.addView(TextView(context).apply {
                 text = "✦ " + if (label == Part.Context.NO_PROJECT) context.getString(R.string.agent_context_no_project) else label
                 setBackgroundResource(R.drawable.bg_agent_chip)
-                setTextColor(ContextCompat.getColor(context, R.color.agent_accent))
+                setTextColor(ContextCompat.getColor(context, SlR.color.sl_text_gold))
                 textSize = 12f
                 typeface = ResourcesCompat.getFont(context, R.font.wantedsans_medium)
-                setPadding(AgentUi.dp(context, 10), AgentUi.dp(context, 4), AgentUi.dp(context, 10), AgentUi.dp(context, 4))
+                includeFontPadding = false
+                setPadding(AgentUi.dp(context, 10), AgentUi.dp(context, 5), AgentUi.dp(context, 10), AgentUi.dp(context, 5))
             })
         binding.attachments.removeAllViews()
         binding.attachments.isVisible = row.attachments.isNotEmpty()
@@ -339,7 +381,7 @@ class ChatAdapter(
                 val chip = ItemAgentAttachmentChipBinding.inflate(LayoutInflater.from(context), binding.attachments, false)
                 chip.name.text = attachment.name
                 chip.remove.isVisible = false
-                chip.thumb.setImageResource(R.drawable.ic_round_article_24)
+                chip.thumb.setImageResource(SlR.drawable.ic_sl_file_text)
                 binding.attachments.addView(chip.root)
             }
         }
@@ -354,29 +396,34 @@ class ChatAdapter(
 
     private fun bindThinking(binding: ItemAgentThinkingBinding, row: ChatRow.Thinking) {
         val isExpanded = row.key in expanded
-        binding.text.text = row.text
-        binding.text.isVisible = isExpanded
-        binding.chevron.rotation = if (isExpanded) 180f else 0f
-        binding.header.setOnClickListener {
-            if (!expanded.add(row.key))
-                expanded.remove(row.key)
-            notifyItemChanged(currentList.indexOf(row))
+        binding.details.isVisible = isExpanded
+        binding.chevron.rotation = if (isExpanded) 90f else 0f
+        if (isExpanded) {
+            showMore(binding.more.root, StepDetails.fillThinking(binding.text, row.text), binding.text)
+            binding.more.root.setOnClickListener { StepDetails.showThinking(context, row.text) }
         }
+        binding.header.setOnClickListener { toggle(row.key) }
     }
 
     private fun bindTool(binding: ItemAgentToolBinding, row: ChatRow.Tool) {
         val call = row.call
         val result = row.result
-        binding.icon.setImageResource(ToolLabels.icon(call.name))
         binding.label.text = ToolLabels.label(context, call.name)
         binding.detail.text = result?.summary ?: ToolLabels.target(call.arguments)
+        // A step that went through is quiet; one that was refused or failed says so in its dot and its mark.
         val (statusIcon, statusColor) = when {
-            call.approval == Approval.DENIED -> R.drawable.ic_agent_close to R.color.agent_dusk
+            call.approval == Approval.DENIED -> SlR.drawable.ic_sl_close to SlR.color.sl_attn
             result == null                   -> null to null
-            result.isError                   -> R.drawable.ic_agent_close to R.color.agent_error
-            else                             -> R.drawable.ic_agent_check to R.color.agent_ok
+            result.isError                   -> SlR.drawable.ic_sl_close to SlR.color.sl_danger
+            else                             -> SlR.drawable.ic_sl_check to SlR.color.sl_text_3
         }
-        // Only the call running now spins; calls still to run, or cut off by a stop or a crash, show no status.
+        binding.dot.backgroundTintList = ContextCompat.getColorStateList(context, when {
+            row.running                      -> SlR.color.sl_gold_primary
+            call.approval == Approval.DENIED -> SlR.color.sl_attn_dot
+            result?.isError == true          -> SlR.color.sl_danger_dot
+            else                             -> SlR.color.sl_fill_3
+        })
+        // Only the call running now pulses; calls still to run, or cut off by a stop or a crash, show no status.
         binding.progress.isVisible = row.running
         binding.status.isVisible = statusIcon != null
         if (statusIcon != null && statusColor != null) {
@@ -386,29 +433,66 @@ class ChatAdapter(
         val isExpanded = row.key in expanded
         binding.details.isVisible = isExpanded
         if (isExpanded) {
-            // What the call changed says more than its arguments, which hold the whole file for a write.
-            val diff = result?.diff
-            binding.diffLabel.isVisible = diff != null
-            binding.diffScroll.isVisible = diff != null
-            binding.argumentsLabel.isVisible = diff == null
-            binding.arguments.isVisible = diff == null
-            if (diff != null)
-                binding.diff.text = DiffText.render(context, diff)
-            binding.arguments.text = prettyArguments(call.arguments).take(MAX_DETAIL)
-            binding.outputLabel.isVisible = result != null
-            binding.output.isVisible = result != null
-            binding.output.text = result?.output?.take(MAX_DETAIL)
+            val blocks = binding.blocks
+            showMore(binding.more.root, StepDetails.fill(blocks, call, result, preview = true), blocks.arguments, blocks.output)
+            binding.more.root.setOnClickListener { StepDetails.show(context, call, result) }
         }
-        binding.row.setOnClickListener {
-            if (!expanded.add(row.key))
-                expanded.remove(row.key)
-            notifyItemChanged(currentList.indexOf(row))
+        binding.row.setOnClickListener { toggle(row.key) }
+    }
+
+    /**
+     * Opens or folds the step [key]. The list holds on to its end, so a step opens upward; when that takes the line
+     * that folds it again past the top, the list is moved to bring the line back.
+     */
+    private fun toggle(key: String) {
+        if (!expanded.add(key))
+            expanded.remove(key)
+        val position = currentList.indexOfFirst { it.key == key }
+        if (position < 0)
+            return
+        notifyItemChanged(position)
+        val list = list ?: return
+        list.doOnPreDraw {
+            val step = list.layoutManager?.findViewByPosition(position) ?: return@doOnPreDraw
+            val above = list.paddingTop - step.top
+            if (above > 0)
+                list.scrollBy(0, -above)
         }
+    }
+
+    /**
+     * Shows [more], which opens all of a step, under one whose [texts] hold more than they show. Lines past the ones
+     * shown are [known] before a layout; a long line that wraps past them is only seen in one. Until then [more] keeps
+     * its place, so that a step only gets shorter after it is laid out, and the frame that would show the gap isn't drawn.
+     */
+    private fun showMore(more: View, known: Boolean, vararg texts: TextView) {
+        more.visibility = if (known) View.VISIBLE else View.INVISIBLE
+        // The row may be bound again before it is drawn: only the latest binding decides.
+        val binding = Any()
+        more.tag = binding
+        if (known)
+            return
+        // The list stays in the window while its rows come and go, so its observer is the one to listen on and leave.
+        val host: View = list ?: more
+        val observer = host.viewTreeObserver
+        observer.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            private var done = false
+
+            override fun onPreDraw(): Boolean {
+                (if (observer.isAlive) observer else host.viewTreeObserver).removeOnPreDrawListener(this)
+                if (done || more.tag !== binding)
+                    return true
+                done = true
+                val clamped = texts.any { it.isVisible && it.maxLines in 1 until it.lineCount }
+                more.visibility = if (clamped) View.VISIBLE else View.GONE
+                return clamped
+            }
+        })
     }
 
     private fun bindGroup(binding: ItemAgentToolGroupBinding, row: ChatRow.ToolGroup) {
         binding.label.text = context.resources.getQuantityString(R.plurals.agent_tools_used, row.count, row.count)
-        binding.chevron.rotation = if (row.expanded) 180f else 0f
+        binding.chevron.rotation = if (row.expanded) 90f else 0f
         binding.header.setOnClickListener { actions.onToggleGroup(row.id) }
     }
 
@@ -423,7 +507,7 @@ class ChatAdapter(
         binding.caption.isVisible = !card.caption.isNullOrBlank()
         binding.caption.text = card.caption
         val isImage = card.mimeType?.startsWith("image/") == true
-        binding.icon.setImageResource(if (isImage) R.drawable.ic_agent_image else R.drawable.ic_round_article_24)
+        binding.icon.setImageResource(FilePreview.iconOf(card, if (isImage) FilePreview.Kind.IMAGE else FilePreview.Kind.TEXT))
         binding.extension.text = card.name.substringAfterLast('.', "").take(4).uppercase()
         binding.extension.isVisible = !isImage && binding.extension.text.isNotEmpty()
         binding.thumb.isVisible = isImage && file != null
@@ -455,25 +539,21 @@ class ChatAdapter(
         if (project == null) {
             binding.meta.setText(R.string.agent_card_project_missing)
             binding.status.isVisible = false
-            binding.icon.setImageResource(R.drawable.ic_round_projects_24)
-            binding.icon.imageTintList = ContextCompat.getColorStateList(context, R.color.agent_accent)
+            binding.icon.dispose()
+            binding.iconBox.backgroundTintList = null
+            binding.icon.setImageResource(SlR.drawable.ic_sl_projects)
+            binding.icon.imageTintList = ContextCompat.getColorStateList(context, SlR.color.sl_text_gold)
         } else {
             val (statusText, statusColor) = when {
-                !project.isCompiled    -> R.string.project_status_not_compiled to R.color.orange
-                project.info.isEnabled -> R.string.project_status_running to R.color.card_enabled
-                else                   -> R.string.project_status_off to R.color.text_sub
+                !project.isCompiled    -> R.string.project_status_not_compiled to SlR.color.sl_attn_dot
+                project.info.isEnabled -> R.string.project_status_running to SlR.color.sl_ok_dot
+                else                   -> R.string.project_status_off to SlR.color.sl_fill_3
             }
             val language = runCatching { project.getLanguage() }.getOrNull()
             binding.meta.text = listOfNotNull(language?.name, context.getString(statusText)).joinToString(" · ")
             binding.status.isVisible = true
             binding.status.backgroundTintList = ContextCompat.getColorStateList(context, statusColor)
-            val icon: Any? = when (language?.id) {
-                null       -> null
-                "JS_RHINO" -> R.drawable.ic_js
-                else       -> language.getIconFileOrNull()
-            }
-            binding.icon.imageTintList = if (icon == null) ContextCompat.getColorStateList(context, R.color.agent_accent) else null
-            binding.icon.load(icon ?: R.drawable.ic_round_projects_24)
+            binding.icon.loadProjectIcon(project.info, box = binding.iconBox)
         }
         fun withProject(block: (Project) -> Unit) {
             val current = Session.projectManager.getProjectByName(name)
@@ -511,7 +591,6 @@ class ChatAdapter(
     }
 
     private fun bindApproval(binding: ItemAgentApprovalBinding, row: ChatRow.ApprovalRequest) {
-        binding.icon.setImageResource(ToolLabels.icon(row.call.name))
         binding.description.text = row.description
         val preview = row.preview
         binding.previewScroll.isVisible = preview != null
@@ -609,7 +688,7 @@ class ChatAdapter(
         fun updateNext() {
             val ready = state.answer(item, index) != null
             binding.next.isEnabled = ready
-            binding.next.alpha = if (ready) 1f else 0.4f
+            binding.next.alpha = if (ready) 1f else 0.38f
         }
         val watcher = binding.custom.doAfterTextChanged {
             state.written[index] = it?.toString().orEmpty()
@@ -640,15 +719,17 @@ class ChatAdapter(
         binding.stop.setOnClickListener { actions.onStop() }
     }
 
-    /** The selection look of the app's option sheets: a gold outline and tint when picked. */
+    /** A picked option: the soft gold surface in a gold hairline, its label in gold. */
     private fun MaterialCardView.highlight(selected: Boolean) {
+        findViewById<TextView>(R.id.label)
+            ?.setTextColor(context.getColor(if (selected) SlR.color.sl_text_gold else SlR.color.sl_text_1))
         if (selected) {
-            strokeWidth = AgentUi.dp(context, 2)
-            strokeColor = context.getColor(R.color.main_bright)
-            setCardBackgroundColor(SELECTED_OPTION_COLOR.toColorInt())
+            strokeWidth = AgentUi.dp(context, 1)
+            strokeColor = context.getColor(SlR.color.sl_border_gold)
+            setCardBackgroundColor(context.getColor(SlR.color.sl_gold_soft))
         } else {
             strokeWidth = 0
-            setCardBackgroundColor(context.getColor(dev.mooner.configdsl.R.color.background_selection_card))
+            setCardBackgroundColor(context.getColor(SlR.color.sl_fill_1))
         }
     }
 
@@ -656,27 +737,60 @@ class ChatAdapter(
         val isError = row.kind == NoticeKind.ERROR || row.kind == NoticeKind.REFUSAL
         binding.text.text = row.text
         binding.text.setBackgroundResource(if (isError) R.drawable.bg_agent_notice_error else R.drawable.bg_agent_notice)
-        binding.text.setTextColor(ContextCompat.getColor(context, if (isError) R.color.agent_error else R.color.agent_text_muted))
+        binding.text.setTextColor(ContextCompat.getColor(context, if (isError) SlR.color.sl_danger else SlR.color.sl_text_2))
     }
 
     private fun bindLive(binding: ItemAgentLiveBinding, row: ChatRow.Live) {
         val run = row.run
-        binding.phase.text = run.error?.takeIf { run.phase == LiveRun.Phase.RETRYING }
-            ?.let { "${AgentNotifier.phaseText(context, run)}\n$it" }
-            ?: AgentNotifier.phaseText(context, run)
+        // The line reads "doing this · 4s": the dots that end a phase's name would sit before the time.
+        val phase = AgentNotifier.phaseText(context, run).trimEnd('…', '.', ' ')
+        binding.phase.text = run.error?.takeIf { run.phase == LiveRun.Phase.RETRYING }?.let { "$phase\n$it" } ?: phase
+        // Waiting on the user isn't work to time.
+        val waitsOnUser = run.phase == LiveRun.Phase.APPROVAL || run.phase == LiveRun.Phase.QUESTION
+        binding.elapsed.isVisible = !waitsOnUser
+        (binding.elapsed.tag as? ElapsedTicker)?.since = maxOf(row.since, liveSeenAt)
         binding.thinking.isVisible = run.text.isEmpty() && run.thinking.isNotBlank()
         binding.thinking.text = run.thinking.takeLast(400).trim()
         binding.content.isVisible = run.text.isNotEmpty()
         if (run.text.isNotEmpty())
             renderer.render(binding.content, run.text)
-        // A slow twinkle while the run goes on, started once per view.
-        if (binding.spark.tag == null)
-            binding.spark.tag = android.animation.ObjectAnimator.ofFloat(binding.spark, View.ALPHA, 1f, 0.3f).apply {
-                duration = 900
-                repeatCount = android.animation.ValueAnimator.INFINITE
-                repeatMode = android.animation.ValueAnimator.REVERSE
-                start()
+    }
+
+    /** Keeps a "· 4s" label counting from [since] for as long as its view is on screen. */
+    private class ElapsedTicker(private val view: TextView, private val format: (Long) -> String) :
+        Runnable, View.OnAttachStateChangeListener {
+
+        var since = 0L
+            set(value) {
+                field = value
+                show()
             }
+
+        init {
+            view.addOnAttachStateChangeListener(this)
+        }
+
+        override fun run() {
+            show()
+            view.postDelayed(this, TICK_MILLIS)
+        }
+
+        private fun show() {
+            view.text = if (since > 0) format(maxOf(0L, System.currentTimeMillis() - since)) else ""
+        }
+
+        override fun onViewAttachedToWindow(v: View) {
+            view.removeCallbacks(this)
+            run()
+        }
+
+        override fun onViewDetachedFromWindow(v: View) {
+            view.removeCallbacks(this)
+        }
+
+        private companion object {
+            const val TICK_MILLIS = 1_000L
+        }
     }
 
     private fun withFile(card: Card, block: (File) -> Unit) {
@@ -686,10 +800,6 @@ class ChatAdapter(
         else
             block(file)
     }
-
-    private fun prettyArguments(arguments: String): String =
-        runCatching { PRETTY.encodeToString(JsonObject.serializer(), AgentJson.parseToJsonElement(arguments) as JsonObject) }
-            .getOrDefault(arguments)
 
     /** A message's long-press menu: copying it, and for the user's own messages, rewriting it to go on from there. */
     private fun showMessageMenu(anchor: View, text: String, userMessageId: String?) {
@@ -737,16 +847,11 @@ class ChatAdapter(
         const val TYPE_PROJECT = 10
         const val TYPE_QUESTION = 11
         const val TYPE_QUEUED = 12
-        const val MAX_DETAIL = 6_000
         const val MENU_COPY = 1
         const val MENU_EDIT = 2
         const val MENU_REWIND = 3
         /** Lines of a diff an approval card shows before it is tapped open. */
         const val PREVIEW_LINES = 14
-        /** The tint of a picked option, as the app's option sheets have it. */
-        const val SELECTED_OPTION_COLOR = "#50AD977A"
-
-        val PRETTY = Json { prettyPrint = true }
 
         val DIFF = object : DiffUtil.ItemCallback<ChatRow>() {
             override fun areItemsTheSame(oldItem: ChatRow, newItem: ChatRow) = oldItem.key == newItem.key

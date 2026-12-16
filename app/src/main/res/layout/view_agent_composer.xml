@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Where a message is written: the surface in a hairline, its corner concentric with the chips in it. The row is 44dp, the
+     size of what is pressed in it, and the text is the size of a message. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -8,7 +10,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_agent_composer"
     android:orientation="vertical"
-    android:paddingVertical="6dp">
+    android:paddingVertical="5dp">
 
     <!-- Shown while the user rewrites one of their messages; sending replaces it and what came after. -->
     <LinearLayout
@@ -16,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="10dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/bg_agent_chip"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -29,45 +31,46 @@
             android:layout_width="14dp"
             android:layout_height="14dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_agent_edit"
-            app:tint="@color/agent_accent"/>
+            android:src="@drawable/ic_sl_edit"
+            app:tint="@color/sl_text_gold"/>
 
         <TextView
             android:id="@+id/editText"
+            style="@style/SL.Text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:fontFamily="@font/wantedsans_medium"
-            android:paddingVertical="6dp"
+            android:paddingVertical="7dp"
             android:text="@string/agent_editing"
-            android:textColor="@color/agent_accent"
+            android:textColor="@color/sl_text_gold"
             android:textSize="12sp"/>
 
         <ImageButton
             android:id="@+id/editCancel"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/agent_edit_cancel"
             android:padding="7dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_agent_close"
-            app:tint="@color/agent_accent"/>
+            android:src="@drawable/ic_sl_close"
+            app:tint="@color/sl_text_gold"/>
     </LinearLayout>
 
     <!-- The project this conversation is about, set from the add sheet. -->
     <LinearLayout
         android:id="@+id/projectChip"
         android:layout_width="wrap_content"
-        android:layout_height="30dp"
+        android:layout_height="32dp"
         android:layout_marginStart="10dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/bg_agent_chip"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="10dp"
-        android:paddingEnd="2dp"
+        android:paddingStart="9dp"
+        android:paddingEnd="1dp"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -75,32 +78,33 @@
             android:layout_width="14dp"
             android:layout_height="14dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_round_projects_24"
-            app:tint="@color/agent_accent"/>
+            android:src="@drawable/ic_sl_projects"
+            app:tint="@color/sl_text_gold"/>
 
         <TextView
             android:id="@+id/projectName"
+            style="@style/SL.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:ellipsize="end"
             android:fontFamily="@font/wantedsans_medium"
             android:maxWidth="200dp"
             android:maxLines="1"
-            android:textColor="@color/agent_accent"
-            android:textSize="12.5sp"
+            android:textColor="@color/sl_text_gold"
+            android:textSize="12sp"
             tools:text="hello-bot"/>
 
         <ImageButton
             android:id="@+id/projectRemove"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/agent_add_project_remove"
             android:padding="7dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_agent_close"
-            app:tint="@color/agent_accent"/>
+            android:src="@drawable/ic_sl_close"
+            app:tint="@color/sl_text_gold"/>
     </LinearLayout>
 
     <HorizontalScrollView
@@ -109,7 +113,7 @@
         android:layout_height="wrap_content"
         android:clipToPadding="false"
         android:paddingHorizontal="10dp"
-        android:paddingTop="4dp"
+        android:paddingTop="5dp"
         android:scrollbars="none"
         android:visibility="gone"
         tools:visibility="visible">
@@ -126,7 +130,8 @@
         android:layout_height="wrap_content"
         android:gravity="bottom"
         android:orientation="horizontal"
-        android:paddingHorizontal="6dp">
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp">
 
         <ImageButton
             android:id="@+id/attach"
@@ -134,33 +139,34 @@
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/agent_add_title"
-            android:src="@drawable/ic_agent_add"
-            app:tint="@color/agent_text_muted"/>
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_sl_add"
+            app:tint="@color/sl_text_2"/>
 
         <EditText
             android:id="@+id/input"
+            style="@style/SL.Text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@null"
-            android:fontFamily="@font/wantedsans_regular"
             android:hint="@string/agent_composer_hint"
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textCapSentences"
+            android:lineSpacingExtra="3dp"
             android:maxLines="6"
             android:minHeight="44dp"
             android:paddingHorizontal="4dp"
-            android:paddingVertical="10dp"
-            android:textColor="@color/agent_text"
-            android:textColorHint="@color/agent_text_faint"
+            android:paddingVertical="11dp"
+            android:textColorHint="@color/sl_text_3"
             android:textSize="15sp"/>
 
         <!-- How full the model's context window is; shown once it is known, opens the details on a tap. -->
         <FrameLayout
             android:id="@+id/contextMeter"
-            android:layout_width="36dp"
-            android:layout_height="40dp"
-            android:layout_marginBottom="2dp"
+            android:layout_width="38dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:visibility="gone"
             tools:visibility="visible">
@@ -172,36 +178,36 @@
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
                 android:max="100"
-                app:indicatorColor="@color/agent_text_muted"
+                app:indicatorColor="@color/sl_text_2"
                 app:indicatorSize="22dp"
-                app:trackColor="@color/agent_surface_alt"
-                app:trackThickness="3dp"
+                app:trackColor="@color/sl_fill_2"
+                app:trackThickness="2.5dp"
                 tools:progress="72"/>
         </FrameLayout>
 
         <!-- Stops the run. Its own button, there for as long as the agent works: the send button sends, also then. -->
         <ImageButton
             android:id="@+id/stop"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="2dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_agent_stop"
             android:contentDescription="@string/agent_stop"
-            android:src="@drawable/ic_agent_stop"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_sl_stop"
             android:visibility="gone"
-            app:tint="@color/agent_text"
+            app:tint="@color/sl_text_1"
             tools:visibility="visible"/>
 
         <ImageButton
             android:id="@+id/send"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="2dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_agent_send"
             android:contentDescription="@string/agent_send"
-            android:src="@drawable/ic_agent_send"
-            app:tint="@color/agent_on_gold"/>
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_sl_send"
+            app:tint="@color/sl_on_gold"/>
     </LinearLayout>
 </LinearLayout>

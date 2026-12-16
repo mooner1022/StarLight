@@ -41,6 +41,7 @@ import dev.mooner.starlight.utils.configStruct
 import dev.mooner.starlight.utils.getColorCompat
 import dev.mooner.starlight.utils.isDevMode
 import dev.mooner.starlight.utils.layoutMode
+import dev.mooner.configdsl.R as SlR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -223,7 +224,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         sheet = requireContext().showSheet {
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.home_add_widget)
-            icon = R.drawable.ic_round_add_24
+            icon = SlR.drawable.ic_sl_add
             configStruct(requireContext()) {
                 struct(getAddWidgetStructure { sheet.dismiss() })
             }
@@ -239,7 +240,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         requireContext().showSheet {
             lifecycleOwner = viewLifecycleOwner
             title = widget.definition.name
-            icon = dev.mooner.configdsl.R.drawable.ic_round_settings_24
+            icon = SlR.drawable.ic_sl_settings
             configStruct(requireContext()) {
                 struct(form.structure)
                 data { form.data }
@@ -268,7 +269,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
             category {
                 id = UUID.randomUUID().toString()
                 title = category
-                textColor = requireContext().getColorCompat(R.color.text_gold)
+                textColor = requireContext().getColorCompat(SlR.color.sl_text_gold)
                 items {
                     for (info in infos) {
                         val definition = manager.getDefinition(info.id) ?: continue

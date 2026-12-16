@@ -9,19 +9,17 @@ package dev.mooner.starlight.ui.projects
 import android.content.Context
 import android.content.res.ColorStateList
 import android.transition.AutoTransition
+import android.transition.Fade
 import android.transition.TransitionManager
 import android.transition.TransitionSet
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.TextView
-import androidx.core.widget.TextViewCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
-import coil.load
 import com.mikepenz.fastadapter.binding.AbstractBindingItem
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.utils.PrimitiveTypedString
@@ -41,6 +39,8 @@ import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.ui.agent.AgentChatActivity
 import dev.mooner.starlight.ui.debugroom.DebugRoomActivity
 import dev.mooner.starlight.ui.editor.DefaultEditorActivity
+import dev.mooner.starlight.ui.presets.ListRowPosition
+import dev.mooner.starlight.ui.presets.applyListRowPosition
 import dev.mooner.starlight.ui.projects.config.ProjectButtonData
 import dev.mooner.starlight.ui.projects.config.ProjectConfigActivity
 import dev.mooner.starlight.utils.*
@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.decodeFromJsonElement
 import java.lang.ref.WeakReference
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.ui.projects.info.startProjectInfoActivity as mStartProjectInfoActivity
 
 private val LOG = LoggerFactory.logger {  }
@@ -63,6 +64,9 @@ class ProjectListItem(
         get() = project!!.info.id.getLongHash()
         set(_) {}
     var project: Project? = null
+
+    /** The row's place in its card, which the list sets before it hands the rows to the adapter. */
+    var rowPosition: ListRowPosition = ListRowPosition.SINGLE
 
     private var binding: ItemProjectBinding? = null
     private var isExpanded: Boolean = false
@@ -84,7 +88,7 @@ class ProjectListItem(
         binding.root.tag = this
         val project = project ?: return
 
-        binding.icon.loadLanguageIcon(project)
+        binding.root.applyListRowPosition(rowPosition)
         binding.header.setOnClickListener {
             isExpanded = !isExpanded
             binding.setExpanded(project, isExpanded, animate = true)
@@ -116,25 +120,39 @@ class ProjectListItem(
     }
 
     private fun ItemProjectBinding.setExpanded(project: Project, expanded: Boolean, animate: Boolean) {
+        val animMillis = ANIM_DURATION
         if (animate)
             (root.parent?.parent as? ViewGroup)?.let {
                 TransitionManager.beginDelayedTransition(it, AutoTransition().apply {
                     ordering = TransitionSet.ORDERING_TOGETHER
-                    duration = ANIM_DURATION
+                    duration = animMillis
                 })
             }
         val actions = findActions(inflate = expanded)
         if (actions != null) {
             actions.root.visibility = if (expanded) View.VISIBLE else View.GONE
-            if (expanded)
+            if (expanded) {
                 actions.bind(project)
+                actions.updateProgress(animate = false)
+            }
         }
+        updateDivider(expanded)
         val rotation = if (expanded) 180f else 0f
         if (animate)
-            arrow.animate().rotation(rotation).setDuration(ANIM_DURATION).start()
+            arrow.animate().rotation(rotation).setDuration(animMillis).start()
         else {
             arrow.animate().cancel()
             arrow.rotation = rotation
+        }
+    }
+
+    /** The hairline under the row: under the text, or across the whole card while the row's tray is open. */
+    private fun ItemProjectBinding.updateDivider(expanded: Boolean) {
+        val resources = root.resources
+        divider.visibility = if (rowPosition.hasNext) View.VISIBLE else View.GONE
+        divider.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            marginStart = if (expanded) 0 else resources.getDimensionPixelSize(SlR.dimen.sl_divider_inset_entity)
+            marginEnd = if (expanded) 0 else resources.getDimensionPixelSize(SlR.dimen.sl_entity_pad)
         }
     }
 
@@ -148,27 +166,48 @@ class ProjectListItem(
         for ((id, icon) in buttons)
             customButtons.addView(project.createCustomButton(root.context, id, icon))
         customButtons.visibility = if (buttons.isEmpty()) View.GONE else View.VISIBLE
-
-        updateProgress()
     }
 
+    /** Pinned, the action is a filled star with an amber name; otherwise a line star like the others. */
     private fun ItemProjectActionsBinding.updatePinButton(project: Project) {
-        val tintColor = if (project.info.isPinned) R.color.code_yellow else R.color.text
-        buttonProjectPin.setDrawableTint(tintColor)
+        val context = root.context
+        val pinned = project.info.isPinned
+        buttonProjectPinIcon.setImageResource(if (pinned) SlR.drawable.ic_sl_star_filled else SlR.drawable.ic_sl_star)
+        buttonProjectPinIcon.imageTintList =
+            if (pinned) null else ColorStateList.valueOf(context.getColor(SlR.color.sl_text_2))
+        buttonProjectPinLabel.setTextColor(context.getColor(if (pinned) SlR.color.sl_attn else SlR.color.sl_text_2))
     }
 
-    private fun ItemProjectActionsBinding.updateProgress() {
-        actionRow.visibility = if (isCompiling) View.INVISIBLE else View.VISIBLE
-        progressWrapper.visibility = if (isCompiling) View.VISIBLE else View.GONE
+    /**
+     * While the project compiles the progress takes the place of the actions in the open tray: they keep their room
+     * unseen, so the tray does not change its height. The two fade into each other when [animate] is set.
+     */
+    private fun ItemProjectActionsBinding.updateProgress(animate: Boolean) {
+        val shown = progressWrapper.visibility == View.VISIBLE
+        if (shown != isCompiling) {
+            if (animate)
+                TransitionManager.beginDelayedTransition(actionFrame, Fade().setDuration(PROGRESS_FADE_DURATION))
+            actionRow.visibility = if (isCompiling) View.INVISIBLE else View.VISIBLE
+            progressWrapper.visibility = if (isCompiling) View.VISIBLE else View.GONE
+        }
         if (isCompiling) {
-            progressState.text = compileStage
-            progressBar.graceProgress = compileProgress
+            progressState.text = compileStage.orEmpty()
+            progressPercent.text = "$compileProgress%"
+            // Steps to its value when the bar was not there before, so a reused row does not run up from another's.
+            progressBar.setProgress(compileProgress, shown)
         }
     }
+
+    /** The open tray of the row on screen, if this item is the one bound to it. */
+    private fun boundActions(): ItemProjectActionsBinding? =
+        boundBinding()?.findActions(inflate = false)
 
     private val onClickListener = OnClickListener { view ->
         val context = view.context
         val project = project ?: return@OnClickListener
+        // The actions are dimmed while the project compiles, and do nothing until it is done.
+        if (isCompiling)
+            return@OnClickListener
 
         when(view.id) {
             R.id.buttonEditCode ->
@@ -200,7 +239,7 @@ class ProjectListItem(
         isCompiling = true
         compileStage = null
         compileProgress = 0
-        boundBinding()?.findActions(inflate = false)?.updateProgress()
+        boundActions()?.updateProgress(animate = true)
 
         val startMillis = System.currentTimeMillis()
         project.compileAsync()
@@ -209,13 +248,13 @@ class ProjectListItem(
                 withContext(Dispatchers.Main) {
                     compileStage = stage.name
                     compileProgress = percent
-                    boundBinding()?.findActions(inflate = false)?.updateProgress()
+                    boundActions()?.updateProgress(animate = true)
                 }
             }
             .onCompletion { e ->
                 withContext(Dispatchers.Main) {
                     compileProgress = 100
-                    boundBinding()?.findActions(inflate = false)?.updateProgress()
+                    boundActions()?.updateProgress(animate = true)
                 }
                 if (e == null) {
                     val compileTime = System.currentTimeMillis() - startMillis
@@ -234,7 +273,7 @@ class ProjectListItem(
 
                 withContext(Dispatchers.Main) {
                     isCompiling = false
-                    boundBinding()?.findActions(inflate = false)?.updateProgress()
+                    boundActions()?.updateProgress(animate = true)
                 }
             }
             .catch { e ->
@@ -310,10 +349,8 @@ class ProjectListItem(
     private fun Project.createCustomButton(context: Context, id: String, icon: Icon): ImageButton {
         return ImageButton(context).apply {
             layoutParams = ViewGroup.LayoutParams(dp(48), dp(48))
-            TypedValue()
-                .also { context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, it, true) }
-                .let { setBackgroundResource(it.resourceId) }
-            loadWithTint(data = icon.drawableRes, tintColor = R.color.text)
+            setBackgroundResource(R.drawable.bg_lists_tray_action)
+            loadWithTint(data = icon.drawableRes, tintColor = SlR.color.sl_text_2)
             setOnClickListener {
                 callFunction("onProjectButtonClicked", arrayOf(id)) { e ->
                     LOG.warn {
@@ -335,14 +372,14 @@ class ProjectListItem(
                     .category("beta_features")
                     .getString("custom_buttons")
                     ?.let<_, List<Map<String, PrimitiveTypedString>>>(Session.json::decodeFromString)
-                    ?.map { it["button_id"]!!.castAs<String>() to Icon.entries.toTypedArray()[it["button_icon"]!!.castAs()] }
+                    ?.map { it["button_id"]!!.castAs<String>() to (Icon.entries.getOrNull(it["button_icon"]!!.castAs<Int>()) ?: Icon.LAYERS) }
                     ?: listOf()
             }.getOrElse {
                 config
                     .category("beta_features")
                     .getList("custom_buttons")
                     ?.map<_, ProjectButtonData>(Session.json::decodeFromJsonElement)
-                    ?.map { it.id to (it.icon?.let(Icon.entries::get) ?: Icon.LAYERS) }
+                    ?.map { it.id to (it.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS) }
                     ?: listOf()
             }
         } catch (e: Exception) {
@@ -356,26 +393,21 @@ class ProjectListItem(
         }
     }
 
-    private fun ImageView.loadLanguageIcon(project: Project) {
-        val icon: Any? = when(project.getLanguage().id) {
-            "JS_RHINO" -> R.drawable.ic_js
-            else -> project.getLanguage().getIconFileOrNull()
-        }
-        load(icon ?: R.drawable.ic_round_developer_mode_24)
-    }
-
     private fun ItemProjectBinding.updateState(project: Project) {
         val context = root.context
         title.text = project.info.name
+        // The box's rounded corners clip what is in it; set here, as the XML attribute is read only from API 31.
+        icon.clipToOutline = true
+        icon.loadProjectIcon(project.info)
         pin.visibility = if (project.info.isPinned) View.VISIBLE else View.GONE
 
-        val (statusRes, colorRes) = when {
-            !project.isCompiled    -> R.string.project_status_not_compiled to R.color.orange
-            project.info.isEnabled -> R.string.project_status_running to R.color.card_enabled
-            else                   -> R.string.project_status_off to R.color.text_sub
+        val (statusRes, dotRes) = when {
+            !project.isCompiled    -> R.string.project_status_not_compiled to SlR.color.sl_attn_dot
+            project.info.isEnabled -> R.string.project_status_running to SlR.color.sl_ok_dot
+            else                   -> R.string.project_status_off to SlR.color.sl_fill_3
         }
         subtitle.text = "${project.getLanguage().name} · ${context.getString(statusRes)}"
-        status.backgroundTintList = ColorStateList.valueOf(context.getColor(colorRes))
+        status.backgroundTintList = ColorStateList.valueOf(context.getColor(dotRes))
 
         toggle.setOnCheckedChangeListener(null)
         toggle.isChecked = project.info.isEnabled
@@ -387,15 +419,12 @@ class ProjectListItem(
         }
     }
 
-    private fun TextView.setDrawableTint(colorRes: Int) {
-        TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(context.getColor(colorRes)))
-    }
-
     override fun createBinding(inflater: LayoutInflater, parent: ViewGroup?): ItemProjectBinding =
         ItemProjectBinding.inflate(inflater, parent, false)
 
     companion object {
         private const val PROGRESS_WAIT_TIME = 400L
         private const val ANIM_DURATION = 200L
+        private const val PROGRESS_FADE_DURATION = 150L
     }
 }

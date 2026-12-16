@@ -1,22 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A suggestion in the code completion list: the text in Maple Mono, and what kind it is at the end. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="horizontal">
-
+    android:layout_height="wrap_content"
+    android:background="@color/sl_elevated"
+    android:gravity="center_vertical"
+    android:minHeight="36dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="6dp">
 
     <TextView
         android:id="@+id/autoCompleteText"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
         android:layout_weight="1"
-        android:background="#37FFFFFF"
-        android:fontFamily="@font/nanumsquare_round_bold"
-        android:text="TextView"
+        android:ellipsize="end"
+        android:fontFamily="@font/maple_mono_nl_regular"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:textAlignment="viewStart"
-        android:textSize="20sp" />
+        android:textColor="@color/sl_text_1"
+        android:textSize="14sp"
+        tools:text="getMessage"/>
+
+    <TextView
+        android:id="@+id/autoCompleteKind"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:fontFamily="@font/wantedsans_regular"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/sl_text_3"
+        android:textSize="12sp"
+        tools:text="method"/>
 </LinearLayout>

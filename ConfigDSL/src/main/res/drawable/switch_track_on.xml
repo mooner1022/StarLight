@@ -10,7 +10,7 @@
         android:height="15dp" />
 
     <solid
-        android:color="#B1B6DC" />
+        android:color="@color/sl_switch_on" />
 
     <!--stroke
         android:width="2dp"

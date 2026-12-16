@@ -2,6 +2,7 @@ package dev.mooner.starlight.ui.widget
 
 import androidx.lifecycle.Lifecycle
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
@@ -35,7 +36,7 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
     }
 
     content {
-        val binding = panel(R.drawable.ic_round_code_24, R.string.widget_script)
+        val binding = panel(SlR.drawable.ic_sl_code, R.string.widget_script)
         val projectId = settings.string(SETTING_PROJECT).orEmpty()
 
         fun render() {
@@ -43,7 +44,7 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
                 .filter { projectId.isEmpty() || it.projectId.toString() == projectId }
             val latest = entries.firstOrNull()
             if (latest == null) {
-                binding.setSummary("", R.color.text_sub)
+                binding.setSummary("", Tone.NEUTRAL)
                 if (!isCompact)
                     binding.setContent(listOf(createMessage(translate {
                         Locale.ENGLISH { "Show values with HomeWidget.set(key, label, value)" }
@@ -52,17 +53,18 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
                 return
             }
             if (isCompact) {
-                binding.setSummary("${latest.label} ${latest.value}", R.color.text_gold_deep)
+                binding.setSummary("${latest.label} ${latest.value}", Tone.GOLD, pill = false)
                 return
             }
             val showProject = entries.distinctBy(ScriptWidgetEntries.Entry::projectId).size > 1
-            binding.setSummary(if (showProject) "" else latest.projectName, R.color.text_sub)
+            binding.setSummary(if (showProject) "" else latest.projectName, Tone.NEUTRAL)
             binding.setContent(entries.take(rowCapacity()).map { entry ->
                 createRow(
                     title = if (showProject) "${entry.projectName} · ${entry.label}" else entry.label,
                     value = entry.value,
-                    valueColorRes = R.color.main_dark,
+                    tone = Tone.GOLD,
                     fill = false,
+                    mono = entry.value.all { it.code < 0x80 },
                 )
             })
         }

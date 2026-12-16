@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A checkbox: a 22dp box that is gold with a tick when checked and an outline when not. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/sl_gold_primary"/>
+                    <corners android:radius="@dimen/sl_radius_xs"/>
+                    <size android:width="@dimen/sl_icon_22" android:height="@dimen/sl_icon_22"/>
+                </shape>
+            </item>
+            <item
+                android:width="16dp"
+                android:height="16dp"
+                android:drawable="@drawable/bg_settings_check_mark"
+                android:gravity="center"/>
+        </layer-list>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke android:width="@dimen/sl_stroke_focus" android:color="@color/sl_text_3"/>
+            <corners android:radius="@dimen/sl_radius_xs"/>
+            <size android:width="@dimen/sl_icon_22" android:height="@dimen/sl_icon_22"/>
+        </shape>
+    </item>
+</selector>

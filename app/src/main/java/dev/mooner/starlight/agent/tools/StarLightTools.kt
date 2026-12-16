@@ -19,6 +19,7 @@ import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.project.event.ProjectEventManager
 import dev.mooner.starlight.plugincore.project.event.getInstance
+import dev.mooner.starlight.ui.projects.ProjectIcons
 import dev.mooner.starlight.utils.zip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
@@ -68,6 +69,8 @@ class StarLightTools(private val docs: AgentDocs) {
                         put("enabled", project.info.isEnabled)
                         put("compiled", project.isCompiled)
                         project.info.apiLevels?.let { levels -> putJsonArray("apiLevels") { levels.forEach(::add) } }
+                        put("icon", iconOf(project))
+                        put("iconColor", iconColorOf(project))
                     }
             }
             ToolOutput(json.toString(), summary = "${projects.size} projects")
@@ -533,6 +536,39 @@ class StarLightTools(private val docs: AgentDocs) {
             ToolOutput(describeReception(allowedEvents(project), project.info.apiLevels), summary = project.info.name)
         },
         tool(
+            "set_project_icon",
+            "Sets how a project shows in the app's project list: an icon, or the first letter of its name, in a " +
+                "color. It changes nothing about how the project runs. list_projects tells what each project shows now.",
+            ToolRisk.WRITE,
+            params = {
+                project()
+                string("icon", "One of: ${ProjectIcons.glyphs.joinToString { it.key }}; or $LETTER_ICON for the first " +
+                    "letter of the project's name, which is what a project starts with. Left out, the icon stays.",
+                    optional = true)
+                string("color", "One of: ${ProjectIcons.tones.joinToString { it.key }}; or any color as #RRGGBB. A " +
+                    "project starts with ${ProjectIcons.tones.first().key}. Left out, the color stays.", optional = true)
+            },
+            describe = { "Change the icon of ${it.stringArg("project")}" },
+        ) { args ->
+            val project = findProject(args)
+            val icon = args.stringArg("icon")?.trim()
+            val color = args.stringArg("color")?.trim()
+            if (icon == null && color == null)
+                throw ToolException("Give an icon, a color, or both")
+            if (icon != null && icon != LETTER_ICON && ProjectIcons.glyph(icon) == null)
+                throw ToolException("No icon '$icon'. Icons: ${ProjectIcons.glyphs.joinToString { it.key }}, or $LETTER_ICON.")
+            if (color != null && !ProjectIcons.isColor(color))
+                throw ToolException("No color '$color'. Colors: ${ProjectIcons.tones.joinToString { it.key }}, or #RRGGBB.")
+            keepInfo(project)
+            Session.projectManager.updateProjectInfo(project.info.name, true) {
+                if (icon != null)
+                    this.icon = icon.takeIf { it != LETTER_ICON }
+                if (color != null)
+                    this.iconColor = ProjectIcons.storedColor(color)
+            }
+            ToolOutput("${project.info.name} now shows as ${iconOf(project)} in ${iconColorOf(project)}", summary = project.info.name)
+        },
+        tool(
             "create_project",
             "Creates a project with the language's starting code for the chosen events. It starts turned off and not " +
                 "compiled; write its script, compile it, test it, then turn it on if the user wants it running.",
@@ -853,7 +889,8 @@ class StarLightTools(private val docs: AgentDocs) {
     private fun refuseProjectInfo(files: ProjectFiles, target: File) {
         if (files.relative(target).equals(PROJECT_INFO_FILE, ignoreCase = true))
             throw ToolException("$PROJECT_INFO_FILE is written by StarLight and can't be changed as a file. Use " +
-                "set_project_events for the events it receives and set_project_enabled to turn it on or off.")
+                "set_project_events for the events it receives, set_project_enabled to turn it on or off and " +
+                "set_project_icon for its icon.")
     }
 
     private fun isProjectFile(project: Project, relative: String): Boolean =
@@ -921,9 +958,20 @@ class StarLightTools(private val docs: AgentDocs) {
     private fun ToolContext.keep(project: Project, files: ProjectFiles, file: File) =
         checkpoint.file(project.info.name, project.directory, files.relative(file))
 
-    /** Keeps the events and switch of [project] before a tool changes them. */
+    /** Keeps the events, switch and icon of [project] before a tool changes them. */
     private fun ToolContext.keepInfo(project: Project) =
-        checkpoint.info(project.info.name, CheckpointStore.SavedInfo(project.info.allowedEventIds.toList(), project.info.isEnabled))
+        checkpoint.info(project.info.name, CheckpointStore.SavedInfo(
+            project.info.allowedEventIds.toList(), project.info.isEnabled,
+            CheckpointStore.Look(project.info.icon, project.info.iconColor),
+        ))
+
+    /** The icon the list shows for [project]: its key, or [LETTER_ICON] when it shows the first letter of the name. */
+    private fun iconOf(project: Project): String =
+        ProjectIcons.glyph(project.info.icon)?.key ?: LETTER_ICON
+
+    /** The color the list shows [project]'s icon in: a color's key, or #RRGGBB. */
+    private fun iconColorOf(project: Project): String =
+        ProjectIcons.parseColor(project.info.iconColor)?.let(ProjectIcons::colorKey) ?: ProjectIcons.tone(project.info.iconColor).key
 
     /** The image file at [path] in [project], for view_image. */
     private fun projectImage(project: Project, path: String): DebugMessenger.KeptImage {
@@ -1087,6 +1135,8 @@ class StarLightTools(private val docs: AgentDocs) {
         val STACK_PREFIXES = listOf("dev.mooner.", "org.mozilla.javascript.")
         const val MESSAGE_EVENT = "starlight.message.create"
         private const val DEFAULT_API_LEVEL = ApiLevels.ORIGINAL
+        /** What set_project_icon and list_projects call a project's icon when it is the first letter of its name. */
+        private const val LETTER_ICON = "letter"
         const val PROJECT_INFO_FILE = "project.json"
         const val MAX_LISTED_FILES = 500
         /** How much of a web page one web_fetch returns. */

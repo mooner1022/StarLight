@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A group of rows in a sheet. The sheet is the surface, so the group is one layer in. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/agent_surface_alt"/>
-    <corners android:radius="18dp"/>
+    <solid android:color="@color/sl_fill_1"/>
+    <corners android:radius="@dimen/sl_radius_md"/>
 </shape>

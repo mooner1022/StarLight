@@ -3,57 +3,60 @@
     <color name="status_bar">@color/background_main</color>
 
     <!--
-    <color name="main_bright">#DFC199</color>
+    <color name="main_bright">@color/sl_gold_primary</color>
     <color name="main_bright_light">#D6CBBD</color>
     <color name="sub_purple">#AD977A</color>
     -->
-    <color name="main_bright">#DFC199</color>
+    <color name="main_bright">@color/sl_gold_primary</color>
     <color name="sub_bright">#D6CBBD</color>
-    <color name="main_dark">#AD977A</color>
+    <color name="main_dark">@color/sl_gold_deep</color>
 
-    <color name="background_main">#CBCBCB</color>
+    <color name="background_main">@color/sl_canvas</color>
     <!-- The page and the cards on it. Far enough apart in lightness that a card reads as a layer above the page. -->
-    <color name="background">#EDEDF1</color>
-    <color name="cardview">#FFFFFF</color>
-    <color name="background_dialog">#fdfdfd</color>
-    <color name="background_card">#FFFFFF</color>
-    <color name="background_chip">#FFFFFF</color>
-    <color name="background_chip_accent">#E8D9C4</color>
+    <color name="background">@color/sl_canvas</color>
+    <color name="cardview">@color/sl_surface</color>
+    <color name="background_dialog">@color/sl_surface</color>
+    <color name="background_card">@color/sl_surface</color>
+    <color name="background_chip">@color/sl_fill_1</color>
+    <color name="background_chip_accent">@color/sl_gold_soft</color>
     <!-- A log entry, on the white card that holds the list. By day it stays as light as that card and is set
          apart by a thin outline: filled darker, the list turns grey and heavy. By night it is a lighter block
          with no outline (values-night). -->
-    <color name="background_log_card">#FBFBFD</color>
-    <color name="log_card_stroke">#E3E3EA</color>
+    <color name="background_log_card">@color/sl_fill_1</color>
+    <!-- One log as a card, as the app has always drawn it: by day the surface in a hairline, by night a lighter
+         block with no line. -->
+    <color name="log_card_fill">@color/sl_surface</color>
+    <color name="log_card_stroke">@color/sl_line</color>
     <!-- The colour of each kind of log. By day these are deeper tones of the night's colours, which are too
          pale to read on a light card. -->
-    <color name="log_info">#378B48</color>
-    <color name="log_debug">#A2689D</color>
-    <color name="log_warn">#A67201</color>
-    <color name="log_error">#D6335C</color>
-    <color name="log_critical">#C62828</color>
-    <color name="log_verbose">#198794</color>
+    <color name="log_info">@color/sl_log_info</color>
+    <color name="log_debug">@color/sl_log_debug</color>
+    <color name="log_warn">@color/sl_log_warn</color>
+    <color name="log_error">@color/sl_log_error</color>
+    <color name="log_critical">@color/sl_danger</color>
+    <color name="log_verbose">@color/sl_log_verbose</color>
 
-    <color name="config_list_item_background">#F0F0F0</color>
+    <color name="config_list_item_background">@color/sl_fill_1</color>
 
-    <color name="text">#4c4c4c</color>
-    <color name="text_clear">#4c4c4c</color>
-    <color name="text_sub">#A3A3A3</color>
+    <color name="text">@color/sl_text_1</color>
+    <color name="text_clear">@color/sl_text_1</color>
+    <color name="text_sub">@color/sl_text_2</color>
     <!-- Gold where it is text. On the light theme the accent gold is far too pale to read (1.5:1 on the page),
          so text takes this deeper tone of it; on the dark theme it is the accent itself (values-night). -->
-    <color name="text_gold">#8D632C</color>
-    <color name="text_gold_deep">@color/text_gold</color>
+    <color name="text_gold">@color/sl_text_gold</color>
+    <color name="text_gold_deep">@color/sl_text_gold</color>
     <!-- The app info page's name and icons. By night they are the accent gold. By day the name is the colour of
          every other page's title and the icons are the muted gold: the deep gold of small labels is too heavy
          at this size and beside the sunset. -->
     <color name="app_info_title">@color/text</color>
     <color name="app_info_icon">@color/main_dark</color>
 
-    <color name="status_ok">#7ACA8A</color>
-    <color name="status_warning">#F2B05E</color>
-    <color name="status_error">#FF6188</color>
+    <color name="status_ok">@color/sl_ok_dot</color>
+    <color name="status_warning">@color/sl_attn_dot</color>
+    <color name="status_error">@color/sl_danger_dot</color>
 
-    <color name="switch_track">#D1D1D1</color>
-    <color name="switch_track_disabled">#A5A5A5</color>
+    <color name="switch_track">@color/sl_switch_off</color>
+    <color name="switch_track_disabled">@color/sl_fill_2</color>
 
     <color name="editor_text">#EBEBEB</color>
     <color name="editor_text_dark">#2D2D2D</color>
@@ -68,7 +71,7 @@
     <color name="splash_background">#1b191b</color>
     <color name="cardview_enabled">#DBDEFB</color>
     <color name="cardview_disabled">#C1C1C1</color>
-    <color name="cardview_gray">#EAE8E8</color>
+    <color name="cardview_gray">@color/sl_fill_2</color>
     <color name="dialog_icon">#CACBCF</color>
     <color name="card_enabled">#4ADE80</color>
     <color name="card_disabled">#FF6F6F</color>
@@ -140,25 +143,25 @@
     <color name="store_gold_deep">#AD977A</color>
     <color name="store_gold_bright">#F4E1BC</color>
     <color name="store_star">#FFF7E8</color>
-    <color name="store_on_gold">#3A2F1F</color>
+    <color name="store_on_gold">@color/sl_on_gold</color>
     <!-- The store's hero, featured cards and plugin banner: a sunset on a light panel by day, the night sky by night. -->
-    <color name="store_hero_surface">@color/cardview</color>
-    <color name="store_hero_title">@color/text</color>
-    <color name="store_hero_accent">@color/text_gold</color>
-    <color name="store_hero_pill">#A6FFFFFF</color>
-    <color name="store_hero_pill_stroke">#4DAD977A</color>
-    <color name="store_gold_soft">#F3EADC</color>
+    <color name="store_hero_surface">@color/sl_surface</color>
+    <color name="store_hero_title">@color/sl_text_1</color>
+    <color name="store_hero_accent">@color/sl_text_gold</color>
+    <color name="store_hero_pill">@color/sl_surface</color>
+    <color name="store_hero_pill_stroke">@color/sl_border_gold</color>
+    <color name="store_gold_soft">@color/sl_gold_soft</color>
     <color name="store_restart_button">#1B191B</color>
-    <color name="store_skeleton">#ECE7DF</color>
-    <color name="store_shimmer">#B3FFFFFF</color>
-    <color name="store_chip_stroke">#E6D7BF</color>
+    <color name="store_skeleton">@color/sl_fill_2</color>
+    <color name="store_shimmer">@color/sl_fill_1</color>
+    <color name="store_chip_stroke">@color/sl_border_gold</color>
     <color name="intro_text_sub">#D6CDBF</color>
     <color name="intro_card">#2C272E</color>
     <color name="intro_card_stroke">#4DDFC199</color>
     <color name="intro_icon_bg">#33DFC199</color>
     <color name="intro_halo">#59DFC199</color>
-    <color name="home_widget_card">@color/cardview</color>
-    <color name="home_widget_stroke">#00000000</color>
+    <color name="home_widget_card">@color/sl_surface</color>
+    <color name="home_widget_stroke">@color/sl_card_stroke</color>
     <color name="icon_teal">#80BCBD</color>
     <color name="icon_amber">#E9B824</color>
     <color name="icon_green">#7ACA8A</color>
@@ -166,4 +169,8 @@
     <color name="icon_violet">#9195F6</color>
     <color name="icon_sky">#7AB2D3</color>
     <color name="icon_navy">#4A628A</color>
+
+    <!-- The surface under a project's icon in purple: its ink (sl_log_debug) at the share the other soft surfaces
+         have (sl_ok_soft, sl_info_soft). -->
+    <color name="project_icon_purple_soft">#1C8A5886</color>
 </resources>

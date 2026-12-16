@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/sl_canvas"
     tools:context=".ui.crash.FatalErrorActivity">
 
     <ImageView
@@ -13,27 +13,30 @@
         android:layout_width="match_parent"
         android:layout_height="200dp"
         android:layout_gravity="top|end"
+        android:importantForAccessibility="no"
         android:scaleType="fitXY"
         app:layout_collapseMode="parallax"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/gradient_night" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="100dp"
             android:layout_gravity="top|end"
-            android:scaleType="fitCenter"
             android:layout_marginTop="24dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
             app:layout_collapseMode="parallax"
             app:srcCompat="@drawable/ic_logo_transparent" />
 
@@ -41,149 +44,125 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:fontFamily="@font/nanumsquare_round_bold"
+            android:fontFamily="@font/nanumsquare_neo_extrabold"
+            android:includeFontPadding="false"
             android:text="Project StarLight"
-            android:textColor="@color/text_gold"
-            android:textSize="28sp" />
+            android:textColor="@color/sl_text_gold"
+            android:textSize="28sp"
+            tools:ignore="HardcodedText" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:fontFamily="@font/nanumsquare_round_regular"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/maple_mono_nl_regular"
+            android:includeFontPadding="false"
             android:text="@string/app_version"
-            android:textColor="@color/text"
-            android:textSize="14sp"
+            android:textColor="@color/sl_text_2"
+            android:textSize="12sp"
             app:layout_collapseMode="parallax" />
 
     </LinearLayout>
 
     <TextView
         android:id="@+id/headline"
+        style="@style/SL.Text.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/nanumsquare_round_bold"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        tools:text="@string/crash_blocked_title"
-        android:textColor="@color/text"
-        android:textSize="16sp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="8dp"
+        android:layout_marginStart="@dimen/sl_gutter"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="@dimen/sl_gutter"
         android:textAlignment="center"
-        app:layout_constraintTop_toBottomOf="@+id/imageView6"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageView6"
+        tools:text="@string/crash_blocked_title" />
 
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
+    <!-- The report, on an L2 fill: the text scrolls inside it. -->
+    <FrameLayout
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="@dimen/sl_gutter"
         android:layout_marginTop="16dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginEnd="@dimen/sl_gutter"
         android:layout_marginBottom="16dp"
-        app:cardBackgroundColor="@color/cardview"
-        app:cardCornerRadius="@dimen/card_radius"
-        app:cardElevation="@dimen/card_elevation"
+        android:background="@drawable/bg_sl_fill_canvas"
         app:layout_constraintBottom_toTopOf="@+id/buttons"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/headline">
+        app:layout_constraintTop_toBottomOf="@+id/headline"
+        app:layout_constraintWidth_max="@dimen/sl_max_content_width">
 
         <TextView
             android:id="@+id/errorLog"
+            style="@style/SL.Text.Code"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="20dp"
+            android:layout_margin="16dp"
             android:fadeScrollbars="true"
-            android:fontFamily="@font/jbmono_nl_regular"
             android:scrollbars="horizontal|vertical"
-            android:textSize="14sp"
-            tools:text="ERR_CONTENT"/>
+            android:textSize="12sp"
+            tools:text="ERR_CONTENT" />
 
-    </androidx.cardview.widget.CardView>
+    </FrameLayout>
 
+    <!-- Restart and safe mode when the app was blocked; sharing the report and closing it always. -->
     <LinearLayout
         android:id="@+id/buttons"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:layout_marginEnd="4dp"
+        android:layout_marginStart="@dimen/sl_gutter"
+        android:layout_marginEnd="@dimen/sl_gutter"
         android:layout_marginBottom="16dp"
-        android:divider="@drawable/card_plugin_divider"
-        android:gravity="center"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/sl_max_content_width">
 
-        <Button
-            android:id="@+id/share"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:textAllCaps="false"
-            android:letterSpacing="0"
-            android:paddingHorizontal="4dp"
-            android:background="@drawable/border_button_bg"
-            android:text="@string/crash_share"
-            android:textColor="@color/text"
-            app:icon="@drawable/ic_round_ios_share_24"
-            app:iconGravity="top"
-            app:iconTint="@color/text" />
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/exit"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:textAllCaps="false"
-            android:letterSpacing="0"
-            android:paddingHorizontal="4dp"
-            android:background="@drawable/border_button_bg"
-            android:text="@string/crash_exit"
-            android:textColor="@color/text"
-            app:icon="@drawable/ic_round_close_24"
-            app:iconGravity="top"
-            app:iconTint="@color/text" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/restart"
+                style="@style/SL.Btn.Primary"
+                android:layout_width="0dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="8dp"
+                android:layout_weight="1"
+                android:text="@string/crash_continue" />
 
-        <Button
-            android:id="@+id/safeStart"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:textAllCaps="false"
-            android:letterSpacing="0"
-            android:paddingHorizontal="4dp"
-            android:background="@drawable/border_button_bg"
-            android:text="@string/crash_safe_start"
-            android:textColor="@color/text"
-            app:icon="@drawable/ic_safe_mode"
-            app:iconSize="24dp"
-            app:iconGravity="top"
-            app:iconTint="@color/text" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/safeStart"
+                style="@style/SL.Btn.Tonal"
+                android:layout_width="0dp"
+                android:layout_marginBottom="8dp"
+                android:layout_weight="1"
+                android:text="@string/crash_safe_start" />
+        </LinearLayout>
 
-        <Button
-            android:id="@+id/restart"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:textAllCaps="false"
-            android:letterSpacing="0"
-            android:paddingHorizontal="4dp"
-            android:background="@drawable/border_button_bg"
-            android:text="@string/crash_continue"
-            android:textColor="@color/text"
-            app:icon="@drawable/ic_round_refresh_24"
-            app:iconGravity="top"
-            app:iconTint="@color/text" />
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/share"
+                style="@style/SL.Btn.Secondary.OnCanvas"
+                android:layout_width="0dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/crash_share" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/exit"
+                style="@style/SL.Btn.Ghost.Muted"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/crash_exit" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

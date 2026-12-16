@@ -11,15 +11,17 @@
 
     <TextView
         android:id="@+id/text"
+        style="@style/SL.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_agent_notice"
         android:fontFamily="@font/wantedsans_medium"
         android:gravity="center"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="7dp"
-        android:textColor="@color/agent_text_muted"
+        android:lineSpacingExtra="2dp"
+        android:paddingHorizontal="13dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/sl_text_2"
         android:textIsSelectable="true"
-        android:textSize="12.5sp"
+        android:textSize="12sp"
         tools:text="멈췄어요."/>
 </LinearLayout>

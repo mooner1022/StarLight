@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The switch's thumb: a 16dp circle, 3dp in from the track's edge (the clear stroke is that inset). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/sl_switch_thumb"/>
+    <size android:width="@dimen/sl_switch_height" android:height="@dimen/sl_switch_height"/>
+    <stroke android:width="@dimen/sl_switch_inset" android:color="#00000000"/>
+</shape>

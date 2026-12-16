@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    android:background="@drawable/bg_agent_tool"
+    android:background="@drawable/bg_agent_card"
     android:orientation="vertical"
     android:visibility="gone"
     tools:visibility="visible">
@@ -16,25 +16,26 @@
         android:id="@+id/planHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
+        android:background="@drawable/bg_sl_row"
         android:contentDescription="@string/agent_plan_toggle"
         android:gravity="center_vertical"
-        android:minHeight="40dp"
+        android:minHeight="42dp"
         android:orientation="horizontal"
         android:paddingStart="14dp"
-        android:paddingEnd="8dp">
+        android:paddingEnd="10dp">
 
         <TextView
             android:id="@+id/planTitle"
+            style="@style/SL.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/wantedsans_bold"
             android:text="@string/agent_plan_title"
-            android:textColor="@color/agent_text"
             android:textSize="13.5sp"/>
 
         <TextView
             android:id="@+id/planCurrent"
+            style="@style/SL.Text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -42,30 +43,31 @@
             android:ellipsize="end"
             android:fontFamily="@font/wantedsans_medium"
             android:maxLines="1"
-            android:textColor="@color/agent_text_muted"
+            android:textColor="@color/sl_text_2"
             android:textSize="13sp"
             tools:text="명령어 모듈 작성"/>
 
         <TextView
             android:id="@+id/planCount"
+            style="@style/SL.Text.Code"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:fontFamily="@font/jbmono_nl_regular"
-            android:textColor="@color/agent_text_muted"
+            android:textColor="@color/sl_text_2"
             android:textSize="12sp"
             tools:text="2/5"/>
 
         <ImageView
             android:id="@+id/planChevron"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_marginStart="4dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="6dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_round_keyboard_arrow_down_24"
-            app:tint="@color/agent_text_faint"/>
+            android:src="@drawable/ic_sl_chevron_down"
+            app:tint="@color/sl_text_3"/>
     </LinearLayout>
 
+    <!-- A thin gold bar on the L3 track, as the progress bars of the app are. -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/planProgress"
         android:layout_width="match_parent"
@@ -73,10 +75,10 @@
         android:layout_marginHorizontal="14dp"
         android:layout_marginBottom="10dp"
         android:importantForAccessibility="no"
-        app:indicatorColor="@color/agent_ok"
-        app:trackColor="@color/agent_surface_alt"
+        app:indicatorColor="@color/sl_gold_primary"
+        app:trackColor="@color/sl_fill_2"
         app:trackCornerRadius="2dp"
-        app:trackThickness="3dp"
+        app:trackThickness="4dp"
         tools:progress="40"/>
 
     <dev.mooner.starlight.ui.agent.PlanStepsScroll
@@ -99,16 +101,11 @@
 
     <TextView
         android:id="@+id/planGo"
+        style="@style/SL.Btn.Primary"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
         android:layout_marginHorizontal="14dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_agent_button_gold"
-        android:fontFamily="@font/wantedsans_bold"
-        android:gravity="center"
         android:text="@string/agent_plan_go"
-        android:textColor="@color/agent_on_gold"
-        android:textSize="13.5sp"
         android:visibility="gone"
         tools:visibility="visible"/>
 </LinearLayout>

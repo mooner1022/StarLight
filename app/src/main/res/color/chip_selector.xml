@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The fill of a chip that can be picked: gold once it is, the second layer before. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true" android:color="@color/main_bright" />
-    <item android:color="@color/background_main" />
+    <item android:state_checked="true" android:color="@color/sl_gold_primary" />
+    <item android:color="@color/sl_fill_1" />
 </selector>

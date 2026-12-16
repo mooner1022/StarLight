@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What marks the open tab of the rail. The rail stands on the page and not on a surface, so its pill is a step
+     deeper than the bar's: the soft gold alone is too close to the canvas. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/sl_gold_soft_hover"/>
+    <corners android:radius="@dimen/sl_radius_pill"/>
+</shape>

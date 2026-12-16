@@ -6,7 +6,7 @@
         android:toAlpha="1.0"
         android:duration="200" />
     <translate
-        android:fromYDelta="-100%"
+        android:fromYDelta="-45%"
         android:toYDelta="0"
         android:duration="200" />
 </set>

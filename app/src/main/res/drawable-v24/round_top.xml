@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The top of a sheet: a panel whose top corners are rounded. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android" >
 
 <item>
     <shape android:shape="rectangle" >
-        <solid android:color="@color/transparent" />
+        <solid android:color="@android:color/transparent" />
     </shape>
 </item>
 <item>
     <shape android:shape="rectangle">
-        <solid android:color="@color/cardview_gray" />
+        <solid android:color="@color/sl_fill_2" />
         <corners
-            android:topRightRadius="20dp"
-            android:topLeftRadius="20dp"
+            android:topRightRadius="@dimen/sl_radius_lg"
+            android:topLeftRadius="@dimen/sl_radius_lg"
             />
     </shape>
 </item>

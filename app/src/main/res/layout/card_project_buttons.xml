@@ -5,7 +5,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/transparent"
     android:paddingHorizontal="8dp"
     android:visibility="visible"
     app:alignContent="center"
@@ -23,7 +22,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingVertical="8dp"
-        android:background="@color/transparent"
         android:visibility="visible"
         app:alignContent="center"
         app:alignItems="center"
@@ -36,173 +34,80 @@
         app:layout_constraintTop_toTopOf="parent"
         app:showDividerVertical="middle">
 
-        <!--
-
-        <Button
-            android:id="@+id/buttonEditCode2"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="130dp"
-            android:background="#00FFFFFF"
-            android:drawableLeft="@drawable/ic_round_edit_24"
-            android:drawableTint="@color/text"
-            android:text="@string/project_edit"
-            android:textColor="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
-
-        <Button
-            android:id="@+id/buttonRecompile2"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="130dp"
-            android:background="#00FFFFFF"
-            android:drawableLeft="@drawable/ic_round_refresh_24"
-            android:drawableTint="@color/text"
-            android:text="@string/project_compile"
-            android:textColor="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
-
-        <Button
-            android:id="@+id/buttonDebugRoom2"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="130dp"
-            android:background="#00FFFFFF"
-            android:drawableLeft="@drawable/ic_round_insert_comment_24"
-            android:drawableTint="@color/text"
-            android:text="@string/project_debugroom"
-            android:textColor="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
-
-        <Button
-            android:id="@+id/buttonProjectConfig2"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="130dp"
-            android:background="#00FFFFFF"
-            android:drawableLeft="@drawable/ic_round_settings_24"
-            android:drawableTint="@color/text"
-            android:text="@string/project_settings"
-            android:textColor="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
-
-        <Button
-            android:id="@+id/buttonProjectInfo2"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="130dp"
-            android:background="#00FFFFFF"
-            android:drawableLeft="@drawable/ic_round_info_24"
-            android:drawableTint="@color/text"
-            android:text="@string/project_info"
-            android:textColor="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
-
-        <Button
-            android:id="@+id/buttonProjectPin2"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="130dp"
-            android:background="#00FFFFFF"
-            android:drawableLeft="@drawable/ic_round_star_24"
-            android:drawableTint="@color/text"
-            android:text="@string/project_favorite"
-            android:textColor="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
-            -->
-
         <ImageButton
             android:id="@+id/buttonEditCode"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="#00FFFFFF"
+            style="@style/SL.IconBtn.Ghost"
             app:layout_alignSelf="center"
-            app:srcCompat="@drawable/ic_round_edit_24"
-            app:tint="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
+            app:srcCompat="@drawable/ic_sl_edit"
+            tools:ignore="ContentDescription"/>
 
         <ImageButton
             android:id="@+id/buttonRecompile"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="#00FFFFFF"
+            style="@style/SL.IconBtn.Ghost"
             app:layout_alignSelf="center"
-            app:srcCompat="@drawable/ic_round_refresh_24"
-            app:tint="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
+            app:srcCompat="@drawable/ic_sl_refresh"
+            tools:ignore="ContentDescription"/>
 
         <ImageButton
             android:id="@+id/buttonDebugRoom"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="#00FFFFFF"
+            style="@style/SL.IconBtn.Ghost"
             app:layout_alignSelf="center"
-            app:srcCompat="@drawable/ic_round_insert_comment_24"
-            app:tint="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
+            app:srcCompat="@drawable/ic_sl_chat"
+            tools:ignore="ContentDescription"/>
 
         <ImageButton
             android:id="@+id/buttonProjectConfig"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="#00FFFFFF"
+            style="@style/SL.IconBtn.Ghost"
             app:layout_alignSelf="center"
-            app:srcCompat="@drawable/ic_round_settings_24"
-            app:tint="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
+            app:srcCompat="@drawable/ic_sl_settings"
+            tools:ignore="ContentDescription"/>
 
         <ImageButton
             android:id="@+id/buttonProjectInfo"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="#00FFFFFF"
+            style="@style/SL.IconBtn.Ghost"
             app:layout_alignSelf="center"
-            app:srcCompat="@drawable/ic_round_info_24"
-            app:tint="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
+            app:srcCompat="@drawable/ic_sl_info"
+            tools:ignore="ContentDescription"/>
 
         <ImageButton
             android:id="@+id/buttonProjectPin"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="#00FFFFFF"
+            style="@style/SL.IconBtn.Ghost"
             app:layout_alignSelf="center"
-            app:srcCompat="@drawable/ic_round_star_24"
-            app:tint="@color/text"
-            tools:ignore="SpeakableTextPresentCheck" />
+            app:srcCompat="@drawable/ic_sl_star"
+            tools:ignore="ContentDescription"/>
     </com.google.android.flexbox.FlexboxLayout>
 
     <LinearLayout
         android:id="@+id/progressWrapper"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@color/transparent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:paddingHorizontal="@dimen/sl_row_pad"
+        android:paddingVertical="8dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <TextView
+            android:id="@+id/progressState"
+            style="@style/SL.Lists.RowSub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/default_placeholder"
+            android:textAlignment="textEnd"
+            android:textSize="11.5sp"/>
+
         <ProgressBar
             android:id="@+id/progressBar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="16dp"
-            android:progressDrawable="@drawable/round_progressbar" />
-
-        <TextView
-            android:id="@+id/progressState"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginEnd="24dp"
-            android:fontFamily="@font/nanumsquare_round_extrabold"
-            android:text="@string/default_placeholder"
-            android:textAlignment="textEnd" />
+            android:layout_height="4dp"
+            android:layout_marginTop="6dp"
+            android:max="100"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progressDrawable="@drawable/sl_progress"/>
     </LinearLayout>
 </com.google.android.flexbox.FlexboxLayout>

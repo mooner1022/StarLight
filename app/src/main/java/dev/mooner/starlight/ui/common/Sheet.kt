@@ -1,20 +1,22 @@
 package dev.mooner.starlight.ui.common
 
+import androidx.core.view.children
+import android.view.animation.DecelerateInterpolator
+import android.util.TypedValue
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.ContextWrapper
-import android.graphics.drawable.Drawable
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.core.view.children
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -25,6 +27,8 @@ import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.DialogSheetBinding
 import dev.mooner.starlight.databinding.ItemSheetCheckboxBinding
 import dev.mooner.starlight.databinding.ItemSheetGridBinding
+import dev.mooner.starlight.utils.getTypeface
+import dev.mooner.configdsl.R as SlR
 
 class SheetGridItem(
     @DrawableRes val icon: Int,
@@ -38,11 +42,13 @@ class SheetBuilder internal constructor(private val context: Context) {
     var isMessageSelectable: Boolean = false
     var note: CharSequence? = null
     @DrawableRes
-    var icon: Int = R.drawable.ic_store_sparkle
+    var icon: Int = SlR.drawable.ic_sl_sparkle
     var iconLoader: (ImageView.() -> Unit)? = null
     var cancelable: Boolean = true
     var cancelOnTouchOutside: Boolean = true
     var lifecycleOwner: LifecycleOwner? = null
+    /** Whether confirming does something that can't be taken back: the confirm button is then the danger one. */
+    var isPositiveDestructive: Boolean = false
 
     internal var positive: SheetAction? = null
     internal var negative: SheetAction? = null
@@ -134,7 +140,7 @@ class Sheet internal constructor(
 
     fun setPositiveEnabled(enabled: Boolean) {
         binding.positive.isEnabled = enabled
-        binding.positive.alpha = if (enabled) 1f else 0.4f
+        binding.positive.alpha = if (enabled) 1f else ResourcesCompat.getFloat(binding.root.resources, SlR.dimen.sl_disabled_alpha)
     }
 
     fun setNegativeText(text: CharSequence) {
@@ -145,15 +151,11 @@ class Sheet internal constructor(
         binding.neutral.text = text
     }
 
-    private val noteDrawables = binding.note.compoundDrawablesRelative
-
     /** Shows [text] below the content and scrolls to it, or hides the note when it is empty. */
     fun setNote(text: CharSequence?, isError: Boolean = false) {
         with(binding.note) {
             setTextOrHide(text)
-            setTextColor(context.getColor(if (isError) R.color.code_error else R.color.text_sub))
-            val (start, top, end, bottom) = if (isError) arrayOfNulls<Drawable>(4) else noteDrawables
-            setCompoundDrawablesRelativeWithIntrinsicBounds(start, top, end, bottom)
+            setNoteLook(isError)
         }
         if (!text.isNullOrEmpty())
             binding.scroll.post { binding.scroll.smoothScrollTo(0, binding.note.bottom) }
@@ -184,6 +186,7 @@ fun Context.showSheet(block: SheetBuilder.() -> Unit): Sheet {
         if (builder.isMessageSelectable)
             message.setTextIsSelectable(true)
         note.setTextOrHide(builder.note)
+        note.setNoteLook(isError = false)
 
         val container = if (builder.isContentScrollable) content else fixedContent
         builder.content?.invoke(inflater, container)
@@ -201,13 +204,15 @@ fun Context.showSheet(block: SheetBuilder.() -> Unit): Sheet {
         positive.bindAction(sheet, builder.positive)
         negative.bindAction(sheet, builder.negative)
         neutral.bindAction(sheet, builder.neutral)
+        if (builder.isPositiveDestructive) {
+            positive.setBackgroundResource(SlR.drawable.bg_sl_btn_danger)
+            positive.setTextColor(ContextCompat.getColor(this@showSheet, SlR.color.sl_danger))
+        }
         if (builder.positive == null && builder.negative == null && builder.neutral == null) {
             buttons.visibility = View.GONE
             buttonsDivider.visibility = View.GONE
-            scroll.updatePadding(bottom = (20 * root.resources.displayMetrics.density).toInt())
+            scroll.updatePadding(bottom = (4 * root.resources.displayMetrics.density).toInt())
         }
-        scroll.setOnScrollChangeListener { _, _, _, _, _ -> updateDivider() }
-        scroll.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateDivider() }
     }
 
     dialog.setCancelable(builder.cancelable)
@@ -231,6 +236,25 @@ fun Context.showSheet(block: SheetBuilder.() -> Unit): Sheet {
     }
     dialog.show()
     return sheet
+}
+
+/** What the sheet holds comes in one after another, each rising a little as the sheet itself slides up. */
+private fun DialogSheetBinding.playEnterAnimation() {
+    if (!ValueAnimator.areAnimatorsEnabled())
+        return
+    val offset = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, root.resources.displayMetrics)
+    val targets = listOf(message) + content.children.toList() + listOf(note, checkboxes) + fixedContent.children.toList() + listOf(buttons)
+    targets.filter { it.isVisible }.forEachIndexed { i, view ->
+        view.alpha = 0f
+        view.translationY = offset
+        view.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(120L + i * 45L)
+            .setDuration(360)
+            .setInterpolator(DecelerateInterpolator(2f))
+            .start()
+    }
 }
 
 private fun Context.findLifecycleOwner(): LifecycleOwner? =
@@ -278,24 +302,17 @@ private fun TextView.bindAction(sheet: Sheet, action: SheetAction?) {
     }
 }
 
-private fun DialogSheetBinding.updateDivider() {
-    val target = if (scroll.canScrollVertically(1)) 1f else 0f
-    if (buttonsDivider.alpha != target)
-        buttonsDivider.animate().alpha(target).setDuration(150).start()
+/** The note under a sheet's content: a hint with an info icon, or a refusal in the danger ink with a warning. */
+internal fun TextView.setNoteLook(isError: Boolean) {
+    val ink = ContextCompat.getColor(context, if (isError) SlR.color.sl_danger else SlR.color.sl_text_2)
+    val iconInk = ContextCompat.getColor(context, if (isError) SlR.color.sl_danger else SlR.color.sl_text_3)
+    setTextColor(ink)
+    getTypeface(context, if (isError) R.font.wantedsans_medium else R.font.wantedsans_regular)?.let { typeface = it }
+    val size = (NOTE_ICON_DP * resources.displayMetrics.density).toInt()
+    val icon = ContextCompat.getDrawable(context, if (isError) SlR.drawable.ic_sl_warning else SlR.drawable.ic_sl_info)?.mutate()
+    icon?.setBounds(0, 0, size, size)
+    icon?.setTint(iconInk)
+    setCompoundDrawablesRelative(icon, null, null, null)
 }
 
-private fun DialogSheetBinding.playEnterAnimation() {
-    val offset = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, root.resources.displayMetrics)
-    val targets = listOf(message) + content.children.toList() + listOf(note, checkboxes) + fixedContent.children.toList() + listOf(buttons)
-    targets.filter { it.isVisible }.forEachIndexed { i, view ->
-        view.alpha = 0f
-        view.translationY = offset
-        view.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setStartDelay(120L + i * 45L)
-            .setDuration(360)
-            .setInterpolator(DecelerateInterpolator(2f))
-            .start()
-    }
-}
+private const val NOTE_ICON_DP = 14

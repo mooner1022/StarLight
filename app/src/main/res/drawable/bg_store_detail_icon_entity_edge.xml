@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The edge over the icon in a required plugin's row. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="@dimen/sl_entity_icon_radius"/>
+    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_ring"/>
+</shape>

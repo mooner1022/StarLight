@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L3: what sits in a group of a sheet, which is L2 itself (a select box, a nested list). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_fill_2"/>
+    <corners android:radius="@dimen/sl_radius_sm"/>
+</shape>

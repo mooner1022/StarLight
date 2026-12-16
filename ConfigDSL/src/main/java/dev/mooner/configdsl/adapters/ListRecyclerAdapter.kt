@@ -6,6 +6,7 @@
 
 package dev.mooner.configdsl.adapters
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +19,18 @@ import dev.mooner.configdsl.options.OnDrawBlock
 import dev.mooner.configdsl.options.OnInflateBlock
 import kotlinx.serialization.json.JsonObject
 import java.util.*
+
+/**
+ * The list a form's options are shown in, over a sheet. Groups drawn in it know they are on a sheet, which is the
+ * L1 surface itself, and step down a level.
+ */
+internal class FormRecyclerView(context: Context): RecyclerView(context) {
+
+    init {
+        overScrollMode = OVER_SCROLL_NEVER
+        isNestedScrollingEnabled = false
+    }
+}
 
 class ListRecyclerAdapter(
     val onDrawBlock    : OnDrawBlock,
@@ -33,7 +46,8 @@ class ListRecyclerAdapter(
         val view = LayoutInflater
             .from(parent.context)
             .inflate(R.layout.config_custom, parent, false)
-        onInflateBlock(view)
+        // The item's own view is the container: what the block fills, as it always has been.
+        onInflateBlock(view.findViewById(R.id.container))
         return ListViewHolder(view)
     }
 
@@ -46,13 +60,14 @@ class ListRecyclerAdapter(
         val context = holder.itemView.context
 
         onDrawBlock(holder.container, data[position])
+        holder.remove.setOnClickListener {
+            if (isEnabled)
+                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(::removeData)
+        }
         holder.container.setOnClickListener {
             if (!isEnabled)
                 return@setOnClickListener
-            val recycler = RecyclerView(context).apply {
-                overScrollMode = View.OVER_SCROLL_NEVER
-                isNestedScrollingEnabled = false
-            }
+            val recycler = FormRecyclerView(context)
             val cloned = data[position].toMutableMap()
             val configAdapter = ConfigAdapter.Builder(context) {
                 bind(recycler)
@@ -100,5 +115,6 @@ class ListRecyclerAdapter(
 
     inner class ListViewHolder(itemView: View): RecyclerView.ViewHolder(itemView) {
         var container: FrameLayout = itemView.findViewById(R.id.container)
+        internal val remove: View = itemView.findViewById(R.id.remove)
     }
 }

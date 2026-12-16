@@ -24,26 +24,97 @@
     </style>
 
     <!-- Over a group in a sheet's content, such as the color picker's shades. -->
-    <style name="ColorPickerLabel">
+    <style name="ColorPickerLabel" parent="SL.SectionLabel">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">16dp</item>
         <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <!--
+      One option of a segmented control: a pill in a track (bg_sl_segment_track, 3dp of padding). Picked, it takes the
+      gold pill and bold ink; see setSegmentPicked.
+    -->
+    <style name="SheetSegmentOption" parent="SL.Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
         <item name="android:fontFamily">@font/wantedsans_medium</item>
-        <item name="android:includeFontPadding">false</item>
-        <item name="android:textColor">@color/text_sub</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textColor">@color/sl_segment_text</item>
         <item name="android:textSize">13sp</item>
     </style>
 
-    <!-- One option of a two-way switch in a sheet; picked, it takes the gold pill. -->
-    <style name="ColorPickerMode">
+    <!-- One option of a two-way switch in a sheet: it shares the track with the other and takes half of it. -->
+    <style name="ColorPickerMode" parent="SheetSegmentOption">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
+    </style>
+
+    <!-- The label of a chip in a sheet. -->
+    <style name="TextAppearance.StarLight.SheetChip" parent="TextAppearance.MaterialComponents.Chip">
         <item name="android:fontFamily">@font/wantedsans_medium</item>
-        <item name="android:gravity">center</item>
-        <item name="android:includeFontPadding">false</item>
-        <item name="android:textColor">@color/agent_text</item>
+        <item name="fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!--
+      An option of a segmented control that is a chip, so that a ChipGroup can keep the choice: it sits in a group that
+      has bg_sl_segment_track for its background and 3dp of padding.
+    -->
+    <style name="Widget.StarLight.SheetSegmentChip" parent="Widget.MaterialComponents.Chip.Choice">
+        <item name="android:textAppearance">@style/TextAppearance.StarLight.SheetChip</item>
+        <item name="android:textColor">@color/sl_segment_text</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipBackgroundColor">@color/chip_selector</item>
+        <item name="chipCornerRadius">@dimen/sl_radius_pill</item>
+        <item name="chipEndPadding">4dp</item>
+        <item name="chipIconSize">16dp</item>
+        <item name="chipIconTint">@color/sl_segment_text</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipStartPadding">9dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="iconStartPadding">0dp</item>
+        <item name="rippleColor">@color/sl_ripple_gold</item>
+        <item name="textEndPadding">4dp</item>
+        <item name="textStartPadding">2dp</item>
+    </style>
+
+    <!-- A text field of a sheet: the second layer, no outline until it has focus, which is the gold ring. -->
+    <style name="Widget.StarLight.SheetInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/sl_fill_1</item>
+        <item name="boxStrokeColor">@color/sheet_input_stroke</item>
+        <item name="boxStrokeErrorColor">@color/sl_danger</item>
+        <item name="boxStrokeWidth">@dimen/sl_stroke</item>
+        <item name="boxStrokeWidthFocused">@dimen/sl_stroke_focus</item>
+        <item name="boxCornerRadiusTopStart">@dimen/sl_radius_sm</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/sl_radius_sm</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/sl_radius_sm</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/sl_radius_sm</item>
+        <item name="hintEnabled">false</item>
+        <item name="errorTextAppearance">@style/TextAppearance.StarLight.SheetFieldError</item>
+        <item name="errorTextColor">@color/sl_danger</item>
+        <item name="errorIconDrawable">@null</item>
+        <item name="endIconTint">@color/sl_text_2</item>
+        <item name="prefixTextColor">@color/sl_text_2</item>
+    </style>
+
+    <!-- Under a field of a sheet: why its value is refused. -->
+    <style name="TextAppearance.StarLight.SheetFieldError" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textColor">@color/sl_danger</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- The text inside a field of a sheet. -->
+    <style name="SheetInputText" parent="SL.Text">
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:textColorHint">@color/sl_text_3</item>
         <item name="android:textSize">14sp</item>
     </style>
 </resources>

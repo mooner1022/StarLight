@@ -10,11 +10,13 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.docs.DocsIndex
@@ -97,11 +99,12 @@ class AgentDocsActivity : AppCompatActivity() {
         for (each in Category.entries) {
             val chip = TextView(this).apply {
                 text = getString(R.string.agent_docs_category_count, getString(labelOf(each)), index.entries(each).size)
-                typeface = ResourcesCompat.getFont(context, R.font.wantedsans_medium)
-                textSize = 13f
-                minHeight = AgentUi.dp(context, 34)
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(AgentUi.dp(context, 14), 0, AgentUi.dp(context, 14), 0)
+                typeface = ResourcesCompat.getFont(context, R.font.wantedsans_bold)
+                textSize = 12f
+                includeFontPadding = false
+                minHeight = AgentUi.dp(context, 30)
+                gravity = android.view.Gravity.CENTER
+                setPadding(AgentUi.dp(context, 11), 0, AgentUi.dp(context, 11), 0)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     .apply { marginEnd = AgentUi.dp(context, 6) }
                 setOnClickListener { show(each) }
@@ -117,8 +120,8 @@ class AgentDocsActivity : AppCompatActivity() {
         for (i in 0 until binding.categories.childCount) {
             val chip = binding.categories.getChildAt(i) as TextView
             val selected = chip.tag == category
-            chip.setBackgroundResource(if (selected) R.drawable.bg_agent_chip else R.drawable.bg_agent_chip_outline)
-            chip.setTextColor(ContextCompat.getColor(this, if (selected) R.color.agent_accent else R.color.agent_text_muted))
+            chip.setBackgroundResource(if (selected) SlR.drawable.bg_sl_chip_tonal else SlR.drawable.bg_sl_chip_canvas)
+            chip.setTextColor(ContextCompat.getColor(this, if (selected) SlR.color.sl_text_gold else SlR.color.sl_text_1))
         }
         val rows = index.grouped(category).flatMap { (source, entries) ->
             listOf<Row>(Row.Section(sourceLabel(this, source), entries.size)) + entries.map(Row::Doc)
@@ -149,6 +152,9 @@ class AgentDocsActivity : AppCompatActivity() {
         class SectionHolder(val binding: ItemAgentDocSectionBinding) : RecyclerView.ViewHolder(binding.root)
         class DocHolder(val binding: ItemAgentDocBinding) : RecyclerView.ViewHolder(binding.root)
 
+        private fun getItemOrNull(position: Int): Row? =
+            if (position in 0 until itemCount) getItem(position) else null
+
         override fun getItemViewType(position: Int): Int =
             if (getItem(position) is Row.Section) TYPE_SECTION else TYPE_DOC
 
@@ -168,6 +174,17 @@ class AgentDocsActivity : AppCompatActivity() {
                 }
                 is Row.Doc -> (holder as DocHolder).binding.apply {
                     val entry = row.entry
+                    // The docs of a group are the rows of one card, so the first and the last round its corners.
+                    val first = getItemOrNull(position - 1) !is Row.Doc
+                    val last = getItemOrNull(position + 1) !is Row.Doc
+                    root.setBackgroundResource(when {
+                        first && last -> SlR.drawable.bg_sl_card_press
+                        first         -> R.drawable.bg_agent_x_group_top
+                        last          -> R.drawable.bg_agent_x_group_bottom
+                        else          -> R.drawable.bg_agent_x_group_mid
+                    })
+                    divider.isVisible = !first
+                    icon.setImageResource(if (entry.category == Category.GUIDE) SlR.drawable.ic_sl_file_text else SlR.drawable.ic_sl_file_code)
                     title.text = entry.title
                     detail.text = entry.detail
                     detail.visibility = if (entry.detail == entry.title) View.GONE else View.VISIBLE

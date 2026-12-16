@@ -1,60 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:background="@color/main_dark"
     android:layout_height="match_parent"
-    android:padding="@dimen/card_radius">
+    android:background="@drawable/bg_home_uptime"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/sl_uptime_min_height"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="8dp">
+
+    <ImageView
+        android:id="@+id/imageView4"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_sl_clock"
+        app:tint="@color/sl_text_gold"/>
+
+    <TextView
+        android:id="@+id/textView3"
+        style="@style/Home.UptimeLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="7dp"
+        android:text="@string/widget_uptime"/>
 
     <TextSwitcher
         android:id="@+id/uptimeText"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="5"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/textView3"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1">
 
         <TextView
+            style="@style/Home.UptimeValue"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/wantedsans_medium"
-            android:text="12 : 10 : 28"
-            android:textAlignment="center"
-            android:textColor="@color/white"
-            android:textSize="20sp"/>
+            android:layout_height="match_parent"
+            android:gravity="center_vertical|end"
+            tools:text="12:10:28"/>
 
         <TextView
+            style="@style/Home.UptimeValue"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/wantedsans_medium"
-            android:textAlignment="center"
-            android:textColor="@color/white"
-            android:textSize="20sp"/>
+            android:layout_height="match_parent"
+            android:gravity="center_vertical|end"/>
     </TextSwitcher>
 
-    <TextView
-        android:id="@+id/textView3"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/wantedsans_regular"
-        android:text="@string/widget_uptime"
-        android:textColor="@android:color/white"
-        android:textSize="16sp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/imageView4"
-        app:layout_constraintBottom_toBottomOf="parent"/>
-
-    <ImageView
-        android:id="@+id/imageView4"
-        android:layout_width="0dp"
-        android:layout_height="20dp"
-        android:src="@drawable/ic_round_access_time_24"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="#FFFFFF"/>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

@@ -19,12 +19,27 @@ import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.plugins.setup.PluginSetupPrompter
 import dev.mooner.starlight.ui.plugins.setup.needsSetup
 import java.io.File
+import dev.mooner.configdsl.R as SlR
 
+/**
+ * What a plugin is up to, for its row and its info screen.
+ *
+ * [color] is the status as text or an icon; [dot] is the same status as the dot on the plugin's icon, a lighter shade
+ * of it that holds up without being read.
+ */
 internal data class PluginStatus(
     val text: String,
     @ColorRes val color: Int,
     val isProblem: Boolean = false,
+    @ColorRes val dot: Int = dotOf(color),
 )
+
+internal fun dotOf(@ColorRes color: Int): Int = when (color) {
+    SlR.color.sl_ok     -> SlR.color.sl_ok_dot
+    SlR.color.sl_attn   -> SlR.color.sl_attn_dot
+    SlR.color.sl_danger -> SlR.color.sl_danger_dot
+    else                -> SlR.color.sl_fill_3
+}
 
 internal fun Context.pluginInstaller(): PluginInstaller =
     PluginInstaller(getStarLightDirectory().resolve("plugins"), filesDir)
@@ -48,51 +63,51 @@ internal fun Context.pluginCategoryName(category: PluginCategory): String =
 internal fun Context.pluginStatus(entry: InstalledPlugin?, change: PluginChange?): PluginStatus {
     when (change) {
         is PluginChange.Removed ->
-            return PluginStatus(getString(R.string.plugin_status_removed), R.color.text_sub)
+            return PluginStatus(getString(R.string.plugin_status_removed), SlR.color.sl_text_2)
         is PluginChange.Installed ->
-            return PluginStatus(getString(R.string.plugin_status_installed), R.color.main_bright)
+            return PluginStatus(getString(R.string.plugin_status_installed), SlR.color.sl_attn)
         is PluginChange.Updated ->
             return PluginStatus(
                 getString(R.string.plugin_status_updated, "v${change.from}", change.info.displayVersion()),
-                R.color.main_bright
+                SlR.color.sl_attn
             )
         null -> {}
     }
-    entry ?: return PluginStatus("", R.color.text_sub)
+    entry ?: return PluginStatus("", SlR.color.sl_text_2)
     val info = entry.info
     val version = info?.displayVersion().orEmpty()
     val state = entry.state
     if (info != null && !entry.isDuplicate && state !is PluginState.Disabled && !pluginManager.isPluginEnabled(info.id))
-        return PluginStatus(getString(R.string.plugin_status_disable_pending), R.color.main_bright)
+        return PluginStatus(getString(R.string.plugin_status_disable_pending), SlR.color.sl_attn)
     return when (state) {
         is PluginState.Loaded ->
             if (state.plugin.needsSetup())
-                PluginStatus("${getString(R.string.plugin_status_setup_required)} · $version", R.color.main_bright)
+                PluginStatus("${getString(R.string.plugin_status_setup_required)} · $version", SlR.color.sl_attn)
             else
                 PluginStatus(
                     listOf(version, info!!.authors.joinToString(), Formatter.formatShortFileSize(this, entry.file.length()))
                         .filter(String::isNotBlank)
                         .joinToString(" · "),
-                    R.color.card_enabled
+                    SlR.color.sl_ok
                 )
         PluginState.Disabled ->
             if (pluginManager.isPluginEnabled(info!!.id))
-                PluginStatus(getString(R.string.plugin_status_enable_pending), R.color.main_bright)
+                PluginStatus(getString(R.string.plugin_status_enable_pending), SlR.color.sl_attn)
             else
-                PluginStatus("${getString(R.string.plugin_status_disabled)} · $version", R.color.text_sub)
+                PluginStatus("${getString(R.string.plugin_status_disabled)} · $version", SlR.color.sl_text_2)
         PluginState.SafeMode ->
-            PluginStatus("${getString(R.string.plugin_status_safe_mode)} · $version", R.color.text_sub)
+            PluginStatus("${getString(R.string.plugin_status_safe_mode)} · $version", SlR.color.sl_text_2)
         is PluginState.Excluded ->
-            PluginStatus(exclusionText(state.exclusion), R.color.orange, isProblem = true)
+            PluginStatus(exclusionText(state.exclusion), SlR.color.sl_attn, isProblem = true)
         is PluginState.Failed ->
             PluginStatus(
                 // The whole error when it has no message: the class name alone ("NullPointerException") says too little.
                 getString(R.string.plugin_status_failed, state.error.message ?: state.error.toString()),
-                R.color.code_error,
+                SlR.color.sl_danger,
                 isProblem = true
             )
         is PluginState.Invalid ->
-            PluginStatus(getString(R.string.plugin_status_invalid), R.color.code_error, isProblem = true)
+            PluginStatus(getString(R.string.plugin_status_invalid), SlR.color.sl_danger, isProblem = true)
     }
 }
 
@@ -190,7 +205,7 @@ internal fun LifecycleOwner.showRemovePluginDialog(
         lifecycleOwner = this@showRemovePluginDialog
         title = context.getString(R.string.plugin_remove_title, name)
         this.message = message
-        icon = R.drawable.ic_round_delete_forever_24
+        icon = SlR.drawable.ic_sl_delete
         if (canDeleteData)
             checkbox(R.string.plugin_remove_delete_data)
         positive(R.string.plugin_remove) { sheet ->

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The fill of a chip in the Logs tab's toolbar, which stands on the page: the card's surface, and gold once it is on. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/sl_gold_primary"/>
+    <item android:color="@color/sl_surface"/>
+</selector>

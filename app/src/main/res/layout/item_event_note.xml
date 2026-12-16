@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A line of explanation under a list, or what a typed entry matches. -->
 <TextView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/SL.FieldNote"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="4dp"
     android:layout_marginBottom="2dp"
-    android:fontFamily="@font/wantedsans_regular"
-    android:textColor="@color/text_sub"
-    android:textSize="12sp"
     tools:text="등록된 이벤트가 없는 항목이에요."/>

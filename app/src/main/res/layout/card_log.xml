@@ -1,95 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  One log. In the card view it is a card of its own, in a hairline by day, with its tag, its time and its message; in
+  the text view it is a line of code with the level's bar before it, and the list puts the lines on one block.
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:backgroundTint="@color/transparent"
     android:orientation="vertical">
 
     <LinearLayout
         android:id="@+id/textModeContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
         android:visibility="gone"
         tools:visibility="gone">
 
         <View
             android:id="@+id/textModeStateIndicator"
-            android:layout_width="4dp"
+            android:layout_width="3dp"
             android:layout_height="match_parent"
-            android:layout_marginVertical="2dp"
-            android:background="@color/card_enabled"/>
+            android:background="@drawable/bg_logs_bar"/>
 
         <TextView
             android:id="@+id/textModeMessage"
+            style="@style/SL.Text.Code"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:bufferType="spannable"
-            android:fontFamily="@font/jbmono_nl_regular"
-            android:paddingHorizontal="4dp"
+            android:lineSpacingExtra="2dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="2dp"
+            android:textSize="11.5sp"
             tools:text="This is a dummy log content"/>
     </LinearLayout>
 
-    <com.google.android.material.card.MaterialCardView
+    <!-- The card: the log's tag in its level's color with the time at the end of its line, and the message under. -->
+    <FrameLayout
         android:id="@+id/normalModeContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="6dp"
-        app:cardBackgroundColor="@color/background_log_card"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/log_card_stroke"
-        app:strokeWidth="1dp"
+        android:background="@drawable/bg_log_card"
         tools:visibility="visible">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/rootLayout"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content">
 
             <TextView
                 android:id="@+id/logTitleText"
+                style="@style/SL.Text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_marginTop="10dp"
                 android:ellipsize="end"
-                android:fontFamily="@font/nanumsquare_round_bold"
+                android:fontFamily="@font/wantedsans_bold"
                 android:maxLines="1"
                 android:textSize="14sp"
-                tools:text="TITLE"
                 app:layout_constraintEnd_toStartOf="@+id/logTimeStampText"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="TITLE"/>
 
             <TextView
                 android:id="@+id/logContentText"
-                android:layout_width="match_parent"
+                style="@style/SL.Text"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_marginTop="4dp"
                 android:layout_marginEnd="14dp"
                 android:layout_marginBottom="10dp"
-                android:fontFamily="@font/nanumsquare_round_regular"
-                tools:text="TextView"
+                android:textSize="14sp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/logTitleText"/>
+                app:layout_constraintTop_toBottomOf="@+id/logTitleText"
+                tools:text="TextView"/>
 
             <TextView
                 android:id="@+id/logTimeStampText"
+                style="@style/SL.Text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:layout_marginEnd="14dp"
-                android:fontFamily="@font/nanumsquare_round_light"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/sl_text_3"
+                android:textSize="14sp"
                 app:layout_constraintBottom_toBottomOf="@+id/logTitleText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@+id/logTitleText"
                 tools:text="05/19 09:03:10"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 </LinearLayout>

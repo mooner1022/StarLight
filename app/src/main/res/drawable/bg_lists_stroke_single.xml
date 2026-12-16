@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card hairline around a row that is alone in its card. Drawn over the row, so a tray never covers it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="@dimen/sl_radius_md"/>
+    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
+</shape>

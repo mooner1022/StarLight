@@ -7,7 +7,7 @@
 package dev.mooner.starlight
 
 import android.os.Bundle
-import android.view.ViewGroup
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -20,8 +20,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withStarted
-import androidx.transition.ChangeBounds
-import androidx.transition.TransitionManager
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.appbar.AppBarLayout
 import dev.mooner.starlight.databinding.ActivityMainBinding
@@ -41,21 +39,30 @@ import dev.mooner.starlight.ui.settings.update.AppUpdater
 import dev.mooner.starlight.ui.settings.update.UpdateCheckResult
 import dev.mooner.starlight.ui.settings.update.checkForUpdate
 import dev.mooner.starlight.ui.settings.update.isAutoUpdateCheckEnabled
-import dev.mooner.starlight.utils.LAYOUT_TABLET
+import dev.mooner.starlight.ui.main.ContentColumn
+import dev.mooner.starlight.ui.main.MainNavigation
+import dev.mooner.starlight.ui.main.NavRailView
+import dev.mooner.starlight.ui.main.TabContentTransition
 import dev.mooner.starlight.utils.extendBehindStatusBar
-import dev.mooner.starlight.utils.layoutMode
 import dev.mooner.starlight.utils.restartIfNotReady
 import dev.mooner.starlight.utils.showChangelogDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import dev.mooner.configdsl.R as SlR
 
 class MainActivity : AppCompatActivity() {
 
     lateinit var binding: ActivityMainBinding
     private lateinit var updater: AppUpdater
+    private lateinit var navigation: MainNavigation
+    private lateinit var tabTransition: TabContentTransition
+    private lateinit var contentColumn: ContentColumn
     private var currentTabId: Int = R.id.nav_home
+
+    // Whether the user has folded the rail open or shut. Until they do it follows the width of the window.
+    private var railExpanded: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Brought back before the runtime started: start over without restoring the tabs, which need it.
@@ -65,6 +72,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
         super.onCreate(savedInstanceState)
+
+        railExpanded = savedInstanceState
+            ?.takeIf { it.containsKey(STATE_RAIL_EXPANDED) }
+            ?.getBoolean(STATE_RAIL_EXPANDED)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -76,24 +87,21 @@ class MainActivity : AppCompatActivity() {
             !log.message.startsWith("ECOMF: ") && !(log.flags hasFlag LogData.FLAG_COMPILE_RESULT)
         }
 
+        setUpNavigation()
+
         binding.apply {
             viewPager.adapter = ViewPagerAdapter(this@MainActivity)
             viewPager.registerOnPageChangeCallback(getOnPageChangeCallback())
             viewPager.getChildAt(0).defaultFocusHighlightEnabled = false
 
-            bottomMenu.setItemSelected(R.id.nav_home, isSelected = true)
-            bottomMenu.setOnItemSelectedListener(::handleMenuItemSelection)
-            if (layoutMode == LAYOUT_TABLET) {
-                buttonExpandMenu?.setOnClickListener {
-                    bottomMenu.let { menu ->
-                        TransitionManager.beginDelayedTransition(root as ViewGroup, ChangeBounds())
-                        if (menu.isExpanded())
-                            menu.collapse()
-                        else
-                            menu.expand()
-                    }
-                }
-            }
+            tabTransition = TabContentTransition(viewPager)
+            contentColumn = ContentColumn(
+                pager = viewPager,
+                maxWidth = resources.getDimensionPixelSize(SlR.dimen.sl_max_content_width),
+                fullWidthPage = ViewPagerAdapter.PAGE_LOGS,
+                onChanged = { alignHeaderToContent() },
+            )
+            contentColumn.attach()
 
             skyHeader.nightStars?.brightness = 0.75f
 
@@ -157,19 +165,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setCurrentTab(id: Int) {
-        val index = when(id) {
-            R.id.nav_home     -> 0
-            R.id.nav_projects -> 1
-            R.id.nav_agent    -> 2
-            R.id.nav_plugins  -> 3
-            R.id.nav_logs     -> 4
-            R.id.nav_settings -> 5
-            else              -> 0
-        }
-        binding.apply {
-            showPage(index)
-            bottomMenu.setItemSelected(id, true)
-        }
+        showPage(ViewPagerAdapter.positionOfTab(id))
+        navigation.selectItem(id)
         onPageChanged(id)
     }
 
@@ -177,39 +174,45 @@ class MainActivity : AppCompatActivity() {
         object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                val id = when(position) {
-                    0 -> R.id.nav_home
-                    1 -> R.id.nav_projects
-                    2 -> R.id.nav_agent
-                    3 -> R.id.nav_plugins
-                    4 -> R.id.nav_logs
-                    5 -> R.id.nav_settings
-                    else -> R.id.nav_home
-                }
-                binding.bottomMenu.setItemSelected(id, true)
+                val id = ViewPagerAdapter.tabIdAt(position)
+                navigation.selectItem(id)
                 onPageChanged(id)
             }
         }
 
     private fun handleMenuItemSelection(id: Int) {
-        val index = when(id) {
-            R.id.nav_home     -> 0
-            R.id.nav_projects -> 1
-            R.id.nav_agent    -> 2
-            R.id.nav_plugins  -> 3
-            R.id.nav_logs     -> 4
-            R.id.nav_settings -> 5
-            else              -> 0
-        }
-        showPage(index)
+        showPage(ViewPagerAdapter.positionOfTab(id))
         onPageChanged(id)
     }
 
     // Slides only to a neighbouring page. Over several pages, a frame stalled by a tab being created makes the slide
     // pass its page and stop on the last one, and the pager doesn't report where it stopped: the menu and the
-    // title would show one tab and the page another.
-    private fun showPage(index: Int) =
-        binding.viewPager.setCurrentItem(index, abs(index - binding.viewPager.currentItem) <= 1)
+    // title would show one tab and the page another. A page further away is shown at once, and fades in.
+    private fun showPage(index: Int) {
+        val pager = binding.viewPager
+        val distance = abs(index - pager.currentItem)
+        pager.setCurrentItem(index, distance <= 1)
+        if (distance > 1)
+            tabTransition.play()
+    }
+
+    /**
+     * Finds the bar or the rail of this layout. The menu of tabs and its listener are the same for both; the rail
+     * also remembers whether the user folded it, and starts open from a wide enough window.
+     */
+    private fun setUpNavigation() {
+        // The bar of a narrow window and the rail of a wide one have the one id, in their own layouts.
+        val menu = binding.bottomMenu as MainNavigation
+        navigation = menu
+        menu.selectItem(R.id.nav_home)
+        menu.onItemSelected = ::handleMenuItemSelection
+
+        if (menu is NavRailView) {
+            val wideEnough = resources.configuration.screenWidthDp >= resources.getInteger(R.integer.shell_rail_open_from_dp)
+            menu.expandTo(railExpanded ?: wideEnough, animate = false)
+            menu.onExpandedChanged = { expanded -> railExpanded = expanded }
+        }
+    }
 
     /**
      * Draws behind the system bars. The sky runs up behind the status bar, and the app bar, which holds the
@@ -225,10 +228,11 @@ class MainActivity : AppCompatActivity() {
             )
             view.updatePadding(left = insets.left, top = 0, right = insets.right, bottom = insets.bottom)
             binding.appBarLayout.updatePadding(top = insets.top)
-            // The side menu of the wide layout starts under the status bar too.
+            // The rail of the wide layout starts under the status bar too.
             binding.constraintLayout2?.updatePadding(top = insets.top)
             binding.skyHeader.extendBehindStatusBar(insets.top)
-            window.navigationBarColor = ContextCompat.getColor(this, R.color.cardview)
+            // The bar floats over the page, so what is behind the system's navigation is the page's own.
+            window.navigationBarColor = ContextCompat.getColor(this, SlR.color.sl_canvas)
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -280,9 +284,30 @@ class MainActivity : AppCompatActivity() {
         binding.statusText.text = status
         currentTabId = id
         backToHome.isEnabled = id != R.id.nav_home
+        alignHeaderToContent()
+    }
+
+    /**
+     * Starts the title where the page's content does. On a window wide enough for the content to keep to a column,
+     * the column is centered, and the title would otherwise be left far from it.
+     */
+    private fun alignHeaderToContent() {
+        if (!::contentColumn.isInitialized)
+            return
+        val inset = contentColumn.insetFor(ViewPagerAdapter.positionOfTab(currentTabId)).toFloat()
+        val shift = if (binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL) -inset else inset
+        binding.titleText.translationX = shift
+        binding.statusText.translationX = shift
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        railExpanded?.let { outState.putBoolean(STATE_RAIL_EXPANDED, it) }
     }
 
     companion object {
+        private const val STATE_RAIL_EXPANDED = "railExpanded"
+
         private var isUpdateChecked = false
     }
 }

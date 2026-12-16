@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/sl_canvas"
     tools:context=".ui.settings.info.AppInfoActivity">
 
     <!-- The sky of the theme, behind the content. Here its emblem is shown in the middle, as the page's mark. -->
@@ -34,9 +34,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/nanumsquare_round_extrabold"
+                android:fontFamily="@font/nanumsquare_neo_extrabold"
+                android:includeFontPadding="false"
                 android:text="Project StarLight"
-                android:textColor="@color/app_info_title"
+                android:textColor="@color/sl_text_1"
                 android:textSize="28sp"
                 tools:ignore="HardcodedText"/>
 
@@ -45,19 +46,23 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/nanumsquare_neo_regular"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/maple_mono_nl_regular"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
                 android:text="@string/app_version"
-                android:textColor="@color/text"
+                android:textColor="@color/sl_text_3"
                 android:textSize="12sp"/>
 
+            <!-- The links and version rows, as a group of settings. -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/card_margin_horizontal"
+                android:layout_marginStart="@dimen/sl_gutter"
                 android:layout_marginTop="25dp"
-                android:layout_marginEnd="@dimen/card_margin_horizontal"
-                android:layout_marginBottom="@dimen/card_margin_horizontal"
+                android:layout_marginEnd="@dimen/sl_gutter"
+                android:layout_marginBottom="@dimen/sl_gutter"
                 android:overScrollMode="never"/>
 
         </LinearLayout>

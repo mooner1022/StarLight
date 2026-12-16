@@ -14,7 +14,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -35,12 +40,14 @@ import dev.mooner.starlight.plugincore.event.on
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.ui.common.Sheet
-import dev.mooner.starlight.ui.common.SheetGridItem
+import dev.mooner.starlight.ui.common.setNoteLook
+import dev.mooner.starlight.ui.common.setSegmentPicked
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.utils.dp
 import kotlinx.coroutines.launch
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
+import dev.mooner.configdsl.R as SlR
 
 class LogsFragment : Fragment(), OnClickListener {
 
@@ -101,9 +108,12 @@ class LogsFragment : Fragment(), OnClickListener {
         msgRegex   = cat.getString("message_regex")?.let { runCatching { LogFilter.messagePattern(it) }.getOrNull() }
 
         val logs = LogCollector.logs
+        // Cards are clipped to the card's corners, as they would be inside a CardView.
+        binding.logsCard.clipToOutline = true
         binding.clearFilter.setOnClickListener { clearFilter() }
 
-        binding.logSettings.setOnClickListener(this)
+        binding.logModeCard.setOnClickListener { changeViewType(LogItem.ViewType.NORMAL) }
+        binding.logModeText.setOnClickListener { changeViewType(LogItem.ViewType.TEXT) }
         binding.logFilter.setOnClickListener(this)
         binding.logAutoscroll.apply {
             setOnCheckedChangeListener { _, isChecked ->
@@ -130,8 +140,6 @@ class LogsFragment : Fragment(), OnClickListener {
 
     override fun onClick(v: View) {
         when(v.id) {
-            R.id.log_settings ->
-                showModeSelectDialog(requireActivity())
             R.id.log_filter ->
                 showLogFilterConfigDialog(requireActivity())
         }
@@ -159,6 +167,42 @@ class LogsFragment : Fragment(), OnClickListener {
             it.registerAdapterDataObserver(listObserver)
         }
         recyclerView.init(itemAdapter!!)
+        applyViewType(type)
+    }
+
+    /** Shows logs the way [type] says, and keeps what the list sits on, and the switch of the view, in step with it. */
+    private fun applyViewType(type: LogItem.ViewType) {
+        val binding = _binding ?: return
+        val isText = type == LogItem.ViewType.TEXT
+        binding.logModeCard.setSegmentPicked(!isText)
+        binding.logModeText.setSegmentPicked(isText)
+        // Both modes render directly on the single L1 logsCard without a nested inner card.
+        binding.recyclerViewLogs.apply {
+            setBackgroundResource(0)
+            clipToPadding = false
+            val padH = dp(if (isText) 4 else 12)
+            updatePadding(
+                left = padH,
+                top = dp(if (isText) 10 else 12),
+                right = padH,
+                bottom = dp(if (isText) 10 else 6),
+            )
+        }
+    }
+
+    private fun changeViewType(type: LogItem.ViewType) {
+        val adapter = itemAdapter ?: return
+        if (adapter.viewType == type)
+            return
+        GlobalConfig.edit {
+            category("logs")
+                .setString("view_type", type.name)
+        }
+        adapter.apply {
+            setViewType(type)
+            notifyItemRangeChanged(0, itemCount)
+        }
+        applyViewType(type)
     }
 
     /** Shows on the filter chip that a filter is set, and how many of its conditions: a list cut short says why. */
@@ -169,8 +213,9 @@ class LogsFragment : Fragment(), OnClickListener {
             getString(R.string.logs_filter_active, filter.conditions)
         else
             getString(R.string.logs_filter)
-        binding.logFilter.chipStrokeWidth = if (filter.isActive) dp(1.5f) else 0f
-        binding.logFilter.setChipStrokeColorResource(R.color.text_gold)
+        binding.logFilter.chipStrokeWidth = if (filter.isActive) dp(1.5f) else dp(1f)
+        binding.logFilter.setChipStrokeColorResource(if (filter.isActive) SlR.color.sl_gold_deep else SlR.color.sl_ring)
+        binding.logFilter.setChipIconTintResource(if (filter.isActive) SlR.color.sl_text_gold else SlR.color.sl_text_2)
     }
 
     /**
@@ -242,7 +287,7 @@ class LogsFragment : Fragment(), OnClickListener {
         sheet = context.showSheet {
             lifecycleOwner = lifecycle
             title = getString(R.string.log_filter_settings)
-            icon = dev.mooner.configdsl.R.drawable.round_filter_alt_24
+            icon = SlR.drawable.ic_sl_filter
             content(binding.root)
 
             binding.cardViewClearFilter.setOnClickListener {
@@ -258,19 +303,21 @@ class LogsFragment : Fragment(), OnClickListener {
             }
             val logTypes = LogType.entries.sortedBy { it.priority }
             for ((idx, type) in logTypes.withIndex())
-                Chip(context)
-                    .apply {
-                        id = idx
-                        text = type.name
-                        isCheckable = true
-                        isChecked = type in types
-                        chipStartPadding = dp(8f)
-                        chipEndPadding = dp(8f)
-                        setChipBackgroundColorResource(R.color.chip_selector)
-                    }
+                levelChip(context, idx, type)
                     .let(binding.chipGroupTags::addView)
             binding.editTextTags.setText(tags.joinToString(","))
             binding.editTextMessage.setText(msgRegex?.pattern() ?: "")
+
+            binding.errorTags.setNoteLook(isError = true)
+            binding.errorMessage.setNoteLook(isError = true)
+            binding.editTextTags.doAfterTextChanged {
+                if (binding.errorTags.isVisible)
+                    binding.editTextTags.refuse(binding.errorTags, null)
+            }
+            binding.editTextMessage.doAfterTextChanged {
+                if (binding.errorMessage.isVisible)
+                    binding.editTextMessage.refuse(binding.errorMessage, null)
+            }
 
             negative(R.string.cancel)
             positive(R.string.ok, autoDismiss = false) {
@@ -281,7 +328,7 @@ class LogsFragment : Fragment(), OnClickListener {
                     ?.also { v ->
                         if (("" in v) || v.any(String::isBlank)) {
                             binding.editTextTags.apply {
-                                error = getString(R.string.logs_filter_invalid_tag)
+                                refuse(binding.errorTags, getString(R.string.logs_filter_invalid_tag))
                                 requestFocus()
                             }
                             return@positive
@@ -295,7 +342,7 @@ class LogsFragment : Fragment(), OnClickListener {
                             LogFilter.messagePattern(v)
                         } catch (_: PatternSyntaxException) {
                             binding.editTextMessage.apply {
-                                error = getString(R.string.logs_filter_invalid_regex)
+                                refuse(binding.errorMessage, getString(R.string.logs_filter_invalid_regex))
                                 requestFocus()
                             }
                             return@positive
@@ -306,46 +353,6 @@ class LogsFragment : Fragment(), OnClickListener {
                 updateFilterChip()
                 saveLogFilterConfig()
                 it.dismiss()
-            }
-        }
-    }
-
-    context(lifecycle: LifecycleOwner)
-    @SuppressLint("CheckResult")
-    private fun showModeSelectDialog(context: Context) {
-        var type: LogItem.ViewType = itemAdapter?.viewType ?: LogItem.ViewType.NORMAL
-        context.showSheet {
-            lifecycleOwner = lifecycle
-            title = getString(R.string.logs_view_mode_title)
-            icon = R.drawable.ic_round_view_day_24
-
-            val items = listOf(
-                SheetGridItem(
-                    icon = R.drawable.ic_round_projects_24,
-                    title = getString(R.string.log_type_card),
-                ),
-                SheetGridItem(
-                    icon = dev.mooner.configdsl.R.drawable.ic_round_format_list_bulleted_24,
-                    title = getString(R.string.log_type_text),
-                ),
-            )
-            grid(items, selected = if (type == LogItem.ViewType.NORMAL) 0 else 1, columns = 2) { _, idx ->
-                type = when(idx) {
-                    0 -> LogItem.ViewType.NORMAL
-                    1 -> LogItem.ViewType.TEXT
-                    else -> LogItem.ViewType.TEXT
-                }
-            }
-
-            onDismiss {
-                GlobalConfig.edit {
-                    category("logs")
-                        .setString("view_type", type.name)
-                }
-                itemAdapter?.apply {
-                    setViewType(type)
-                    notifyItemRangeChanged(0, itemCount)
-                }
             }
         }
     }
@@ -369,5 +376,38 @@ class LogsFragment : Fragment(), OnClickListener {
             if (autoScroll && itemAdapter != null)
                 binding.recyclerViewLogs.scrollToPosition(itemAdapter!!.itemCount - 1)
         }
+    }
+
+    /** A chip for filtering by a level: a pill with a dot in the level's color, gold once it is picked. */
+    private fun levelChip(context: Context, index: Int, type: LogType): Chip =
+        Chip(context).apply {
+            id = index
+            text = type.name
+            isCheckable = true
+            isChecked = type in types
+            setTextAppearanceResource(R.style.TextAppearance_StarLight_SheetChip)
+            setTextColor(ContextCompat.getColorStateList(context, SlR.color.sl_segment_text))
+            setChipBackgroundColorResource(R.color.chip_selector)
+            chipStrokeWidth = 0f
+            chipCornerRadius = dp(16f)
+            chipMinHeight = dp(36f)
+            setEnsureMinTouchTargetSize(false)
+            isCheckedIconVisible = false
+            chipIcon = ContextCompat.getDrawable(context, SlR.drawable.bg_sl_dot)
+            isChipIconVisible = true
+            chipIconSize = dp(8f)
+            setChipIconTintResource(type.colorRes())
+            iconStartPadding = 0f
+            chipStartPadding = dp(11f)
+            textStartPadding = dp(6f)
+            textEndPadding = 0f
+            chipEndPadding = dp(11f)
+        }
+
+    /** Shows [message] in [note] under the field and marks the field as refused, or clears both when it is null. */
+    private fun EditText.refuse(note: TextView, message: String?) {
+        note.text = message
+        note.isVisible = message != null
+        setBackgroundResource(if (message == null) SlR.drawable.bg_sl_input else SlR.drawable.bg_sl_input_error)
     }
 }
