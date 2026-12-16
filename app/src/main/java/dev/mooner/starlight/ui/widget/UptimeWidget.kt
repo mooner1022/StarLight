@@ -1,7 +1,6 @@
 package dev.mooner.starlight.ui.widget
 
 import android.view.View
-import android.widget.TextSwitcher
 import androidx.core.view.isVisible
 import dev.mooner.starlight.R
 import dev.mooner.starlight.core.ApplicationSession
@@ -27,12 +26,9 @@ val UptimeWidget = widget(WIDGET_UPTIME) {
             inflate(R.layout.widget_uptime_slim)
             view<View>(R.id.textView3).isVisible = span.x > 2
         }
-        val uptimeText = view<TextSwitcher>(R.id.uptimeText).apply {
-            setInAnimation(context, R.anim.text_fade_in)
-            setOutAnimation(context, R.anim.text_fade_out)
-        }
+        val uptimeText = view<FlipTextView>(R.id.uptimeText)
         ticker(1.seconds) {
-            uptimeText.setText(formatTime(System.currentTimeMillis() - ApplicationSession.initMillis).replace(" : ", ":"))
+            uptimeText.flipTo(formatTime(System.currentTimeMillis() - ApplicationSession.initMillis).replace(" : ", ":"))
         }
     }
 }

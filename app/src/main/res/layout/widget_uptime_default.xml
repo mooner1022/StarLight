@@ -32,22 +32,12 @@
             android:text="@string/widget_uptime"/>
     </LinearLayout>
 
-    <TextSwitcher
+    <dev.mooner.starlight.ui.widget.FlipTextView
         android:id="@+id/uptimeText"
+        style="@style/Home.UptimeValue.Tall"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <TextView
-            style="@style/Home.UptimeValue.Tall"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            tools:text="12:10:28"/>
-
-        <TextView
-            style="@style/Home.UptimeValue.Tall"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
-    </TextSwitcher>
+        android:layout_weight="1"
+        tools:text="12:10:28"/>
 
 </LinearLayout>
