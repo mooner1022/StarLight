@@ -25,9 +25,6 @@ import dev.mooner.starlight.utils.createSimplePeek
 import dev.mooner.starlight.utils.getAppVersionCode
 import dev.mooner.starlight.utils.getPackageInfo
 import dev.mooner.starlight.utils.look
-import io.noties.markwon.AbstractMarkwonPlugin
-import io.noties.markwon.Markwon
-import io.noties.markwon.MarkwonVisitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +34,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.commonmark.node.SoftLineBreak
 import java.io.File
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
@@ -92,20 +88,9 @@ class AppUpdater(private val activity: ComponentActivity) {
 
     fun showUpdateDialog(update: UpdateCheckResult.Available) {
         val version = update.version
-        val markdown = Markwon
-            .builder(activity)
-            .usePlugin(
-                object : AbstractMarkwonPlugin() {
-                    override fun configureVisitor(builder: MarkwonVisitor.Builder) {
-                        builder.on(SoftLineBreak::class.java) { visitor, _ ->
-                            visitor.forceNewLine()
-                        }
-                    }
-                }
-            )
-            .build()
-            .toMarkdown(
-                """
+        activity.showSheet {
+            title = "새로운 버전 확인 (*˙˘˙*)!"
+            markdown = """
                 |현재 설치된 버전보다 새로운 버전이 있어요:
                 |${activity.getPackageInfo().versionName} >> ${version.version}
                 |새 버전을 다운로드 할까요?
@@ -113,11 +98,6 @@ class AppUpdater(private val activity: ComponentActivity) {
                 |
                 |${update.changelog ?: "(변경사항을 불러오지 못했어요.)"}
                 """.trimMargin()
-            )
-
-        activity.showSheet {
-            title = "새로운 버전 확인 (*˙˘˙*)!"
-            message = markdown
             icon = dev.mooner.configdsl.R.drawable.ic_sl_download
             cancelOnTouchOutside = false
             positive(R.string.ok) { download(version) }

@@ -28,6 +28,10 @@ import dev.mooner.starlight.databinding.DialogSheetBinding
 import dev.mooner.starlight.databinding.ItemSheetCheckboxBinding
 import dev.mooner.starlight.databinding.ItemSheetGridBinding
 import dev.mooner.starlight.utils.getTypeface
+import io.noties.markwon.AbstractMarkwonPlugin
+import io.noties.markwon.Markwon
+import io.noties.markwon.MarkwonVisitor
+import org.commonmark.node.SoftLineBreak
 import dev.mooner.configdsl.R as SlR
 
 class SheetGridItem(
@@ -39,6 +43,8 @@ class SheetBuilder internal constructor(private val context: Context) {
 
     var title: CharSequence = ""
     var message: CharSequence? = null
+    /** Markdown shown where the message is, as a body to read: in the first ink, where a message is in the second. */
+    var markdown: String? = null
     var isMessageSelectable: Boolean = false
     var note: CharSequence? = null
     @DrawableRes
@@ -182,7 +188,11 @@ fun Context.showSheet(block: SheetBuilder.() -> Unit): Sheet {
             icon.loader()
         } else
             icon.setImageResource(builder.icon)
-        message.setTextOrHide(builder.message)
+        val markdown = builder.markdown
+        if (markdown.isNullOrEmpty())
+            message.setTextOrHide(builder.message)
+        else
+            message.setMarkdownBody(markdown)
         if (builder.isMessageSelectable)
             message.setTextIsSelectable(true)
         note.setTextOrHide(builder.note)
@@ -287,6 +297,21 @@ private fun LinearLayout.addGrid(inflater: LayoutInflater, grid: SheetGrid, shee
 private fun TextView.setTextOrHide(value: CharSequence?) {
     text = value
     visibility = if (value.isNullOrEmpty()) View.GONE else View.VISIBLE
+}
+
+/** A body of Markdown in the message's place, in the first ink. A line break in it is kept as one. */
+private fun TextView.setMarkdownBody(markdown: String) {
+    setTextColor(ContextCompat.getColor(context, SlR.color.sl_text_1))
+    Markwon.builder(context)
+        .usePlugin(RoundedCodePlugin())
+        .usePlugin(object : AbstractMarkwonPlugin() {
+            override fun configureVisitor(builder: MarkwonVisitor.Builder) {
+                builder.on(SoftLineBreak::class.java) { visitor, _ -> visitor.forceNewLine() }
+            }
+        })
+        .build()
+        .setMarkdown(this, markdown)
+    visibility = View.VISIBLE
 }
 
 private fun TextView.bindAction(sheet: Sheet, action: SheetAction?) {

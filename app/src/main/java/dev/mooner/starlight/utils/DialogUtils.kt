@@ -24,14 +24,10 @@ import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.ui.common.SheetBuilder
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.logs.LogsRecyclerViewAdapter
-import io.noties.markwon.AbstractMarkwonPlugin
-import io.noties.markwon.Markwon
-import io.noties.markwon.MarkwonVisitor
 import jp.wasabeef.recyclerview.animators.FadeInUpAnimator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
-import org.commonmark.node.SoftLineBreak
 import java.io.Reader
 import kotlin.properties.Delegates.notNull
 
@@ -112,23 +108,10 @@ fun Context.showChangelogDialog(title: String) {
         .open("changes.md")
         .bufferedReader()
         .use(Reader::readText)
-    val markdown = Markwon
-        .builder(this)
-        .usePlugin(
-            object : AbstractMarkwonPlugin() {
-                override fun configureVisitor(builder: MarkwonVisitor.Builder) {
-                    builder.on(SoftLineBreak::class.java) { visitor, _ ->
-                        visitor.forceNewLine()
-                    }
-                }
-            }
-        )
-        .build()
-        .toMarkdown(changelog)
 
     showSheet {
         this.title = title
-        message = markdown
+        markdown = changelog
         cancelOnTouchOutside = false
         positive(R.string.close)
     }
