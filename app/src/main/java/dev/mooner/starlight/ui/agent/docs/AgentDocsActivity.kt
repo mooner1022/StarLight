@@ -27,6 +27,7 @@ import dev.mooner.starlight.databinding.ItemAgentDocBinding
 import dev.mooner.starlight.databinding.ItemAgentDocSectionBinding
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.ui.agent.AgentUi
+import dev.mooner.starlight.ui.common.RoundedCodePlugin
 import dev.mooner.starlight.utils.fitPage
 import dev.mooner.starlight.utils.restartIfNotReady
 import io.noties.markwon.Markwon
@@ -188,7 +189,8 @@ class AgentDocsActivity : AppCompatActivity() {
                     title.text = entry.title
                     detail.text = entry.detail
                     detail.visibility = if (entry.detail == entry.title) View.GONE else View.VISIBLE
-                    summary.text = entry.summary?.let(markwon::toMarkdown)
+                    // Set by hand: set through Markwon, the summary would take the taps meant for its row.
+                    summary.text = entry.summary?.let(markwon::toMarkdown)?.also { RoundedCodePlugin.surface(summary, it) }
                     summary.visibility = if (entry.summary == null) View.GONE else View.VISIBLE
                     noDocs.visibility = if (entry.documented) View.GONE else View.VISIBLE
                     root.setOnClickListener { onClick(entry) }

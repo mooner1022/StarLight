@@ -44,6 +44,7 @@ import dev.mooner.starlight.databinding.ItemStoreReleaseBinding
 import dev.mooner.starlight.databinding.ItemStoreStatBinding
 import dev.mooner.starlight.plugincore.plugin.ApiCompatibility
 import dev.mooner.starlight.plugincore.plugin.PluginDependency
+import dev.mooner.starlight.ui.common.RoundedCodePlugin
 import dev.mooner.starlight.ui.plugins.apiCompatibilityText
 import dev.mooner.starlight.utils.restartApplication
 import io.noties.markwon.Markwon
@@ -325,7 +326,7 @@ class StoreDetailFragment : Fragment() {
     }
 
     private fun bindDescription() {
-        val markwon = Markwon.create(requireContext())
+        val markwon = Markwon.builder(requireContext()).usePlugin(RoundedCodePlugin()).build()
         with(binding) {
             markwon.setMarkdown(description, plugin.description)
             descriptionMore.visibility = View.GONE
@@ -350,7 +351,7 @@ class StoreDetailFragment : Fragment() {
     }
 
     private fun bindReleases() {
-        val markwon = Markwon.create(requireContext())
+        val markwon = Markwon.builder(requireContext()).usePlugin(RoundedCodePlugin()).build()
         val parent = binding.releases
         val rows = plugin.releases.mapIndexed { i, release ->
             ItemStoreReleaseBinding.inflate(layoutInflater, parent, true).apply {

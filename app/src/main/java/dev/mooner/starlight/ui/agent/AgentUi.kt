@@ -9,6 +9,7 @@ import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.model.TurnUsage
 import dev.mooner.starlight.agent.provider.ProviderKind
 import dev.mooner.starlight.agent.runtime.LiveRun
+import dev.mooner.starlight.ui.common.RoundedCodePlugin
 import io.noties.markwon.AbstractMarkwonPlugin
 import io.noties.markwon.LinkResolver
 import io.noties.markwon.Markwon
@@ -29,6 +30,7 @@ internal object AgentUi {
     private fun build(context: Context, linkResolver: LinkResolver?): Markwon {
         val mono = ResourcesCompat.getFont(context, R.font.maple_mono_nl_regular)
         return Markwon.builder(context)
+            .usePlugin(RoundedCodePlugin())
             .usePlugin(object : AbstractMarkwonPlugin() {
                 override fun configureConfiguration(builder: MarkwonConfiguration.Builder) {
                     if (linkResolver != null)
