@@ -52,7 +52,9 @@ class FlipTextView @JvmOverloads constructor(
         animator.cancel()
 
         val before = layout
-        if (before == null || !isLaidOut || previous.isEmpty() || next.isEmpty()) {
+        // Not isLaidOut: it stays false on a page the pager took off the window and put back, since nothing
+        // lays this view out again while its size is the same.
+        if (before == null || !isAttachedToWindow || previous.isEmpty() || next.isEmpty()) {
             text = next
             return
         }
