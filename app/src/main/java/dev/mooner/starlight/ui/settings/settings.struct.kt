@@ -39,6 +39,7 @@ import dev.mooner.starlight.R
 import dev.mooner.starlight.logging.LogCollector
 import dev.mooner.starlight.plugincore.config.GlobalConfig
 import dev.mooner.starlight.plugincore.utils.onSaveConfigAdapter
+import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.config.options.page
 import dev.mooner.starlight.ui.config.options.singleCategoryPage
 import dev.mooner.starlight.ui.settings.dev.startDevModeActivity
@@ -54,6 +55,9 @@ import dev.mooner.starlight.utils.startConfigActivity
 internal const val OPTION_NOTIFICATION_ACCESS  = "notification_access"
 internal const val OPTION_BATTERY_OPTIMIZATION = "battery_optimization"
 internal const val OPTION_CLEAR_LOGS           = "clear_logs"
+
+/** The cafe of the community that sponsors the app. The sponsor sheet shows this link and opens it. */
+private const val SPONSOR_CAFE_URL = "https://cafe.naver.com/nameyee"
 
 internal fun SettingsFragment.getSettingsStruct() = config {
     singleCategoryPage {
@@ -299,14 +303,13 @@ internal fun SettingsFragment.getSettingsStruct() = config {
                 }
             }
             button {
-                id = "help_dev"
-                title = getString(R.string.settings_help_dev_title)
-                description = getString(R.string.settings_help_dev_desc)
+                id = "sponsor"
+                title = getString(R.string.settings_sponsor_title)
+                description = getString(R.string.settings_sponsor_desc)
                 icon = Icon.FAVORITE
                 iconTintColor = color { "#FF90BC" }
                 setOnClickListener { _ ->
-                    val intent = Intent(Intent.ACTION_VIEW, "https://buymeacoffee.com/mooner".toUri())
-                    startActivity(intent)
+                    requireContext().showSponsorSheet()
                 }
             }
             if (GlobalConfig.category("dev").getBoolean("dev_mode") == true) {
@@ -382,6 +385,18 @@ private fun Context.openBatteryOptimizationSettings() {
         Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri())
     startActivity(intent)
 }
+
+/** Says who sponsors the app, and offers the way to the sponsor's cafe. */
+private fun Context.showSponsorSheet() =
+    showSheet {
+        title = getString(R.string.settings_sponsor_sheet_title)
+        message = getString(R.string.settings_sponsor_sheet_message, SPONSOR_CAFE_URL)
+        icon = Icon.FAVORITE.drawableRes
+        positive(R.string.settings_sponsor_open_cafe) {
+            startActivity(Intent(Intent.ACTION_VIEW, SPONSOR_CAFE_URL.toUri()))
+        }
+        negative(R.string.close)
+    }
 
 private fun Context.confirmRestart() =
     showConfirmDialog(

@@ -53,7 +53,10 @@
     <string name="settings_category_info">정보</string>
     <string name="settings_check_update_title">업데이트 확인</string>
     <string name="settings_app_info_title">앱 정보</string>
-    <string name="settings_help_dev_title">개발자 돕기</string>
-    <string name="settings_help_dev_desc">이 개발자는 자원봉사 중이에요..</string>
+    <string name="settings_sponsor_title">후원</string>
+    <string name="settings_sponsor_desc">카카오톡 봇 커뮤니티의 지원을 받고 있어요.</string>
+    <string name="settings_sponsor_sheet_title">카카오톡 봇 커뮤니티</string>
+    <string name="settings_sponsor_sheet_message">StarLight는 네이버 카페 \'카카오톡 봇 커뮤니티\'의 후원으로 개발을 이어가고 있어요.\n\n카페에서 업데이트 소식을 보고, 사용법을 묻거나 정보를 나눌 수 있어요.\n\n%1$s</string>
+    <string name="settings_sponsor_open_cafe">카페로 이동</string>
     <string name="settings_developer_mode_title">개발자 모드</string>
 </resources>

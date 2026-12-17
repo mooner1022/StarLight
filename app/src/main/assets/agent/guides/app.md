@@ -28,7 +28,7 @@ The Settings tab opens these screens. Setting names are shown in Korean whatever
 | 알림, 이벤트 | **수신 메세지 로그 표시** (log received messages), **패키지 규칙 설정** (notification rules, with **규칙 자동 설정** inside), **onNotificationPosted 이벤트 사용** (deliver every app's notifications to scripts), **문제 해결 도우미** (troubleshooter) |
 | 미디어 전송 (media sending) | How `MediaSharer.send` sends files: whether KakaoTalk and **다른 앱 위에 표시** (display over other apps) are ready, **다운로드 제한 시간 (초)**, **최대 파일 크기**, **전송 후** (where to go once KakaoTalk has read the files), **기본으로 캐시 사용**, **캐시 비우기** |
 | 로그 | Log file retention, how many logs the Logs tab shows, deleting log files |
-| 정보 (about) | **업데이트 확인** (GitHub build only), **앱 정보** (versions, licenses), **개발자 돕기**, and **개발자 모드** once it is unlocked |
+| 정보 (about) | **업데이트 확인** (GitHub build only), **앱 정보** (versions, licenses), **후원** (the sponsor, 카카오톡 봇 커뮤니티, with a button to its Naver cafe), and **개발자 모드** once it is unlocked |
 | 개발자 모드 (developer mode) | Hidden until the developer entry in **앱 정보** is tapped eight times. **내부 로그 표시** (the app's verbose entries in the Logs tab), **외부 dex 라이브러리 로드** (load libraries from `StarLight/libs`, which gives scripts `LibraryManager`; not in the Google Play build), **동시 실행 수 변경** (adds a per-project setting for how many events run at once), and tools for testing the app. Only for users who need one of these. |
 
 Theme and language follow the phone's settings.
