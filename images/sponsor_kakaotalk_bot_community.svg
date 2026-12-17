@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 3 120 120" width="120" height="120" fill="none">
+    <defs>
+        <linearGradient id="ribbon" gradientUnits="userSpaceOnUse" x1="102" y1="24" x2="30" y2="92">
+            <stop offset="0" stop-color="#CDA8F8"/>
+            <stop offset="0.42" stop-color="#5F8DFF"/>
+            <stop offset="1" stop-color="#2460FF"/>
+        </linearGradient>
+        <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="48" y1="80" x2="34" y2="102">
+            <stop offset="0" stop-color="#0620B8"/>
+            <stop offset="1" stop-color="#1B45F5"/>
+        </linearGradient>
+        <linearGradient id="dot" gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="0" y2="64">
+            <stop offset="0" stop-color="#9690F3"/>
+            <stop offset="1" stop-color="#3058F5"/>
+        </linearGradient>
+    </defs>
+    <!-- The ribbon goes round once as a speech bubble... -->
+    <path d="M62 86H78A26 26 0 0 0 104 60V52A26 26 0 0 0 78 26H50A26 26 0 0 0 24 52V60A26 26 0 0 0 50 86"
+          stroke="url(#ribbon)" stroke-width="16" stroke-linecap="round"/>
+    <!-- ...and folds over itself into the tail. -->
+    <path d="M50 86L39 101" stroke="url(#fold)" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="50" cy="56" r="8" fill="url(#dot)"/>
+    <circle cx="78" cy="56" r="8" fill="url(#dot)"/>
+</svg>

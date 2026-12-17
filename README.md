@@ -36,6 +36,16 @@ a variety of script languages and a plugin platform
     <sub>Plugins · Code editor · Debug room</sub>
 </p>
 
+# Sponsor
+<p align="center">
+    <a href="https://cafe.naver.com/nameyee"><img src="./images/sponsor_kakaotalk_bot_community.svg" width="88" height="88" alt="카카오톡 봇 커뮤니티"></a>
+    <br>
+    <a href="https://cafe.naver.com/nameyee"><b>카카오톡 봇 커뮤니티</b></a>
+    <br>
+    Project StarLight is developed with the support of 카카오톡 봇 커뮤니티,<br>
+    the KakaoTalk bot community on Naver Cafe.
+</p>
+
 # License
 ```
 Designed and developed by 2021 mooner1022 (Minki Moon)
