@@ -1,0 +1,64 @@
+#!/bin/sh
+#
+# Checks a commit message against the project's convention:
+#
+#   1. No Co-authored-by trailer, on any commit.
+#   2. The subject line only. Nothing follows it but a blank line and an
+#      "Assisted-by: <model>" trailer, which names the LLM when one was used.
+#
+# Turn it on once in each clone:
+#
+#   git config core.hooksPath .githooks
+
+# The message as it will be committed: without the diff that `git commit -v`
+# appends, without carriage returns, and without the comment lines git's editor
+# template puts below the message. A "#" line above the message's last line is
+# kept: git commits it as it is when the message comes from -m or -F.
+message=$(sed '/^# -\{20,\} >8 -\{20,\}$/,$d' "$1" | tr -d '\r' | awk '
+    { line[NR] = $0 }
+    $0 !~ /^#/ && $0 !~ /^[ \t]*$/ { last = NR }
+    END { for (i = 1; i <= last; i++) print line[i] }
+' | git stripspace)
+
+reject() {
+    {
+        echo "commit-msg: $1"
+        if [ -n "$2" ]; then
+            printf '%s\n' "$2" | sed 's/^/    | /'
+        fi
+        echo "commit-msg: expected a subject line, then at most a blank line and \"Assisted-by: <model>\"."
+    } >&2
+    exit 1
+}
+
+# 1. Co-authored-by is refused everywhere, in whatever case it is written.
+coauthors=$(printf '%s\n' "$message" | grep -iE '^[[:space:]]*co-authored-by[[:space:]]*:')
+if [ -n "$coauthors" ]; then
+    reject "a Co-authored-by trailer is not allowed." "$coauthors"
+fi
+
+# 2. Messages git writes itself keep their body, and so do the commits a
+#    rebase or a cherry-pick replays.
+git_dir=$(git rev-parse --git-dir)
+for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+    if [ -e "$git_dir/$state" ]; then
+        exit 0
+    fi
+done
+
+subject=$(printf '%s\n' "$message" | sed -n '1p')
+case $subject in
+    "Merge "* | 'Revert "'*) exit 0 ;;
+esac
+
+second=$(printf '%s\n' "$message" | sed -n '2p')
+if [ -n "$second" ]; then
+    reject "the second line must be blank." "$second"
+fi
+
+body=$(printf '%s\n' "$message" | sed '1,2d' | grep -vE '^$|^Assisted-by: [^[:space:]]')
+if [ -n "$body" ]; then
+    reject "the message has a body; keep the subject line only." "$body"
+fi
+
+exit 0
