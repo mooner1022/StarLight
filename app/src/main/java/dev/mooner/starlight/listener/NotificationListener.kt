@@ -31,15 +31,18 @@ import dev.mooner.starlight.listener.event.LegacyEvent
 import dev.mooner.starlight.listener.event.OnNotificationPostedEvent
 import dev.mooner.starlight.listener.event.OnNotificationRemovedEvent
 import dev.mooner.starlight.listener.event.ProjectOnMessageDeleteEvent
+import dev.mooner.starlight.listener.event.ProjectOnMessageEditEvent
 import dev.mooner.starlight.listener.event.ProjectOnMessageEvent
 import dev.mooner.starlight.listener.legacy.ImageDB
 import dev.mooner.starlight.listener.legacy.Replier
 import dev.mooner.starlight.listener.legacy.ReplierOrigin
+import dev.mooner.starlight.listener.specs.KakaoText
 import dev.mooner.starlight.listener.specs.NotificationMessage
 import dev.mooner.starlight.listener.specs.ParserSpecPolicy
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.chat.ChatRoom
 import dev.mooner.starlight.plugincore.chat.DeletedMessage
+import dev.mooner.starlight.plugincore.chat.EditedMessage
 import dev.mooner.starlight.plugincore.chat.ParserSpecManager
 import dev.mooner.starlight.plugincore.config.GlobalConfig
 import dev.mooner.starlight.plugincore.event.EventHandler
@@ -220,7 +223,7 @@ class NotificationListener: NotificationListenerService() {
                         deduper.skip(data.chatLogId, sbn.key)
                     for (deleted in change.deleted)
                         deduper.replaceLast(deleted.chatLogId, data.chatLogId)
-                    fireDeletions(sbn, change)
+                    fireChange(sbn, change)
                     if (deduper.isRepeat(data.chatLogId, sbn.key, sbn.postTime)) {
                         LOG.verbose { "The same message was delivered again; ignored" }
                         return
@@ -430,9 +433,9 @@ class NotificationListener: NotificationListenerService() {
         return history.update(sbn.key, sbn.postTime, entries, isFull = entries.size >= NotificationHistory.MAX_MESSAGES)
     }
 
-    /** Tells the projects which messages of [sbn] were deleted, by its [change]. */
-    private fun fireDeletions(sbn: StatusBarNotification, change: NotificationHistory.Change) {
-        if (sbn.packageName != PACKAGE_KAKAO_TALK || change.deleted.isEmpty())
+    /** Tells the projects which messages of [sbn] KakaoTalk [change]d, as far as it is someone's doing. */
+    private fun fireChange(sbn: StatusBarNotification, change: NotificationHistory.Change) {
+        if (sbn.packageName != PACKAGE_KAKAO_TALK || change.deleted.isEmpty() && change.edited.isEmpty())
             return
         fun textOf(entry: NotificationHistory.Entry): String =
             NotificationMessage.unmark(applicationContext, sbn.packageName, entry.text, entry.isComment).text
@@ -440,6 +443,24 @@ class NotificationListener: NotificationListenerService() {
 
         for (entry in change.deleted)
             fireDeleted(DeletedMessage(textOf(entry), entry.sender, room, sbn.packageName, entry.chatLogId))
+        for ((before, after) in change.edited) {
+            val message = textOf(after)
+            if (KakaoText.isStandIn(message, KakaoText.of(applicationContext))) {
+                LOG.debug { "KakaoTalk hid the text of message ${after.chatLogId}: not an edit" }
+                continue
+            }
+            // KakaoTalk gives a message its sender from Android 9 on, and holds no messages to edit before that.
+            val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+                NotificationMessage.of(sbn.notification.extras).lastOrNull { it.chatLogId == after.chatLogId }?.loadSender(applicationContext)
+            else
+                null
+            if (sender == null) {
+                LOG.debug { "Message ${after.chatLogId} was edited, but its notification doesn't say who sent it" }
+                continue
+            }
+            val edited = EditedMessage(message, textOf(before), sender, room, sbn.packageName, after.chatLogId)
+            Session.projectManager.fireEvent<ProjectOnMessageEditEvent>(edited, onFailure = ::logEventFailure)
+        }
     }
 
     private fun fireDeleted(data: DeletedMessage) =

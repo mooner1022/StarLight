@@ -17,6 +17,7 @@ import android.os.Bundle
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import dev.mooner.starlight.PACKAGE_KAKAO_TALK
+import dev.mooner.starlight.plugincore.chat.ChatSender
 import dev.mooner.starlight.plugincore.logger.LoggerFactory
 
 private val LOG = LoggerFactory.logger {  }
@@ -48,6 +49,17 @@ internal class NotificationMessage(private val bundle: Bundle) {
     @get:RequiresApi(Build.VERSION_CODES.P)
     val sender: Person?
         get() = bundle.parcelable(KEY_SENDER)
+
+    /** Who sent the message, or `null` when it lacks the name or the profile picture. */
+    @RequiresApi(Build.VERSION_CODES.P)
+    fun loadSender(context: Context): ChatSender? {
+        val person = sender ?: return null
+        return ChatSender(
+            name = person.name?.toString() ?: return null,
+            id = person.key,
+            profileBitmap = (person.icon?.loadDrawable(context) as? BitmapDrawable)?.bitmap ?: return null,
+        )
+    }
 
     /** The picture sent with the message, made smaller when it is large; `null` when there is none to read. */
     fun loadImage(context: Context): Bitmap? {

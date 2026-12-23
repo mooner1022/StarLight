@@ -38,6 +38,7 @@ import dev.mooner.starlight.listener.event.LegacyEvent
 import dev.mooner.starlight.listener.event.OnNotificationPostedEvent
 import dev.mooner.starlight.listener.event.OnNotificationRemovedEvent
 import dev.mooner.starlight.listener.event.ProjectOnMessageDeleteEvent
+import dev.mooner.starlight.listener.event.ProjectOnMessageEditEvent
 import dev.mooner.starlight.listener.event.ProjectOnMessageEvent
 import dev.mooner.starlight.listener.event.ProjectOnStartCompileEvent
 import dev.mooner.starlight.media.api.MediaSharerApi
@@ -95,7 +96,9 @@ object CoreApis {
 
     /** By category; each is registered as `starlight.<category>.<event id>`. */
     val events: Map<String, List<ProjectEventClass>> = linkedMapOf(
-        "message" to listOf(ProjectOnMessageEvent::class, ProjectOnMessageDeleteEvent::class, LegacyEvent::class),
+        "message" to listOf(
+            ProjectOnMessageEvent::class, ProjectOnMessageEditEvent::class, ProjectOnMessageDeleteEvent::class, LegacyEvent::class,
+        ),
         "notification" to listOf(OnNotificationPostedEvent::class, OnNotificationRemovedEvent::class),
         "project" to listOf(ProjectOnStartCompileEvent::class),
         "api2" to listOf(

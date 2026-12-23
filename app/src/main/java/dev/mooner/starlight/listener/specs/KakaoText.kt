@@ -31,6 +31,10 @@ internal data class KakaoText(
     val mentionAll: String?,
     /** Marks a message that mentions the account, brackets included: `[나를 멘션]`. */
     val mentionMe : String?,
+    /** Stands in for every message when KakaoTalk is set to keep their text out of notifications: `새로운 메시지가 있습니다.` */
+    val hidden    : String? = null,
+    /** Stand in for the new text of a message KakaoTalk changed: hidden by its Safebot, or not known yet. */
+    val changed   : Set<String> = emptySet(),
 ) {
 
     /**
@@ -57,6 +61,10 @@ internal data class KakaoText(
         /** [text] without the marks of whichever of [languages] it has, or as it is when it has none. */
         fun unmark(text: String, isComment: Boolean, languages: List<KakaoText>): MarkedText =
             languages.firstNotNullOfOrNull { it.unmark(text, isComment) } ?: MarkedText(text)
+
+        /** Whether [text], the new one of a changed message, is KakaoTalk's rather than what someone edited it to. */
+        fun isStandIn(text: String, languages: List<KakaoText>): Boolean =
+            languages.any { text == it.hidden || text in it.changed }
 
         private var loadedFor: Any? = null
         private var loaded: List<KakaoText> = emptyList()
@@ -104,6 +112,11 @@ internal data class KakaoText(
                 comment = string("thread_reply"),
                 mentionAll = string("all_mention_notification_message"),
                 mentionMe = string("my_mention_notification_message"),
+                hidden = string("message_for_notification_new_message_without_message"),
+                changed = setOfNotNull(
+                    string("fcm_notification_for_modify"),
+                    string("safe_bot_blind_message"),
+                ),
             )
         }
     }

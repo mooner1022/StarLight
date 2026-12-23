@@ -275,6 +275,17 @@ public final class dev/mooner/starlight/plugincore/chat/DeletedMessage {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/mooner/starlight/plugincore/chat/EditedMessage {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;J)V
+	public final fun getChatLogId ()J
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getPreviousMessage ()Ljava/lang/String;
+	public final fun getRoom ()Ldev/mooner/starlight/plugincore/chat/ChatRoom;
+	public final fun getSender ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class dev/mooner/starlight/plugincore/chat/MediaFile {
 	public fun <init> (Ljava/io/File;Ljava/lang/String;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/io/File;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

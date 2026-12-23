@@ -51,7 +51,7 @@ levels share is given once. Plugins' APIs and events belong to every project, wh
 
 | Level | Globals | Events |
 |---|---|---|
-| StarLight original (`starlight`) | `Log`, `Store`, `Chat`, `Schedule`, `Format`, `Projects`, `Plugins`, `Languages`, `Platform`, `Env`, `Java`, `Notification`, `HomeWidget`, `MediaSharer`, `EventEmitter` | `onMessage`, `onMessageDeleted`, `onNotificationPosted`, `onStartCompile` |
+| StarLight original (`starlight`) | `Log`, `Store`, `Chat`, `Schedule`, `Format`, `Projects`, `Plugins`, `Languages`, `Platform`, `Env`, `Java`, `Notification`, `HomeWidget`, `MediaSharer`, `EventEmitter` | `onMessage`, `onMessageEdited`, `onMessageDeleted`, `onNotificationPosted`, `onStartCompile` |
 | MessengerBot API2 (`msgbot.api2`) | `Log`, `BotManager`, `Event`, `App`, `Database`, `Device`, `FileStream`, `Broadcast`, `AppData`, `GlobalLog`, `Http`, `Security` | listeners added with `bot.on(Event.…)` |
 | MessengerBot legacy (`msgbot.legacy`) | `Log`, `Api`, `Utils`, `DataBase`, `Bridge`, `Device`, `FileStream`, `Broadcast`, `AppData`, `GlobalLog`, `Http`, `Security` | `response`, `onNotificationPosted`, `onNotificationRemoved`, `onStartCompile` |
 

@@ -13,6 +13,7 @@ StarLight calls a function with the event's name, with the event's arguments:
 | Function | Event ID | When |
 |---|---|---|
 | `onMessage(event)` | `starlight.message.create` | A chat message arrives. |
+| `onMessageEdited(event)` | `starlight.message.edit` | A KakaoTalk message still in its notification is edited (see below). |
 | `onMessageDeleted(event)` | `starlight.message.delete` | A KakaoTalk message still in its notification is deleted (see below). |
 | `response(room, msg, sender, isGroupChat, replier, imageDB, packageName, isMention, logId, channelId, userHash)` | `starlight.message.legacy` | A chat message arrives (MessengerBot legacy). |
 | `onNotificationPosted(sbn)` (legacy: `onNotificationPosted(sbn, sessionManager)`) | `starlight.notification.post` | Any app posts a notification (see below). |
@@ -54,21 +55,24 @@ bot.on(Event.COMMAND, (msg) => msg.reply(`command ${msg.command} ${Array.from(ms
 - API2's objects follow MessengerBot R's documented API2; `describe_api BotManager` and `describe_event` show what
   StarLight implements and where it differs.
 
-## Deleted messages
+## Edited and deleted messages
 
 ```js
+export function onMessageEdited(event) {
+    Log.i("edit", `${event.sender.name}: ${event.previousMessage} -> ${event.message}`);
+}
 export function onMessageDeleted(event) {
     Log.i("delete", `${event.sender}: ${event.message}`);
 }
 ```
 
-- `event.sender` is only a name.
+- `event.sender` is as in `onMessage` for an edit, and only a name for a deletion.
 - `event.chatLogId` is the one the message's `onMessage` event had. `event.room` is `null` when StarLight has received no
   message from the room since it started.
-- StarLight sees only KakaoTalk's notifications, so the event comes only while the message is still in one. Reading the room, or
+- StarLight sees only KakaoTalk's notifications, so both come only while the message is still in one. Reading the room, or
   a bot's reply to it, takes the notification away, and nothing is known after that.
 - When the room's only unread message goes, a deletion and someone reading the room on this device look the same.
-- API2 and the legacy API have no such event.
+- A message KakaoTalk's Safebot hides calls neither. API2 and the legacy API have no such events.
 
 ## Mentions
 

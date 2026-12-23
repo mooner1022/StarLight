@@ -1,6 +1,8 @@
 package dev.mooner.starlight.listener.specs
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The marks as KakaoTalk 26.9.1 writes them, from its own strings. */
@@ -49,6 +51,14 @@ class KakaoTextTest {
     fun `line breaks and spaces of the text itself stay`() {
         assertEquals(MarkedText(" a\n b "), unmark("[댓글]   a\n b ", isComment = true))
         assertEquals(MarkedText("", mentionsMe = true), unmark("[나를 멘션] "))
+    }
+
+    @Test
+    fun `what KakaoTalk shows in place of a text is told from an edit`() {
+        val languages = listOf(korean.copy(hidden = "새로운 메시지가 있습니다.", changed = setOf("세이프봇이 가린 메시지입니다.")), english)
+        assertTrue(KakaoText.isStandIn("새로운 메시지가 있습니다.", languages))
+        assertTrue(KakaoText.isStandIn("세이프봇이 가린 메시지입니다.", languages))
+        assertFalse(KakaoText.isStandIn("안녕", languages))
     }
 
     @Test

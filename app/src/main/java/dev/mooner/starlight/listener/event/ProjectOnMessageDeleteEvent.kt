@@ -24,7 +24,7 @@ import dev.mooner.starlight.plugincore.translation.translate
  *
  * @param event The deleted message: its text, sender's name, room and chat log ID. Its `room` is `null` when no
  *   message from that room has arrived since StarLight started.
- * @see guide:events#deleted-messages
+ * @see guide:events#edited-and-deleted-messages
  */
 class ProjectOnMessageDeleteEvent: ProjectEvent() {
 

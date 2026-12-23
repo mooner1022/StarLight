@@ -6,7 +6,7 @@ package dev.mooner.starlight.plugincore.chat
  * StarLight notices a deletion when KakaoTalk takes the message out of its notification, so only while the message is
  * still there. It may be an earlier message than the room's latest. Unlike [Message], the sender is only a name.
  *
- * @see guide:events#deleted-messages
+ * @see guide:events#edited-and-deleted-messages
  */
 data class DeletedMessage(
     /** The deleted message's text, from its notification. */
