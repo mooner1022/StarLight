@@ -11,7 +11,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
-import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import android.text.SpannableString
 import androidx.core.app.NotificationCompat
@@ -42,21 +41,15 @@ class DefaultParserSpec: MessageParserSpec {
         val sender = (extras.getString(NotificationCompat.EXTRA_TITLE)
             ?: extras.getString(NotificationCompat.EXTRA_TITLE_BIG)).toString()
 
-        //val senderId = extras.getParcelableArray(getRuleOrDefault(ruleKey, "senderId", EXTRA_MESSAGES))!![0]
-        val senderId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            (extras.getParcelableArray(NotificationCompat.EXTRA_MESSAGES)?.get(0) as Bundle?)
-                ?.getParcelable<android.app.Person>("sender_person")
-                ?.key
-        } else {
-            null
-        }
+        val current = NotificationMessage.currentOf(extras)
+        val senderId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) current?.sender?.key else null
         val roomId = ParserSpecPolicy.roomIdOf(sbn.packageName, sbn.tag)
         val room = extras.getString(NotificationCompat.EXTRA_SUMMARY_TEXT, sender)
 
         val profileBitmap = (notification.getLargeIcon().loadDrawable(context) as BitmapDrawable).bitmap
         val isGroupChat = extras.containsKey(NotificationCompat.EXTRA_SUMMARY_TEXT)
         val hasMention = extras.getCharSequence(NotificationCompat.EXTRA_MESSAGES) is SpannableString
-        val chatLogId = extras.getLong("chatLogId")
+        val chatLogId = extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID)
 
         val background: Bitmap? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             extras.getBundle("android.wearable.EXTENSIONS")

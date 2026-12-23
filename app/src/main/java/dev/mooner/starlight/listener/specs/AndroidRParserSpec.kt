@@ -7,7 +7,6 @@
 package dev.mooner.starlight.listener.specs
 
 import android.app.Notification
-import android.app.Person
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
@@ -57,24 +56,8 @@ open class AndroidRParserSpec: MessageParserSpec {
         val message = extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString()
         val senderName = extras.getString(NotificationCompat.EXTRA_TITLE).toString()
 
-        //val senderId = extras.getParcelableArray(getRuleOrDefault(ruleKey, "senderId", EXTRA_MESSAGES))!![0]
-        val messages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            extras.getParcelableArray(NotificationCompat.EXTRA_MESSAGES, Bundle::class.java)!!
-        } else {
-            extras.getParcelableArray(NotificationCompat.EXTRA_MESSAGES)!!
-                .let { pcArr ->
-                    Array(pcArr.size) { idx ->
-                        pcArr[idx] as Bundle
-                    }
-                }
-        }
-
-        val sender = messages[0].let {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                it.getParcelable("sender_person", Person::class.java)
-            else
-                it.getParcelable("sender_person")
-        }!!
+        val current = NotificationMessage.currentOf(extras)!!
+        val sender = current.sender!!
         val senderId = sender.key
 
         val roomId = ParserSpecPolicy.roomIdOf(sbn.packageName, sbn.tag)
@@ -84,7 +67,7 @@ open class AndroidRParserSpec: MessageParserSpec {
         val profileBitmap = createBitmap.call(sender.icon!!) as Bitmap
         val hasMention = extras.getCharSequence(NotificationCompat.EXTRA_TEXT) is SpannableString
 
-        val chatLogId = extras.getLong("chatLogId")
+        val chatLogId = extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID)
 
         val background: Bitmap? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             extras.getBundle("android.wearable.EXTENSIONS")

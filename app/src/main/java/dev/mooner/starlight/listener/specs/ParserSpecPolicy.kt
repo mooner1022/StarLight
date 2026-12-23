@@ -50,6 +50,9 @@ object ParserSpecPolicy {
     fun roomIdOf(packageName: String, tag: String): String =
         if (packageName == PACKAGE_KAKAO_TALK) roomIdOf(tag) else tag
 
+    /** The extra of a KakaoTalk chat notification, and of each message in it, that holds the message's ID, a Long. */
+    const val EXTRA_CHAT_LOG_ID = "chatLogId"
+
     private val ACCOUNT_TAG = Regex("""(\d+)_(\d+)""")
 
     /** The first of [candidates] that names a room, or [senderName] as a 1:1 chat is named after its sender. */
