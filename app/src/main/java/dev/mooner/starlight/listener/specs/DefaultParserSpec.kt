@@ -37,7 +37,8 @@ class DefaultParserSpec: MessageParserSpec {
         val extras = notification.extras
             ?: return null
 
-        val message = extras.getString(NotificationCompat.EXTRA_TEXT).toString()
+        val rawMessage = extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString()
+        val marked = NotificationMessage.unmark(context, sbn.packageName, rawMessage, ParserSpecPolicy.isComment(sbn.packageName, extras))
         val sender = (extras.getString(NotificationCompat.EXTRA_TITLE)
             ?: extras.getString(NotificationCompat.EXTRA_TITLE_BIG)).toString()
 
@@ -48,7 +49,8 @@ class DefaultParserSpec: MessageParserSpec {
 
         val profileBitmap = (notification.getLargeIcon().loadDrawable(context) as BitmapDrawable).bitmap
         val isGroupChat = extras.containsKey(NotificationCompat.EXTRA_SUMMARY_TEXT)
-        val hasMention = extras.getCharSequence(NotificationCompat.EXTRA_MESSAGES) is SpannableString
+        val hasMention = marked.mentionsMe || marked.mentionsAll
+                || extras.getCharSequence(NotificationCompat.EXTRA_TEXT) is SpannableString
         val chatLogId = extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID)
 
         val background: Bitmap? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -72,7 +74,7 @@ class DefaultParserSpec: MessageParserSpec {
         sbn.threadId()?.let(chatRoom::bindThread)
 
         return Message(
-            message = message,
+            message = marked.text,
             image = background,
             sender = ChatSender(
                 name = sender,
@@ -83,6 +85,9 @@ class DefaultParserSpec: MessageParserSpec {
             packageName = sbn.packageName,
             hasMention = hasMention,
             chatLogId = chatLogId,
+            rawMessage = rawMessage,
+            mentionsMe = marked.mentionsMe,
+            mentionsAll = marked.mentionsAll,
             thread = chatRoom.thread,
         )
     }

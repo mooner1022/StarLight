@@ -35,6 +35,7 @@ import dev.mooner.starlight.listener.event.ProjectOnMessageEvent
 import dev.mooner.starlight.listener.legacy.ImageDB
 import dev.mooner.starlight.listener.legacy.Replier
 import dev.mooner.starlight.listener.legacy.ReplierOrigin
+import dev.mooner.starlight.listener.specs.NotificationMessage
 import dev.mooner.starlight.listener.specs.ParserSpecPolicy
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.chat.ChatRoom
@@ -252,7 +253,8 @@ class NotificationListener: NotificationListenerService() {
                         val replier = getOrCreateReplier(roomName, roomID, pkgName)
 
                         // All eleven arguments, the same array end to end, as ChatWaits matches the call by it.
-                        Session.projectManager.fireEvent<LegacyEvent>(roomName, message, sender, isGroupChat, replier, imageDB, pkgName,
+                        // The compatible APIs keep the text as KakaoTalk shows it, marks included.
+                        Session.projectManager.fireEvent<LegacyEvent>(roomName, data.rawMessage, sender, isGroupChat, replier, imageDB, pkgName,
                             data.hasMention, BigInteger.valueOf(data.chatLogId), RoomKey.idOf(roomID), data.sender.id ?: NO_USER_HASH,
                             onFailure = ::logEventFailure)
                     }
@@ -408,11 +410,13 @@ class NotificationListener: NotificationListenerService() {
         val pkgName = packageName
         //val ruleKey = getRuleKey(pkgName, userId)
 
-        val message = extras.getString(EXTRA_TEXT).toString()
+        val message = NotificationMessage.unmark(
+            applicationContext, pkgName, extras.getCharSequence(EXTRA_TEXT).toString(), ParserSpecPolicy.isComment(pkgName, extras)
+        ).text
         val sender = extras.getString(EXTRA_TITLE).toString()
         val tag = this.tag
 
-        val chatLogId = extras.getLong("chatLogId")
+        val chatLogId = extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID)
 
         // From KakaoTalk 26.10.0 the tag starts with the account's ID, which the room's ID doesn't.
         val chatRoom: ChatRoom? = tag?.let { ChatSessions.registry.chatRoomByRawId(ParserSpecPolicy.roomIdOf(it)) }

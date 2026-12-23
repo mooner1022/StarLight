@@ -7,6 +7,7 @@
 package dev.mooner.starlight.listener.specs
 
 import android.os.Build
+import android.os.Bundle
 import dev.mooner.starlight.PACKAGE_KAKAO_TALK
 import dev.mooner.starlight.plugincore.version.Version
 
@@ -69,6 +70,10 @@ object ParserSpecPolicy {
      */
     fun threadIdOf(packageName: String, flags: Int, threadId: Long): String? =
         if (packageName == PACKAGE_KAKAO_TALK && flags and FLAG_THREAD != 0) threadId.toString() else null
+
+    /** Whether [extras], a chat notification's from [packageName] or those of a message in it, are a comment's. */
+    fun isComment(packageName: String, extras: Bundle): Boolean =
+        threadIdOf(packageName, extras.getInt(EXTRA_FLAGS), extras.getLong(EXTRA_THREAD_ID)) != null
 
     /** The bit of [EXTRA_FLAGS] that says the notification's actions are for a thread. */
     private const val FLAG_THREAD = 2

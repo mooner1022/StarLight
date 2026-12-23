@@ -7,10 +7,12 @@
 package dev.mooner.starlight.listener.specs
 
 import android.app.Person
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
+import dev.mooner.starlight.PACKAGE_KAKAO_TALK
 
 /**
  * One of the messages a chat notification holds. Unread messages of a room pile up in one notification, the oldest
@@ -66,6 +68,14 @@ internal class NotificationMessage(private val bundle: Bundle) {
                 chatLogIds.lastIndexOf(chatLogId).takeIf { it >= 0 }?.let { return it }
             return hasSender.lastIndexOf(true).takeIf { it >= 0 } ?: chatLogIds.lastIndex
         }
+
+        /** [text] of [packageName] without KakaoTalk's marks; another messenger's as it is. */
+        fun unmark(context: Context, packageName: String, text: String, isComment: Boolean): MarkedText =
+            // Every mark starts with a bracket: most messages need no look at KakaoTalk's strings.
+            if (packageName != PACKAGE_KAKAO_TALK || !text.startsWith("["))
+                MarkedText(text)
+            else
+                KakaoText.unmark(text, isComment, KakaoText.of(context))
 
         @Suppress("DEPRECATION")
         private inline fun <reified T> Bundle.parcelable(key: String): T? =

@@ -53,7 +53,8 @@ open class AndroidRParserSpec: MessageParserSpec {
         val extras = notification.extras
             ?: return null
 
-        val message = extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString()
+        val rawMessage = extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString()
+        val marked = NotificationMessage.unmark(context, sbn.packageName, rawMessage, ParserSpecPolicy.isComment(sbn.packageName, extras))
         val senderName = extras.getString(NotificationCompat.EXTRA_TITLE).toString()
 
         val current = NotificationMessage.currentOf(extras)!!
@@ -65,7 +66,9 @@ open class AndroidRParserSpec: MessageParserSpec {
 
         //val image = extras.getBundle("android.wearable.EXTENSIONS")?.getParcelable("background")
         val profileBitmap = createBitmap.call(sender.icon!!) as Bitmap
-        val hasMention = extras.getCharSequence(NotificationCompat.EXTRA_TEXT) is SpannableString
+        // An older KakaoTalk styles the mention in the text; 26.9.1 marks it before the text.
+        val hasMention = marked.mentionsMe || marked.mentionsAll
+                || extras.getCharSequence(NotificationCompat.EXTRA_TEXT) is SpannableString
 
         val chatLogId = extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID)
 
@@ -91,7 +94,7 @@ open class AndroidRParserSpec: MessageParserSpec {
         sbn.threadId()?.let(chatRoom::bindThread)
 
         return Message(
-            message = message,
+            message = marked.text,
             image = background,
             sender = ChatSender(
                 name = senderName,
@@ -102,6 +105,9 @@ open class AndroidRParserSpec: MessageParserSpec {
             packageName = sbn.packageName,
             hasMention = hasMention,
             chatLogId = chatLogId,
+            rawMessage = rawMessage,
+            mentionsMe = marked.mentionsMe,
+            mentionsAll = marked.mentionsAll,
             thread = chatRoom.thread,
         )
     }

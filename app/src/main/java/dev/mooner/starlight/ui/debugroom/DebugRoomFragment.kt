@@ -347,7 +347,9 @@ class DebugRoomFragment: Fragment() {
             ),
             packageName = sentPackage,
             hasMention = hasMention,
-            chatLogId = -1L
+            chatLogId = -1L,
+            rawMessage = actualMessage,
+            mentionsMe = hasMention,
         )
 
         // One message, as several events: a script waiting for it as an answer holds back all of them.

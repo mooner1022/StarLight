@@ -28,7 +28,7 @@ Check `event.room.isDebugRoom()` in a script to tell them apart.
 | `event.sender.id` | `null` |
 | `event.chatLogId` (`onMessage`) | `-1` |
 | `event.image` (`onMessage`) | `null` |
-| `event.hasMention` | `false` from the tool; in the screen, a message with `<@name>` is a mention |
+| `event.hasMention`, `event.mentionsMe` | `false` from the tool; in the screen, a message with `<@name>` is a mention |
 | `event.packageName` | The debug room's app package, `com.kakao.talk` by default |
 | `replier.reply(room, text)` | Naming the open debug room (its name or ID) answers there; any other room is looked up among the real rooms, and an unknown one gives `false`. |
 | API2 `msg.channelId` and `msg.logId` | `0` (BigInt) |

@@ -306,7 +306,8 @@ public final class dev/mooner/starlight/plugincore/chat/MediaSender$Companion {
 
 public final class dev/mooner/starlight/plugincore/chat/Message {
 	public fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJ)V
-	public fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJLdev/mooner/starlight/plugincore/chat/ChatThread;)V
+	public fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJLjava/lang/String;ZZLdev/mooner/starlight/plugincore/chat/ChatThread;)V
+	public synthetic fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJLjava/lang/String;ZZLdev/mooner/starlight/plugincore/chat/ChatThread;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Landroid/graphics/Bitmap;
 	public final fun component3 ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
@@ -320,8 +321,11 @@ public final class dev/mooner/starlight/plugincore/chat/Message {
 	public final fun getChatLogId ()J
 	public final fun getHasMention ()Z
 	public final fun getImage ()Landroid/graphics/Bitmap;
+	public final fun getMentionsAll ()Z
+	public final fun getMentionsMe ()Z
 	public final fun getMessage ()Ljava/lang/String;
 	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getRawMessage ()Ljava/lang/String;
 	public final fun getRoom ()Ldev/mooner/starlight/plugincore/chat/ChatRoom;
 	public final fun getSender ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
 	public final fun getThread ()Ldev/mooner/starlight/plugincore/chat/ChatThread;

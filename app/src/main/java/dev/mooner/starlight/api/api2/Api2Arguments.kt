@@ -55,10 +55,11 @@ open class Api2Message internal constructor(
     /**
      * The message's text.
      *
-     * In the debug room screen, a mention written as `<@name>` arrives as `@name`.
+     * KakaoTalk puts marks before a mention or a comment, such as `[나를 멘션]`, and they are part of the text here. In
+     * the debug room screen, a mention written as `<@name>` arrives as `@name`.
      */
     val content: String
-        get() = message.message
+        get() = message.rawMessage
 
     /** The room's ID as a BigInt; `0` for a room without a numeric one, such as the debug room. */
     val channelId: BigInteger

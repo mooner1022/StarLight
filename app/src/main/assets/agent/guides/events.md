@@ -54,6 +54,19 @@ bot.on(Event.COMMAND, (msg) => msg.reply(`command ${msg.command} ${Array.from(ms
 - API2's objects follow MessengerBot R's documented API2; `describe_api BotManager` and `describe_event` show what
   StarLight implements and where it differs.
 
+## Mentions
+
+```js
+export function onMessage(event) {
+    if (event.mentionsMe) event.room.send("Did you call me?");
+}
+```
+
+- `event.mentionsMe` is a mention of the bot's account, `event.mentionsAll` one of everyone, and `event.hasMention` either.
+- KakaoTalk only marks them at the start of the text. `event.message` comes without the marks; `event.rawMessage`, API2's
+  `msg.content` and the legacy `msg` have them, as in `[나를 멘션] @bot hi`. A comment has a mark too: `[댓글]  hi`.
+- Anyone can type a mark, so a mention is no proof of anything: check `event.sender.id` for permissions.
+
 ## Comments (KakaoTalk threads)
 
 A comment on a message, which KakaoTalk keeps in a thread, arrives as a message of its chat room, with the thread beside
