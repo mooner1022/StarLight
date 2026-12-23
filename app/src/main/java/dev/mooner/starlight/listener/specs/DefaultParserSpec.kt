@@ -69,7 +69,8 @@ class DefaultParserSpec: MessageParserSpec {
             isGroupChat = isGroupChat,
             sendSession = sendAction,
             readSession = readAction,
-            context = context
+            context = context,
+            isOpenChat = ParserSpecPolicy.isOpenChat(sbn.packageName, roomId)
         )
         sbn.threadId()?.let(chatRoom::bindThread)
 

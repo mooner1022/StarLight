@@ -49,6 +49,21 @@ class ParserSpecPolicyTest {
     }
 
     @Test
+    fun `KakaoTalk's open chats are told by their IDs`() {
+        for (id in listOf("18452224509561830", "18478608147447180", "18014398509481984", "36028797018963967"))
+            assertTrue(id, ParserSpecPolicy.isOpenChat("com.kakao.talk", id))
+        for (id in listOf("423005562018452", "9007199254740993", "18014398509481983", "36028797018963968"))
+            assertFalse(id, ParserSpecPolicy.isOpenChat("com.kakao.talk", id))
+    }
+
+    @Test
+    fun `an ID that is no KakaoTalk room's is no open chat`() {
+        for (id in listOf("0", "-18452224509561830", "", "room", "99999999999999999999"))
+            assertFalse(id, ParserSpecPolicy.isOpenChat("com.kakao.talk", id))
+        assertFalse(ParserSpecPolicy.isOpenChat("com.example.chat", "18452224509561830"))
+    }
+
+    @Test
     fun `a notification whose flag says so replies to a thread`() {
         assertEquals("345", ParserSpecPolicy.threadIdOf("com.kakao.talk", 2, 345L))
         assertEquals("345", ParserSpecPolicy.threadIdOf("com.kakao.talk", 3, 345L))

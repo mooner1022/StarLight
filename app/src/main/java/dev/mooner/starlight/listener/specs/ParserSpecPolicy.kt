@@ -51,6 +51,16 @@ object ParserSpecPolicy {
     fun roomIdOf(packageName: String, tag: String): String =
         if (packageName == PACKAGE_KAKAO_TALK) roomIdOf(tag) else tag
 
+    /**
+     * Whether the room [roomId] of [packageName] is a KakaoTalk open chat. KakaoTalk 26.9.1 tells its own open chats by
+     * this range of IDs. The notification's flags don't do: the bit that is off for open chats is off for some other
+     * messages too.
+     */
+    fun isOpenChat(packageName: String, roomId: String): Boolean =
+        packageName == PACKAGE_KAKAO_TALK && roomId.toLongOrNull()?.let { it in OPEN_CHAT_IDS } == true
+
+    private val OPEN_CHAT_IDS = (1L shl 54) until (1L shl 55)
+
     /** The extra of a KakaoTalk chat notification, and of each message in it, that holds the message's ID, a Long. */
     const val EXTRA_CHAT_LOG_ID = "chatLogId"
 

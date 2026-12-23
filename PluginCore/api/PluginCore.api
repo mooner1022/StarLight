@@ -188,6 +188,7 @@ public abstract interface class dev/mooner/starlight/plugincore/chat/ChatRoom {
 	public abstract fun getName ()Ljava/lang/String;
 	public abstract fun isDebugRoom ()Z
 	public abstract fun isGroupChat ()Z
+	public fun isOpenChat ()Z
 	public abstract fun markAsRead ()Z
 	public abstract fun send (Ljava/lang/String;)Z
 	public fun sendMedia (Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
@@ -195,6 +196,7 @@ public abstract interface class dev/mooner/starlight/plugincore/chat/ChatRoom {
 }
 
 public final class dev/mooner/starlight/plugincore/chat/ChatRoom$DefaultImpls {
+	public static fun isOpenChat (Ldev/mooner/starlight/plugincore/chat/ChatRoom;)Z
 	public static fun sendMedia (Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
 	public static fun sendMedia (Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
 }
@@ -243,6 +245,7 @@ public final class dev/mooner/starlight/plugincore/chat/DebugChatRoom : dev/moon
 	public fun hashCode ()I
 	public fun isDebugRoom ()Z
 	public fun isGroupChat ()Z
+	public fun isOpenChat ()Z
 	public fun markAsRead ()Z
 	public fun send (Ljava/lang/String;)Z
 	public fun sendMedia (Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;

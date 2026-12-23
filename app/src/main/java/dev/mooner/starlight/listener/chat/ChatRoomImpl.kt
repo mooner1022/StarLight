@@ -17,6 +17,7 @@ data class ChatRoomImpl(
     val sendSession: Notification.Action,
     val readSession: Notification.Action,
     internal val context: Context,
+    override val isOpenChat: Boolean = false,
 ): ChatRoom {
 
     private var lastReceivedId: Long = 0

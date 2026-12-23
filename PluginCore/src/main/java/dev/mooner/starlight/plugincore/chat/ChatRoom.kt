@@ -47,6 +47,18 @@ interface ChatRoom {
     val isDebugRoom: Boolean
 
     /**
+     * Whether the room is a KakaoTalk open chat, group or one-to-one; [isGroupChat] tells which.
+     *
+     * It is told from the room's ID. Scripts read it as `room.openChat`, or call `room.isOpenChat()`; without the call,
+     * `room.isOpenChat` is the method itself, which is always truthy. Always `false` in the debug room, for another
+     * messenger's room and for one a script bound with `SessionManager.bindSession`.
+     *
+     * @since 1.3.0
+     */
+    val isOpenChat: Boolean
+        get() = false
+
+    /**
      * Sends [message] to the room as a text message.
      *
      * For KakaoTalk, the text goes through the reply action of the room's notification, the same way a reply typed in

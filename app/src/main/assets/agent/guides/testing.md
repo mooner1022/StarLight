@@ -25,6 +25,7 @@ Check `event.room.isDebugRoom()` in a script to tell them apart.
 |---|---|
 | `event.room.isDebugRoom()` (or `event.room.debugRoom`) | `true` |
 | `event.room.name` | The debug room's room name; `"undefined"` until the user sets one |
+| `event.room.isOpenChat()` (or `event.room.openChat`) | `false` |
 | `event.sender.id` | `null` |
 | `event.chatLogId` (`onMessage`) | `-1` |
 | `event.image` (`onMessage`) | `null` |
