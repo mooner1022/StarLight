@@ -22,4 +22,13 @@ class NotificationMessageTest {
         assertEquals(1, index(listOf(0, 0), 0, listOf(false, false)))
         assertEquals(-1, index(emptyList(), 5))
     }
+
+    @Test
+    fun `only pictures over the limit are made smaller`() {
+        assertEquals(1, NotificationMessage.sampleSizeFor(2048, 1024))
+        assertEquals(2, NotificationMessage.sampleSizeFor(4032, 3024))
+        assertEquals(4, NotificationMessage.sampleSizeFor(1000, 8000))
+        // Bounds of what is no picture.
+        assertEquals(1, NotificationMessage.sampleSizeFor(-1, -1))
+    }
 }

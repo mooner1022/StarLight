@@ -3,6 +3,7 @@ package dev.mooner.starlight.listener.chat
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
+import android.graphics.Bitmap
 import dev.mooner.starlight.plugincore.chat.ChatRoom
 import dev.mooner.starlight.plugincore.chat.ChatThread
 import dev.mooner.starlight.plugincore.logger.LoggerFactory
@@ -18,6 +19,7 @@ data class ChatRoomImpl(
     val readSession: Notification.Action,
     internal val context: Context,
     override val isOpenChat: Boolean = false,
+    override val image: Bitmap? = null,
 ): ChatRoom {
 
     private var lastReceivedId: Long = 0

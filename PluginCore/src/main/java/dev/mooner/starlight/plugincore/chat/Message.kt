@@ -29,9 +29,11 @@ data class Message(
      */
     val message     : String,
     /**
-     * The image the message's notification carries, such as a photo that was sent; `null` when there is none.
+     * The image the message's notification carries, such as a photo or an emoticon that was sent; `null` when there is
+     * none.
      *
-     * Always `null` in the debug room. It can be passed as it is to `room.sendMedia` or `MediaSharer.send`.
+     * KakaoTalk puts a photo there only if it has it by the time it notifies, so a photo may come without it. A large
+     * one is made smaller. Always `null` in the debug room. It can be passed as it is to `room.sendMedia` or `MediaSharer.send`.
      */
     val image       : Bitmap?,
     /** Who sent the message: name, ID and profile picture. */
@@ -83,11 +85,13 @@ data class Message(
         rawMessage  : String,
         mentionsMe  : Boolean = false,
         mentionsAll : Boolean = false,
+        unreadCount : Int = 0,
         thread      : ChatThread? = null,
     ): this(message, image, sender, room, packageName, hasMention, chatLogId) {
         this.rawMessage = rawMessage
         this.mentionsMe = mentionsMe
         this.mentionsAll = mentionsAll
+        this.unreadCount = unreadCount
         this.thread = thread
     }
 
@@ -121,6 +125,15 @@ data class Message(
      * @since 1.3.0
      */
     var mentionsAll: Boolean = false
+        private set
+
+    /**
+     * How many unread messages the room had when this one arrived, this one included, as KakaoTalk counts them; `0` in
+     * the debug room and for another messenger.
+     *
+     * @since 1.3.0
+     */
+    var unreadCount: Int = 0
         private set
 
     /**

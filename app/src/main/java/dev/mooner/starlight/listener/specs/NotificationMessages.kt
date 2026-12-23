@@ -8,11 +8,18 @@ package dev.mooner.starlight.listener.specs
 
 import android.app.Person
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import dev.mooner.starlight.PACKAGE_KAKAO_TALK
+import dev.mooner.starlight.plugincore.logger.LoggerFactory
+
+private val LOG = LoggerFactory.logger {  }
 
 /**
  * One of the messages a chat notification holds. Unread messages of a room pile up in one notification, the oldest
@@ -34,11 +41,33 @@ internal class NotificationMessage(private val bundle: Bundle) {
     val sender: Person?
         get() = bundle.parcelable(KEY_SENDER)
 
+    /** The picture sent with the message, made smaller when it is large; `null` when there is none to read. */
+    fun loadImage(context: Context): Bitmap? {
+        if (bundle.getString(KEY_DATA_TYPE)?.startsWith("image/") != true) return null
+        val uri = bundle.parcelable<Uri>(KEY_DATA_URI) ?: return null
+        return try {
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+            options.inSampleSize = sampleSizeFor(options.outWidth, options.outHeight)
+            options.inJustDecodeBounds = false
+            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+        } catch (e: Exception) {
+            // The system lets a listener read it while the notification is shown.
+            LOG.debug { "Couldn't read the picture of a message: $e" }
+            null
+        }
+    }
+
     companion object {
 
         // The keys of Notification.MessagingStyle.Message, which the platform keeps to itself.
         private const val KEY_SENDER    = "sender_person"
+        private const val KEY_DATA_TYPE = "type"
+        private const val KEY_DATA_URI  = "uri"
         private const val KEY_EXTRAS    = "extras"
+
+        /** The longest side of a picture given to scripts; 2048 × 2048 takes 16 MB. */
+        private const val MAX_IMAGE_SIDE = 2048
 
         /** The messages in a notification's [extras], the oldest first; empty for one that isn't a conversation. */
         @Suppress("DEPRECATION")
@@ -67,6 +96,14 @@ internal class NotificationMessage(private val bundle: Bundle) {
             if (chatLogId != 0L)
                 chatLogIds.lastIndexOf(chatLogId).takeIf { it >= 0 }?.let { return it }
             return hasSender.lastIndexOf(true).takeIf { it >= 0 } ?: chatLogIds.lastIndex
+        }
+
+        /** The power of two to shrink a picture of [width] by [height] by, so that neither side is over the limit. */
+        fun sampleSizeFor(width: Int, height: Int): Int {
+            var size = 1
+            while (maxOf(width, height) / size > MAX_IMAGE_SIDE)
+                size *= 2
+            return size
         }
 
         /** [text] of [packageName] without KakaoTalk's marks; another messenger's as it is. */

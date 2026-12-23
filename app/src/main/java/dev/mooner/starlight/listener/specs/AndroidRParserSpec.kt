@@ -17,6 +17,7 @@ import android.service.notification.StatusBarNotification
 import android.text.SpannableString
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
+import dev.mooner.starlight.PACKAGE_KAKAO_TALK
 import dev.mooner.starlight.listener.chat.ChatRoomImpl
 import dev.mooner.starlight.listener.chat.threadId
 import dev.mooner.starlight.plugincore.chat.ChatSender
@@ -80,6 +81,12 @@ open class AndroidRParserSpec: MessageParserSpec {
                 ?.getParcelable("background")
         }
 
+        // KakaoTalk gives a one-to-one chat none, as its picture is the sender's.
+        val isKakaoTalk = sbn.packageName == PACKAGE_KAKAO_TALK
+        val roomImage = notification.getLargeIcon()
+            ?.takeIf { isKakaoTalk && isGroupChat && it.type == Icon.TYPE_BITMAP }
+            ?.let { createBitmap.call(it) as Bitmap }
+
         val readAction = sbn.notification.actions[0]
         val sendAction = sbn.notification.actions[1]
         val chatRoom = ChatRoomImpl(
@@ -89,14 +96,15 @@ open class AndroidRParserSpec: MessageParserSpec {
             sendSession = sendAction,
             readSession = readAction,
             context = context,
-            isOpenChat = ParserSpecPolicy.isOpenChat(sbn.packageName, roomId)
+            isOpenChat = ParserSpecPolicy.isOpenChat(sbn.packageName, roomId),
+            image = roomImage
         )
 
         sbn.threadId()?.let(chatRoom::bindThread)
 
         return Message(
             message = marked.text,
-            image = background,
+            image = current.loadImage(context) ?: background,
             sender = ChatSender(
                 name = senderName,
                 id = senderId,
@@ -109,6 +117,7 @@ open class AndroidRParserSpec: MessageParserSpec {
             rawMessage = rawMessage,
             mentionsMe = marked.mentionsMe,
             mentionsAll = marked.mentionsAll,
+            unreadCount = if (isKakaoTalk) notification.number else 0,
             thread = chatRoom.thread,
         )
     }

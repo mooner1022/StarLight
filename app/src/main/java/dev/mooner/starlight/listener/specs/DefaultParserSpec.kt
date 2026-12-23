@@ -14,6 +14,7 @@ import android.os.Build
 import android.service.notification.StatusBarNotification
 import android.text.SpannableString
 import androidx.core.app.NotificationCompat
+import dev.mooner.starlight.PACKAGE_KAKAO_TALK
 import dev.mooner.starlight.listener.chat.ChatRoomImpl
 import dev.mooner.starlight.listener.chat.threadId
 import dev.mooner.starlight.plugincore.chat.ChatSender
@@ -76,7 +77,7 @@ class DefaultParserSpec: MessageParserSpec {
 
         return Message(
             message = marked.text,
-            image = background,
+            image = current?.loadImage(context) ?: background,
             sender = ChatSender(
                 name = sender,
                 id = senderId,
@@ -89,6 +90,7 @@ class DefaultParserSpec: MessageParserSpec {
             rawMessage = rawMessage,
             mentionsMe = marked.mentionsMe,
             mentionsAll = marked.mentionsAll,
+            unreadCount = if (sbn.packageName == PACKAGE_KAKAO_TALK) notification.number else 0,
             thread = chatRoom.thread,
         )
     }
