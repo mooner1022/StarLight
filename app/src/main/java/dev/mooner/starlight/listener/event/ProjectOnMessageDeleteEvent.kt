@@ -13,17 +13,18 @@ import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 
 /**
- * The latest KakaoTalk message StarLight received was deleted; calls the script's `onMessageDeleted(event)`.
+ * A KakaoTalk message was deleted, or hidden by an open chat's manager; calls the script's `onMessageDeleted(event)`.
  *
- * StarLight notices a deletion when KakaoTalk itself removes that message's notification, so only the latest message
- * counts, only in KakaoTalk, and a removal for another reason, as someone reading the room on this device, looks the
- * same. A deleted message that isn't the room's latest unread one isn't noticed. After a bot sends to any KakaoTalk
- * room, nothing counts until the next message arrives, and a room StarLight had read, by "mark as read" or by a share
- * that opens it, doesn't count for a few seconds. Called on the project's workers, in projects that are compiled and
- * on.
+ * StarLight notices a deletion only while the message is still in the room's notification: not after the room was read
+ * or a bot replied to it. One of several messages is taken out of the notification, which is certain. When it was the
+ * only one, KakaoTalk removes the whole notification, and someone reading the room on this device looks the same. That
+ * counts only for the latest message StarLight received from any room, not after a bot has sent to any KakaoTalk room
+ * since, and not for a few seconds after StarLight had the room read, by "mark as read" or by a share that opens it.
+ * Called on the project's workers, in projects that are compiled and on.
  *
  * @param event The deleted message: its text, sender's name, room and chat log ID. Its `room` is `null` when no
  *   message from that room has arrived since StarLight started.
+ * @see guide:events#deleted-messages
  */
 class ProjectOnMessageDeleteEvent: ProjectEvent() {
 
@@ -32,8 +33,8 @@ class ProjectOnMessageDeleteEvent: ProjectEvent() {
     override val name: String = "기본 메세지 삭제 이벤트"
 
     override val description: String = translate {
-        Locale.ENGLISH { "When the latest KakaoTalk message is deleted" }
-        Locale.KOREAN  { "카카오톡에서 가장 최근 메시지가 삭제됐을 때" }
+        Locale.ENGLISH { "When a KakaoTalk message that is still in its notification is deleted" }
+        Locale.KOREAN  { "카카오톡에서 아직 알림에 있는 메시지가 삭제됐을 때" }
     }
 
     override val functionName: String = "onMessageDeleted"

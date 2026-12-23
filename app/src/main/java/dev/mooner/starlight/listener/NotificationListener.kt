@@ -119,6 +119,8 @@ class NotificationListener: NotificationListenerService() {
                             sbn.notification.actions?.any { it.remoteInputs?.isNotEmpty() == true } == true
                     }
                     shown += notifications.size
+                    for (sbn in notifications)
+                        history.restore(sbn.key, sbn.postTime, sbn.historyEntries())
                     val spec = ParserSpecManager.getSpecById(rule.parserSpecId)
                         ?: continue
                     val rooms = RoomRestore.pick(
@@ -213,6 +215,12 @@ class NotificationListener: NotificationListenerService() {
                         sbn.threadId()?.let((data.room as ChatRoomImpl)::bindThread)
                     lastReceivedRoom = data.room
 
+                    val change = noteHistory(sbn)
+                    if (change.isOld(data.chatLogId))
+                        deduper.skip(data.chatLogId, sbn.key)
+                    for (deleted in change.deleted)
+                        deduper.replaceLast(deleted.chatLogId, data.chatLogId)
+                    fireDeletions(sbn, change)
                     if (deduper.isRepeat(data.chatLogId, sbn.key, sbn.postTime)) {
                         LOG.verbose { "The same message was delivered again; ignored" }
                         return
@@ -340,6 +348,7 @@ class NotificationListener: NotificationListenerService() {
             Session.projectManager.fireEvent<OnNotificationRemovedEvent>(sbn, rankingMap, reason, onFailure = ::logEventFailure)
             Session.projectManager.fireEvent<Api2NotificationRemovedEvent>(sbn, rankingMap, reason, onFailure = ::logEventFailure)
         }
+        val heldMessages = history.forget(sbn.key)
         if (sbn.packageName != PACKAGE_KAKAO_TALK)
             return
         LOG.verbose { "Notification removed with reason $reason" }
@@ -353,6 +362,9 @@ class NotificationListener: NotificationListenerService() {
                 sbn.toDeletedMessage()?.let { data ->
                     if (reason != REASON_APP_CANCEL || data.chatLogId != deduper.lastChatLogId)
                         return@let
+                    // Deleting one of several posts the notification again without it: all of them going is a read.
+                    if (heldMessages > 1)
+                        return@let
                     // KakaoTalk takes a notification away alike when StarLight had the room read.
                     // Reads are noted by the room's ID, which KakaoTalk 26.10.0 or later puts after the account's in the tag.
                     val roomId = sbn.tag?.let { ParserSpecPolicy.roomIdOf(it) }
@@ -360,10 +372,7 @@ class NotificationListener: NotificationListenerService() {
                         LOG.debug { "The notification of room $roomId went after StarLight had it read: not a deletion" }
                         return@let
                     }
-                    Session.projectManager.fireEvent<ProjectOnMessageDeleteEvent>(data) { project, e ->
-                        e.printStackTrace()
-                        LOG.verbose { "Failed to call event on '${project.info.name}': $e" }
-                    }
+                    fireDeleted(data)
                 }
             }
         }
@@ -404,6 +413,41 @@ class NotificationListener: NotificationListenerService() {
         }
     }
 
+    /** The messages this notification holds that have an ID, the oldest first; empty for a messenger that gives none. */
+    private fun StatusBarNotification.historyEntries(): List<NotificationHistory.Entry> =
+        notification.extras?.let(NotificationMessage::of).orEmpty()
+            .filter { it.chatLogId != MessageDeduper.NO_ID }
+            .map {
+                val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) it.sender else null
+                NotificationHistory.Entry(
+                    it.chatLogId, it.text, sender?.name?.toString().orEmpty(), it.isComment(packageName)
+                )
+            }
+
+    /** Remembers the messages [sbn] holds, and gives what changed among those it held before. */
+    private fun noteHistory(sbn: StatusBarNotification): NotificationHistory.Change {
+        val entries = sbn.historyEntries()
+        return history.update(sbn.key, sbn.postTime, entries, isFull = entries.size >= NotificationHistory.MAX_MESSAGES)
+    }
+
+    /** Tells the projects which messages of [sbn] were deleted, by its [change]. */
+    private fun fireDeletions(sbn: StatusBarNotification, change: NotificationHistory.Change) {
+        if (sbn.packageName != PACKAGE_KAKAO_TALK || change.deleted.isEmpty())
+            return
+        fun textOf(entry: NotificationHistory.Entry): String =
+            NotificationMessage.unmark(applicationContext, sbn.packageName, entry.text, entry.isComment).text
+        val room = ChatSessions.registry.chatRoomByRawId(ParserSpecPolicy.roomIdOf(sbn.tag))
+
+        for (entry in change.deleted)
+            fireDeleted(DeletedMessage(textOf(entry), entry.sender, room, sbn.packageName, entry.chatLogId))
+    }
+
+    private fun fireDeleted(data: DeletedMessage) =
+        Session.projectManager.fireEvent<ProjectOnMessageDeleteEvent>(data) { project, e ->
+            e.printStackTrace()
+            LOG.verbose { "Failed to call event on '${project.info.name}': $e" }
+        }
+
     private fun StatusBarNotification.toDeletedMessage(): DeletedMessage? {
         val extras = notification.extras ?: return null
 
@@ -437,6 +481,7 @@ class NotificationListener: NotificationListenerService() {
     companion object {
 
         private val deduper = MessageDeduper()
+        private val history = NotificationHistory()
         /** What was dropped and why, for the problem solver. */
         internal val drops = NotificationDrops()
         private val replierCache: MutableMap<String, Replier> = ConcurrentHashMap()
@@ -454,6 +499,7 @@ class NotificationListener: NotificationListenerService() {
             connected?.restoreRooms()
         }
 
+        /** A bot sent: KakaoTalk takes notifications away for it too, so none counts as a deletion until a new message. */
         fun notifySent() {
             deduper.reset()
         }

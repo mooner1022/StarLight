@@ -34,6 +34,14 @@ internal class NotificationMessage(private val bundle: Bundle) {
     val chatLogId: Long
         get() = extras?.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID) ?: 0L
 
+    /** The text as the notification has it, marks included. */
+    val text: String
+        get() = bundle.getCharSequence(KEY_TEXT)?.toString().orEmpty()
+
+    /** Whether the message is a comment in a thread. */
+    fun isComment(packageName: String): Boolean =
+        extras?.let { ParserSpecPolicy.isComment(packageName, it) } == true
+
     val hasSender: Boolean
         get() = bundle.containsKey(KEY_SENDER)
 
@@ -61,6 +69,7 @@ internal class NotificationMessage(private val bundle: Bundle) {
     companion object {
 
         // The keys of Notification.MessagingStyle.Message, which the platform keeps to itself.
+        private const val KEY_TEXT      = "text"
         private const val KEY_SENDER    = "sender_person"
         private const val KEY_DATA_TYPE = "type"
         private const val KEY_DATA_URI  = "uri"

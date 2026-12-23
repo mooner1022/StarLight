@@ -3,11 +3,10 @@ package dev.mooner.starlight.plugincore.chat
 /**
  * A message that was deleted, as `onMessageDeleted(event)` receives it.
  *
- * StarLight notices a deletion when KakaoTalk removes the notification of the latest message StarLight received, from
- * any room, so deletions of earlier messages aren't seen. Nor is one if a bot has sent to a KakaoTalk room since that
- * message arrived. Unlike [Message], the sender is only a name.
+ * StarLight notices a deletion when KakaoTalk takes the message out of its notification, so only while the message is
+ * still there. It may be an earlier message than the room's latest. Unlike [Message], the sender is only a name.
  *
- * @see guide:events#event-functions
+ * @see guide:events#deleted-messages
  */
 data class DeletedMessage(
     /** The deleted message's text, from its notification. */

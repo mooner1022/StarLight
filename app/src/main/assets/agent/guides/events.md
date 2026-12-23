@@ -13,7 +13,7 @@ StarLight calls a function with the event's name, with the event's arguments:
 | Function | Event ID | When |
 |---|---|---|
 | `onMessage(event)` | `starlight.message.create` | A chat message arrives. |
-| `onMessageDeleted(event)` | `starlight.message.delete` | The latest message received in a KakaoTalk room is deleted. |
+| `onMessageDeleted(event)` | `starlight.message.delete` | A KakaoTalk message still in its notification is deleted (see below). |
 | `response(room, msg, sender, isGroupChat, replier, imageDB, packageName, isMention, logId, channelId, userHash)` | `starlight.message.legacy` | A chat message arrives (MessengerBot legacy). |
 | `onNotificationPosted(sbn)` (legacy: `onNotificationPosted(sbn, sessionManager)`) | `starlight.notification.post` | Any app posts a notification (see below). |
 | `onNotificationRemoved(sbn, rankingMap, reason)` | `starlight.notification.removed` | A notification is removed (MessengerBot legacy; gated like `onNotificationPosted`). |
@@ -53,6 +53,22 @@ bot.on(Event.COMMAND, (msg) => msg.reply(`command ${msg.command} ${Array.from(ms
 - `Event.TICK` and `Event.Activity.*` exist, but StarLight never fires them.
 - API2's objects follow MessengerBot R's documented API2; `describe_api BotManager` and `describe_event` show what
   StarLight implements and where it differs.
+
+## Deleted messages
+
+```js
+export function onMessageDeleted(event) {
+    Log.i("delete", `${event.sender}: ${event.message}`);
+}
+```
+
+- `event.sender` is only a name.
+- `event.chatLogId` is the one the message's `onMessage` event had. `event.room` is `null` when StarLight has received no
+  message from the room since it started.
+- StarLight sees only KakaoTalk's notifications, so the event comes only while the message is still in one. Reading the room, or
+  a bot's reply to it, takes the notification away, and nothing is known after that.
+- When the room's only unread message goes, a deletion and someone reading the room on this device look the same.
+- API2 and the legacy API have no such event.
 
 ## Mentions
 
