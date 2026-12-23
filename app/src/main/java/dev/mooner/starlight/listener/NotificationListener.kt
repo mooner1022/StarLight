@@ -22,6 +22,7 @@ import dev.mooner.starlight.listener.chat.ChatSessions
 import dev.mooner.starlight.listener.chat.OwnReads
 import dev.mooner.starlight.listener.chat.RoomKey
 import dev.mooner.starlight.listener.chat.SessionManager
+import dev.mooner.starlight.listener.chat.threadId
 import dev.mooner.starlight.listener.event.Api2CommandEvent
 import dev.mooner.starlight.listener.event.Api2MessageEvent
 import dev.mooner.starlight.listener.event.Api2NotificationPostedEvent
@@ -125,6 +126,8 @@ class NotificationListener: NotificationListenerService() {
                         parse = { sbn ->
                             spec.parse(sbn.userId, applicationContext, sbn, sbn.notification.actions, ranking)?.room
                                 ?.also { room -> (room as? ChatRoomImpl)?.userId = sbn.userId }
+                                // A comment's actions are its thread's: the room waits for an ordinary message.
+                                ?.takeIf { sbn.threadId() == null }
                         },
                         isKnown = ChatSessions.registry::hasRawId,
                     )
@@ -204,6 +207,9 @@ class NotificationListener: NotificationListenerService() {
                     //val data = sbn.toMessage(this, ruleKey, act) ?: return
                     (data.room as ChatRoomImpl).setLastReceivedId(data.chatLogId)
                     (data.room as ChatRoomImpl).userId = userId
+                    // The app's specs did it already. With a plugin's, a comment still has to leave the room's session alone.
+                    if ((data.room as ChatRoomImpl).thread == null)
+                        sbn.threadId()?.let((data.room as ChatRoomImpl)::bindThread)
                     lastReceivedRoom = data.room
 
                     if (deduper.isRepeat(data.chatLogId, sbn.key, sbn.postTime)) {
@@ -218,7 +224,7 @@ class NotificationListener: NotificationListenerService() {
                     val senderId    = data.sender.id
                     val isGroupChat = data.room.isGroupChat
 
-                    // A message with nothing in it names no room worth keeping.
+                    // A message with nothing in it names no room worth keeping. A comment leaves the session as it is.
                     if (roomName.isNotEmpty() || sender.isNotEmpty() || message.isNotEmpty())
                         ChatSessions.register(pkgName, data.room as ChatRoomImpl)
 

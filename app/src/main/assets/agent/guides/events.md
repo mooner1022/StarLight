@@ -54,6 +54,27 @@ bot.on(Event.COMMAND, (msg) => msg.reply(`command ${msg.command} ${Array.from(ms
 - API2's objects follow MessengerBot R's documented API2; `describe_api BotManager` and `describe_event` show what
   StarLight implements and where it differs.
 
+## Comments (KakaoTalk threads)
+
+A comment on a message, which KakaoTalk keeps in a thread, arrives as a message of its chat room, with the thread beside
+it. Sending to the room never comments, and sending to the thread never shows in the room:
+
+```js
+export function onMessage(event) {
+    if (event.message !== "!ping") return;
+    if (event.thread) event.thread.send("pong, as a comment");
+    else event.room.send("pong");
+}
+```
+
+- `event.thread` is `null` for an ordinary message and in the debug room. API2 and the legacy API have no thread: use
+  `onMessage` to comment.
+- `event.room.send`, `msg.reply` and `replier.reply` answer a comment in the chat room, through the room's latest ordinary
+  message. They return `false` when StarLight has seen none since it started.
+- `thread.markAsRead()` marks the thread as read, `room.markAsRead()` the chat room.
+- KakaoTalk only notifies of comments in threads the account takes part in with notifications on, or that mention or answer
+  it or hold one of its keywords. A script can't start a thread on a message.
+
 ## Waiting for an answer
 
 `Chat.waitFor` waits for the next message from the same sender in the same room (given a message) or from anyone in

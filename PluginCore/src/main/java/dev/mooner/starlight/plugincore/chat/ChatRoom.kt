@@ -50,7 +50,9 @@ interface ChatRoom {
      * Sends [message] to the room as a text message.
      *
      * For KakaoTalk, the text goes through the reply action of the room's notification, the same way a reply typed in
-     * the notification would. In the debug room, it shows as the bot's reply.
+     * the notification would. It never becomes a comment: for a room a comment gave, it goes through the notification
+     * of the room's latest ordinary message, and gives `false` when StarLight has seen none; use `event.thread` to comment.
+     * In the debug room, it shows as the bot's reply.
      *
      * @param message The text to send. In NeonJS it must be a string: convert other values with `String(x)`, or the
      *   call throws a TypeError.

@@ -61,6 +61,9 @@ internal object ActionChoice {
  * }
  * ```
  *
+ * The notification of a comment in a KakaoTalk thread counts as having neither action, as its actions reply to and read
+ * the thread, not the room: `bindSession` returns `false` for it and the room keeps the session it has.
+ *
  * A room bound here has the ID `0`. Every notification gets its own manager. They cannot be created by scripts.
  */
 class SessionManager internal constructor(
@@ -177,6 +180,8 @@ class SessionManager internal constructor(
 
         /** The manager of [sbn]'s notification, with the actions it finds; one that has none if reading them fails. */
         fun of(sbn: StatusBarNotification): SessionManager {
+            if (sbn.threadId() != null)
+                return SessionManager(sbn.packageName, replyAction = null, markAsReadAction = null)
             val actions = try {
                 actionsOf(sbn.notification)
             } catch (e: Exception) {

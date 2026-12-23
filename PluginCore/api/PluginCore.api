@@ -216,6 +216,12 @@ public final class dev/mooner/starlight/plugincore/chat/ChatSender {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class dev/mooner/starlight/plugincore/chat/ChatThread {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun markAsRead ()Z
+	public abstract fun send (Ljava/lang/String;)Z
+}
+
 public final class dev/mooner/starlight/plugincore/chat/DebugChatRoom : dev/mooner/starlight/plugincore/chat/ChatRoom {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -300,6 +306,7 @@ public final class dev/mooner/starlight/plugincore/chat/MediaSender$Companion {
 
 public final class dev/mooner/starlight/plugincore/chat/Message {
 	public fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJ)V
+	public fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJLdev/mooner/starlight/plugincore/chat/ChatThread;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Landroid/graphics/Bitmap;
 	public final fun component3 ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
@@ -317,6 +324,7 @@ public final class dev/mooner/starlight/plugincore/chat/Message {
 	public final fun getPackageName ()Ljava/lang/String;
 	public final fun getRoom ()Ldev/mooner/starlight/plugincore/chat/ChatRoom;
 	public final fun getSender ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
+	public final fun getThread ()Ldev/mooner/starlight/plugincore/chat/ChatThread;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

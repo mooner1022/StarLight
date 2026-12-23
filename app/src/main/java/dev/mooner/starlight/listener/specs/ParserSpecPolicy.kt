@@ -53,6 +53,26 @@ object ParserSpecPolicy {
     /** The extra of a KakaoTalk chat notification, and of each message in it, that holds the message's ID, a Long. */
     const val EXTRA_CHAT_LOG_ID = "chatLogId"
 
+    /** The extra of a KakaoTalk chat notification that holds its flags, an Int. */
+    const val EXTRA_FLAGS = "flags"
+
+    /** The extra of a KakaoTalk chat notification that holds the ID of the message's thread, a Long; `0` for none. */
+    const val EXTRA_THREAD_ID = "threadId"
+
+    /**
+     * The ID of the thread a reply through a chat notification from [packageName] would comment in, or `null` when it
+     * would go to the chat room, from the notification's [EXTRA_FLAGS] and [EXTRA_THREAD_ID].
+     *
+     * The flag alone decides: KakaoTalk 26.9.1 makes it and the `is_chat_thread_notification` of the notification's
+     * reply and read intents from the same value. A thread ID without the flag is a comment that shows in the chat
+     * room too, whose reply goes to the room.
+     */
+    fun threadIdOf(packageName: String, flags: Int, threadId: Long): String? =
+        if (packageName == PACKAGE_KAKAO_TALK && flags and FLAG_THREAD != 0) threadId.toString() else null
+
+    /** The bit of [EXTRA_FLAGS] that says the notification's actions are for a thread. */
+    private const val FLAG_THREAD = 2
+
     private val ACCOUNT_TAG = Regex("""(\d+)_(\d+)""")
 
     /** The first of [candidates] that names a room, or [senderName] as a 1:1 chat is named after its sender. */

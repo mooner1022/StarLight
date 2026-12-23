@@ -139,7 +139,8 @@ open class Api2Message internal constructor(
     /**
      * Sends [content] to the room the message came from.
      *
-     * In the debug room the reply shows there.
+     * It never becomes a comment: for a comment in a KakaoTalk thread it goes to the chat room, and gives `false` when
+     * StarLight has seen no ordinary message of the room yet. In the debug room the reply shows there.
      *
      * @param content The text to send; any other value is sent as its text, `null` as `"null"`.
      * @return Whether the room has a session to reply through, or is the debug room; `false` when the room's reply

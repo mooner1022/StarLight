@@ -58,4 +58,35 @@ data class Message(
      * number, or a BigInt beyond 2^53; `String(event.chatLogId)` gives its digits either way.
      */
     val chatLogId   : Long,
-)
+) {
+
+    /**
+     * As the primary constructor, with what only some notifications tell.
+     *
+     * @since 1.3.0
+     */
+    constructor(
+        message     : String,
+        image       : Bitmap?,
+        sender      : ChatSender,
+        room        : ChatRoom,
+        packageName : String,
+        hasMention  : Boolean,
+        chatLogId   : Long,
+        thread      : ChatThread?,
+    ): this(message, image, sender, room, packageName, hasMention, chatLogId) {
+        this.thread = thread
+    }
+
+    /**
+     * The thread the message was written in when it is a comment, or `null` for an ordinary message.
+     *
+     * `event.thread.send(text)` comments there, while `event.room.send(text)` sends to the chat room. KakaoTalk only
+     * notifies of comments in threads the bot's account takes part in, or that mention or answer it or hold one of its
+     * keywords. Always `null` in the debug room.
+     *
+     * @since 1.3.0
+     */
+    var thread: ChatThread? = null
+        private set
+}

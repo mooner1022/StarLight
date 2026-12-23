@@ -115,15 +115,17 @@ object ChatSessions {
 
     /**
      * Registers [room], which a message of [packageName] came from, as that package's session of the room, replacing
-     * its earlier one.
+     * its earlier one. A comment's room is not registered: its actions reply to and read a thread, so that every later
+     * message to the room would become a comment.
      */
     fun register(packageName: String, room: ChatRoomImpl) {
+        if (room.thread != null) return
         registry.put(sessionOf(packageName, room))
     }
 
     /** As [register], unless the package already has the room. Returns whether it was registered. */
     fun registerIfAbsent(packageName: String, room: ChatRoomImpl): Boolean =
-        registry.putIfAbsent(sessionOf(packageName, room))
+        room.thread == null && registry.putIfAbsent(sessionOf(packageName, room))
 
     private fun sessionOf(packageName: String, room: ChatRoomImpl) =
         RoomSession(packageName, RoomKey.of(room), room, room.sendSession, room.readSession)

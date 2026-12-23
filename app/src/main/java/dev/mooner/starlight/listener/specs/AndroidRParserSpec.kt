@@ -18,7 +18,7 @@ import android.text.SpannableString
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import dev.mooner.starlight.listener.chat.ChatRoomImpl
-import dev.mooner.starlight.plugincore.chat.ChatRoom
+import dev.mooner.starlight.listener.chat.threadId
 import dev.mooner.starlight.plugincore.chat.ChatSender
 import dev.mooner.starlight.plugincore.chat.Message
 import dev.mooner.starlight.plugincore.chat.MessageParserSpec
@@ -79,7 +79,7 @@ open class AndroidRParserSpec: MessageParserSpec {
 
         val readAction = sbn.notification.actions[0]
         val sendAction = sbn.notification.actions[1]
-        val chatRoom: ChatRoom = ChatRoomImpl(
+        val chatRoom = ChatRoomImpl(
             id = roomId,
             name = room,
             isGroupChat = isGroupChat,
@@ -87,6 +87,8 @@ open class AndroidRParserSpec: MessageParserSpec {
             readSession = readAction,
             context = context
         )
+
+        sbn.threadId()?.let(chatRoom::bindThread)
 
         return Message(
             message = message,
@@ -99,7 +101,8 @@ open class AndroidRParserSpec: MessageParserSpec {
             room = chatRoom,
             packageName = sbn.packageName,
             hasMention = hasMention,
-            chatLogId = chatLogId
+            chatLogId = chatLogId,
+            thread = chatRoom.thread,
         )
     }
 

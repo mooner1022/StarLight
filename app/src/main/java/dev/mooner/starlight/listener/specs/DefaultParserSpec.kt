@@ -15,7 +15,7 @@ import android.service.notification.StatusBarNotification
 import android.text.SpannableString
 import androidx.core.app.NotificationCompat
 import dev.mooner.starlight.listener.chat.ChatRoomImpl
-import dev.mooner.starlight.plugincore.chat.ChatRoom
+import dev.mooner.starlight.listener.chat.threadId
 import dev.mooner.starlight.plugincore.chat.ChatSender
 import dev.mooner.starlight.plugincore.chat.Message
 import dev.mooner.starlight.plugincore.chat.MessageParserSpec
@@ -61,7 +61,7 @@ class DefaultParserSpec: MessageParserSpec {
 
         val readAction = actions[0]
         val sendAction = actions[1]
-        val chatRoom: ChatRoom = ChatRoomImpl(
+        val chatRoom = ChatRoomImpl(
             id = roomId,
             name = room,
             isGroupChat = isGroupChat,
@@ -69,6 +69,8 @@ class DefaultParserSpec: MessageParserSpec {
             readSession = readAction,
             context = context
         )
+        sbn.threadId()?.let(chatRoom::bindThread)
+
         return Message(
             message = message,
             image = background,
@@ -80,7 +82,8 @@ class DefaultParserSpec: MessageParserSpec {
             room = chatRoom,
             packageName = sbn.packageName,
             hasMention = hasMention,
-            chatLogId = chatLogId
+            chatLogId = chatLogId,
+            thread = chatRoom.thread,
         )
     }
 }

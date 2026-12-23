@@ -4,6 +4,7 @@ import dev.mooner.starlight.media.room.RoomRegistry
 import dev.mooner.starlight.plugincore.version.Version
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigInteger
@@ -45,6 +46,26 @@ class ParserSpecPolicyTest {
     @Test
     fun `an unknown KakaoTalk version gets the newest spec`() {
         assertEquals(ParserSpecPolicy.CONVERSATION_SHORTCUT, ParserSpecPolicy.specIdFor(androidR, null))
+    }
+
+    @Test
+    fun `a notification whose flag says so replies to a thread`() {
+        assertEquals("345", ParserSpecPolicy.threadIdOf("com.kakao.talk", 2, 345L))
+        assertEquals("345", ParserSpecPolicy.threadIdOf("com.kakao.talk", 3, 345L))
+        // Its reply still becomes a comment, so it must not pass for the room's.
+        assertEquals("0", ParserSpecPolicy.threadIdOf("com.kakao.talk", 2, 0L))
+    }
+
+    @Test
+    fun `without the flag a notification replies to the room, thread ID or not`() {
+        assertNull(ParserSpecPolicy.threadIdOf("com.kakao.talk", 0, 0L))
+        assertNull(ParserSpecPolicy.threadIdOf("com.kakao.talk", 1, 0L))
+        assertNull(ParserSpecPolicy.threadIdOf("com.kakao.talk", 1, 345L))
+    }
+
+    @Test
+    fun `another messenger's extras of the same names mean nothing`() {
+        assertNull(ParserSpecPolicy.threadIdOf("com.example.chat", 2, 345L))
     }
 
     @Test
