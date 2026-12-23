@@ -56,9 +56,12 @@ class KakaoTextTest {
     @Test
     fun `what KakaoTalk shows in place of a text is told from an edit`() {
         val languages = listOf(korean.copy(hidden = "새로운 메시지가 있습니다.", changed = setOf("세이프봇이 가린 메시지입니다.")), english)
+        assertTrue(KakaoText.isHidden("새로운 메시지가 있습니다.", languages))
+        assertFalse(KakaoText.isHidden("세이프봇이 가린 메시지입니다.", languages))
         assertTrue(KakaoText.isStandIn("새로운 메시지가 있습니다.", languages))
         assertTrue(KakaoText.isStandIn("세이프봇이 가린 메시지입니다.", languages))
         assertFalse(KakaoText.isStandIn("안녕", languages))
+        assertFalse(KakaoText.isHidden("", languages))
     }
 
     @Test

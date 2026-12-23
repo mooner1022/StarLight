@@ -142,6 +142,7 @@ internal fun getProblemSolverStruct(context: Context = GlobalApplication.require
                                 NotificationDrops.Reason.OTHER_USER    -> R.string.solver_drop_other_user
                                 NotificationDrops.Reason.UNKNOWN_SPEC  -> R.string.solver_drop_unknown_spec
                                 NotificationDrops.Reason.NOT_A_MESSAGE -> R.string.solver_drop_not_a_message
+                                NotificationDrops.Reason.CONTENT_HIDDEN -> R.string.solver_drop_content_hidden
                                 NotificationDrops.Reason.FAILED        -> R.string.solver_drop_failed
                             })).append("\n")
                             append(context.getString(R.string.solver_rule_user_id, key.userId))

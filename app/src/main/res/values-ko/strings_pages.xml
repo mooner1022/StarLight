@@ -27,6 +27,7 @@
     <string name="solver_drop_other_user">이 앱의 규칙이 기기의 다른 사용자용이에요. 듀얼 앱이나 업무 프로필은 규칙을 따로 만들어야 해요.</string>
     <string name="solver_drop_unknown_spec">규칙이 등록되지 않은 파서 스펙을 가리켜요.</string>
     <string name="solver_drop_not_a_message">파서 스펙이 이 알림을 메시지로 받아들이지 않았어요.</string>
+    <string name="solver_drop_content_hidden">카카오톡 알림에 메시지 내용이 표시되지 않아 읽거나 답할 수 없어요. 카카오톡의 알림 설정에서 \'알림 내용\'을 \'이름 + 메시지\'로 바꿔 주세요.</string>
     <string name="solver_drop_failed">알림을 처리하다 실패했어요. 첫 실패는 로그에 남아 있어요.</string>
     <plurals name="solver_drop_times">
         <item quantity="other">%d회</item>

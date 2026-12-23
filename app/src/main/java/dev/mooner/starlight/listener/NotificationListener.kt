@@ -163,6 +163,8 @@ class NotificationListener: NotificationListenerService() {
         sbn.notification.actions?.let { actions ->
             handleMessage(sbn, actions, rankingMap)
         }
+        if (sbn.packageName == PACKAGE_KAKAO_TALK)
+            noteHiddenContent(sbn)
 
         Events.Notification.Post(sbn, applicationContext)
             .also(EventHandler::fireEventWithScope)
@@ -468,6 +470,29 @@ class NotificationListener: NotificationListenerService() {
             e.printStackTrace()
             LOG.verbose { "Failed to call event on '${project.info.name}': $e" }
         }
+
+    /**
+     * Counts [sbn] if KakaoTalk is set to keep messages out of its notifications: it then has neither the text nor an
+     * action to reply with, so nothing else here sees it, and the bot looks dead in every room.
+     */
+    private fun noteHiddenContent(sbn: StatusBarNotification) {
+        val extras = sbn.notification.extras ?: return
+        if (extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID) == MessageDeduper.NO_ID ||
+            sbn.notification.actions?.any { it.remoteInputs?.isNotEmpty() == true } == true ||
+            rules.none { it.packageName == sbn.packageName && it.userId == sbn.userId } ||
+            !KakaoText.isHidden(extras.getCharSequence(EXTRA_TEXT)?.toString().orEmpty(), KakaoText.of(applicationContext)))
+            return
+        val key = NotificationDrops.Key(NotificationDrops.Reason.CONTENT_HIDDEN, sbn.packageName, sbn.userId)
+        if (drops.note(key, System.currentTimeMillis()))
+            LOG.warn {
+                translate {
+                    Locale.ENGLISH { "KakaoTalk hides messages from its notifications, so StarLight can't read or answer them. " +
+                        "In KakaoTalk's notification settings, set 'Content' to 'Sender + Message'." }
+                    Locale.KOREAN  { "카카오톡 알림에 메시지 내용이 표시되지 않아 StarLight가 메시지를 읽거나 답할 수 없어요. " +
+                        "카카오톡의 알림 설정에서 '알림 내용'을 '이름 + 메시지'로 바꿔 주세요." }
+                }
+            }
+    }
 
     private fun StatusBarNotification.toDeletedMessage(): DeletedMessage? {
         val extras = notification.extras ?: return null

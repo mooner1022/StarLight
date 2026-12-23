@@ -25,6 +25,8 @@ internal class NotificationDrops {
         UNKNOWN_SPEC,
         /** The parser spec didn't take the notification as a message. */
         NOT_A_MESSAGE,
+        /** The messenger is set to keep messages out of its notifications, which then can't be replied to either. */
+        CONTENT_HIDDEN,
         /** The parser spec, or handing the message on, failed. */
         FAILED,
     }

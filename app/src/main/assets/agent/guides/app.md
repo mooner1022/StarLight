@@ -57,6 +57,9 @@ or work profile needs a rule added by hand in **설정 → 알림, 이벤트 →
 - user ID `0` for the main user, `10` for a work profile, `11` for a Xiaomi work profile, `95` for Samsung's dual
   messenger.
 
+KakaoTalk's own notification settings must show messages: with **알림 내용** set to anything but **이름 + 메시지**, its
+notifications have neither the text nor a reply action, and no message arrives. **문제 해결 도우미** then says so.
+
 A bot replies through the notification's reply action, so it can answer only in rooms whose notifications it has
 received.
 

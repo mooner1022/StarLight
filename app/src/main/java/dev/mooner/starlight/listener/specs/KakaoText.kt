@@ -62,6 +62,10 @@ internal data class KakaoText(
         fun unmark(text: String, isComment: Boolean, languages: List<KakaoText>): MarkedText =
             languages.firstNotNullOfOrNull { it.unmark(text, isComment) } ?: MarkedText(text)
 
+        /** Whether [text] is what KakaoTalk shows for a message it is set to keep the text of to itself. */
+        fun isHidden(text: String, languages: List<KakaoText>): Boolean =
+            languages.any { it.hidden == text }
+
         /** Whether [text], the new one of a changed message, is KakaoTalk's rather than what someone edited it to. */
         fun isStandIn(text: String, languages: List<KakaoText>): Boolean =
             languages.any { text == it.hidden || text in it.changed }
