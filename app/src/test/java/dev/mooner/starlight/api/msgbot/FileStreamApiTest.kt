@@ -23,6 +23,29 @@ class FileStreamApiTest {
     private fun path(name: String): String = File(tmp.root, name).path
 
     @Test
+    fun `write and save replace the text and leave nothing beside the file`() {
+        val p = path("d/f.txt")
+        fs.write(p, "a long text")
+        fs.save(p, "saved")
+        assertEquals("saved", fs.read(p))
+        fs.write(p, "w")
+        assertEquals("w", fs.read(p))
+        assertEquals(listOf("f.txt"), File(tmp.root, "d").list()!!.toList())
+    }
+
+    @Test
+    fun `a folder is not written over`() {
+        File(tmp.root, "empty").mkdirs()
+        try {
+            fs.write(path("empty"), "x")
+            fail()
+        } catch (e: RuntimeException) {
+            assertTrue(e.message!!.startsWith("Failed to write file"))
+        }
+        assertTrue(File(tmp.root, "empty").isDirectory)
+    }
+
+    @Test
     fun `write makes parents and returns the text, stringifying non-strings`() {
         val p = path("a/b/c.txt")
         assertEquals("123", fs.write(p, 123.0))

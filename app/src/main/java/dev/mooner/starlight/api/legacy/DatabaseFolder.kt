@@ -6,6 +6,7 @@
 
 package dev.mooner.starlight.api.legacy
 
+import dev.mooner.starlight.api.api2.DatabaseFiles
 import java.io.File
 
 /**
@@ -44,8 +45,7 @@ internal class DatabaseFolder(var dir: File) {
     fun write(name: String, data: String): String {
         val file = fileOf(name)
         try {
-            file.parentFile?.mkdirs()
-            file.writeText(data)
+            DatabaseFiles.write(file, data)
         } catch (e: Exception) {
             throw RuntimeException("Failed to set database file '${normalize(name)}': ${e.message}", e)
         }

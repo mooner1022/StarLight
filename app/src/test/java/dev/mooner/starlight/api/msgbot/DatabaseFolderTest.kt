@@ -33,6 +33,14 @@ class DatabaseFolderTest {
     }
 
     @Test
+    fun `replacing a file leaves nothing beside it`() {
+        val db = folder()
+        db.write("sub/a", "a long text")
+        assertEquals("new", db.write("sub/a", "new"))
+        assertEquals(listOf("a.txt"), tmp.root.resolve("sub").list()!!.toList())
+    }
+
+    @Test
     fun `a file without extension from before is still used`() {
         tmp.root.resolve("old").writeText("x")
         val db = folder()

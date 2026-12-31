@@ -12,6 +12,7 @@ import dev.mooner.starlight.plugincore.api.Api
 import dev.mooner.starlight.plugincore.api.ApiObject
 import dev.mooner.starlight.plugincore.api.InstanceType
 import dev.mooner.starlight.plugincore.project.Project
+import java.io.File
 import java.nio.charset.StandardCharsets
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -202,6 +203,20 @@ internal object DatabaseFiles {
         if (forWrite)
             target.parent?.let { Files.createDirectories(it) }
         return target
+    }
+
+    /**
+     * Replaces the text of [file], at any path a script names: with [writeAtomically] where another file can take its
+     * place, and in the file itself where none can, as in a folder that takes no new files.
+     */
+    fun write(file: File, text: String) {
+        // Without links, as /sdcard is one: a file is put in the place of what a link points to, not of the link.
+        val target = file.canonicalFile.toPath()
+        val isReplaceable = Files.isRegularFile(target) && Files.isWritable(target) && Files.isWritable(target.parent)
+        if (isReplaceable || Files.notExists(target))
+            writeAtomically(target, text)
+        else
+            file.writeText(text)
     }
 
     /** Writes [text] as UTF-8 to a temporary file beside [target], then moves it over [target]. */

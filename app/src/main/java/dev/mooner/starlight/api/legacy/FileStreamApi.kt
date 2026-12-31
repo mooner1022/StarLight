@@ -1,6 +1,7 @@
 package dev.mooner.starlight.api.legacy
 
 import android.os.Environment
+import dev.mooner.starlight.api.api2.DatabaseFiles
 import dev.mooner.starlight.api.msgbot.ScriptArgs
 import dev.mooner.starlight.languages.ScriptJson
 import dev.mooner.starlight.plugincore.api.Api
@@ -111,7 +112,7 @@ class FileStreamApi: Api<FileStreamApi.FileStream>() {
             failing("write file '$p'") {
                 val file = File(p)
                 prepare(file)
-                file.writeText(text)
+                DatabaseFiles.write(file, text)
             }
             return text
         }
@@ -179,7 +180,7 @@ class FileStreamApi: Api<FileStreamApi.FileStream>() {
                 val add = ScriptArgs.boolean(append, "append", false)
                 val file = File(p)
                 prepare(file)
-                if (add) file.appendText(text) else file.writeText(text)
+                if (add) file.appendText(text) else DatabaseFiles.write(file, text)
             }
         }
 
