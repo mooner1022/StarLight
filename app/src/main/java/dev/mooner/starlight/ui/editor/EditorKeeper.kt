@@ -38,6 +38,9 @@ internal class EditorKeeper : ViewModel() {
     /** The file of the tab that was showing when the last screen went. */
     var selectedFile: String? = null
 
+    /** Whether the user was asked about the drafts there were as the editor opened; they are kept as they are until then. */
+    var areDraftsSettled: Boolean = false
+
     /** The app's own checks of the page's scripts, for the languages that have a linter. */
     val lint = EditorLint(reply = { requestId, json ->
         // Text of another origin never reaches the script: the findings are JSON, and the ID a number.

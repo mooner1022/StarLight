@@ -332,6 +332,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
             // The page is as it was; this screen's tab strip and colors are new.
             tabAdapter!!.setSelected(keeper.selectedFile?.takeIf { name -> sessions.any { it.fileName == name } } ?: mainScriptName)
             setTheme(theme)
+            offerDrafts()
         }
 
         setHotKeyVisibility(isHotKeyShown)
@@ -452,6 +453,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         setBottomInset(bottomInsetDp)
         runOnUiThread {
             tabAdapter!!.setSelected(mainScriptName)
+            offerDrafts()
         }
 
         with(GlobalConfig.category("e_code")) {
@@ -696,8 +698,10 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
                 }
                 TabViewAdapter.EVENT_CLOSE_REQUESTED ->
                     confirmTabClose(item)
-                TabViewAdapter.EVENT_CLOSED ->
+                TabViewAdapter.EVENT_CLOSED -> {
                     closeSession(item.sessionId)
+                    keepDrafts()
+                }
             }
         }.also(binding.rvOpenFiles::setAdapter)
         binding.rvOpenFiles.itemAnimator = FadeInAnimator()
@@ -1002,11 +1006,12 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         }
     }
 
-    private suspend fun collectDirty(sessionIds: List<Int>?): Map<String, String> =
+    /** The text of the tabs that aren't saved. The page takes it for saved from then on, unless [markSaved] is off. */
+    private suspend fun collectDirty(sessionIds: List<Int>?, markSaved: Boolean = true): Map<String, String> =
         suspendCancellableCoroutine { cont ->
             val view = codeView ?: return@suspendCancellableCoroutine cont.resume(emptyMap())
             val filter = sessionIds?.let { ids -> JsonArray(ids.map { JsonPrimitive(it.toString()) }) } ?: "null"
-            view.evaluateJavascript("collectDirty($filter)") { result ->
+            view.evaluateJavascript("collectDirty($filter, $markSaved)") { result ->
                 cont.resume(runCatching { json.decodeFromString<Map<String, String>>(result) }.getOrDefault(emptyMap()))
             }
         }
@@ -1044,6 +1049,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
                     tabAdapter?.setSessionContentUpdated(index, false)
             }
         }
+        keepDrafts()
         // Left unsaved by the user's choice: whoever asked for the save, as leaving the editor does, doesn't go on.
         if (conflicts.isNotEmpty() && choice == null)
             return false
@@ -1140,6 +1146,97 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         for (session in sessions.toList())
             if (session.isLoaded && !session.isUpdated && isChangedOnDisk(session))
                 reloadFromDisk(session)
+    }
+
+    /** Off screen, the app may be ended at any time, and the page with all that isn't saved. */
+    override fun onPause() {
+        super.onPause()
+        if (!isFinishing)
+            keepDrafts()
+    }
+
+    /** The tabs with what isn't saved in them, kept with the project for the next time the editor opens. */
+    private var drafts: List<EditorSession>
+        get() = getProject()?.config
+            ?.category("editor")
+            ?.getString("drafts")
+            ?.let { runCatching { json.decodeFromString<List<EditorSession>>(it) }.getOrNull() }
+            ?: emptyList()
+        set(value) {
+            val config = getProject()?.config ?: return
+            if (value.isEmpty() && "drafts" !in config.category("editor"))
+                return
+            config.edit {
+                if (value.isEmpty())
+                    category("editor").remove("drafts")
+                else
+                    category("editor").setString("drafts", Json.encodeToString(value))
+            }
+        }
+
+    private fun keepDrafts() {
+        if (!isEditorReady || !keeper.areDraftsSettled)
+            return
+        lifecycleScope.launch {
+            val unsaved = collectDirty(null, markSaved = false)
+            drafts = sessions.mapNotNull { session ->
+                unsaved[session.sessionId.toString()]?.let { session.copy(code = it) }
+            }
+        }
+    }
+
+    /** Asks whether to bring back the [drafts] that the last editor of the project left, if it was ended with any. */
+    private fun offerDrafts() {
+        if (keeper.areDraftsSettled)
+            return
+        // One whose file is gone, or has the same text by now, has nothing to bring back.
+        val left = drafts.filter { draft -> readCode(draft.fileName)?.let { it.lines() != draft.code?.lines() } == true }
+        if (left.isEmpty()) {
+            keeper.areDraftsSettled = true
+            return
+        }
+        showSheet {
+            title = translate {
+                Locale.ENGLISH { "Bring back unsaved changes?" }
+                Locale.KOREAN  { "저장하지 않은 내용을 불러올까요?" }
+            }
+            message = translate {
+                Locale.ENGLISH { "The app was closed before these were saved: ${left.joinToString { it.fileName }}\n" +
+                    "The files stay as they are until you save." }
+                Locale.KOREAN  { "저장하기 전에 앱이 종료된 파일이에요: ${left.joinToString { it.fileName }}\n" +
+                    "불러와도 저장하기 전까지 파일은 그대로예요." }
+            }
+            icon = R.drawable.ic_round_save_24
+            // Closed without an answer, it would leave the drafts to be replaced by the next ones.
+            cancelable = false
+            positive(translate {
+                Locale.ENGLISH { "Bring back" }
+                Locale.KOREAN  { "불러오기" }
+            }) {
+                keeper.areDraftsSettled = true
+                left.forEach(::restoreDraft)
+                tabAdapter?.selectedSession?.let(::setSession)
+            }
+            negative(translate {
+                Locale.ENGLISH { "Discard" }
+                Locale.KOREAN  { "버리기" }
+            }) {
+                keeper.areDraftsSettled = true
+                drafts = emptyList()
+            }
+        }
+    }
+
+    /** Puts [draft] in its file's tab, unsaved, and with the file as it was then: saving asks if it changed since. */
+    private fun restoreDraft(draft: EditorSession) {
+        addSession(draft.fileName, draft.language)
+        val session = sessions.first { it.sessionId == draft.sessionId }
+        closeSession(session.sessionId)
+        session.isLoaded = false
+        session.code = draft.code
+        setSession(session)
+        session.diskStamp = draft.diskStamp
+        markDirty(session.sessionId)
     }
 
     private fun showUnsavedDialog(title: String, message: String, onSave: () -> Unit, onDiscard: () -> Unit) {
@@ -1360,7 +1457,13 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         else if (binding.root.isDrawerOpen(GravityCompat.START))
             binding.root.closeDrawer(GravityCompat.START)
         else
-            confirmEditorExit(::finish)
+            confirmEditorExit(::leave)
+    }
+
+    /** Closes the editor for good: what isn't saved by now was given up. */
+    private fun leave() {
+        drafts = emptyList()
+        finish()
     }
 
     companion object {

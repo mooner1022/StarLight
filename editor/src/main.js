@@ -184,7 +184,7 @@ window.closeSession = (id) => {
     if (id === currentId) currentId = null;
 };
 
-window.collectDirty = (ids) => {
+window.collectDirty = (ids, markSaved = true) => {
     storeCurrent();
     const result = {};
     for (const [id, session] of sessions) {
@@ -192,6 +192,7 @@ window.collectDirty = (ids) => {
         const doc = session.state.doc;
         if (session.saved !== null && doc.eq(session.saved)) continue;
         result[id] = doc.toString();
+        if (!markSaved) continue;
         session.saved = doc;
         session.reported = false;
     }
