@@ -76,7 +76,7 @@ internal object ProjectArchive {
             require(projectManager.getProjectByName(name) == null) { "A project named '$name' already exists" }
             require(projectManager.getProjectById(info.id.toString()) == null) { "This project is already here" }
 
-            val target = baseDir.resolve("projects").resolve(name)
+            val target = projectFolder(name)
             require(!target.exists()) { "A folder named '$name' already exists" }
             try {
                 if (!root.renameTo(target)) {

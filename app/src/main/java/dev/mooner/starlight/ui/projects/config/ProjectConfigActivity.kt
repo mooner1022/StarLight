@@ -11,7 +11,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import coil.load
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.Icon
@@ -35,6 +37,7 @@ import dev.mooner.starlight.plugincore.Session.projectManager
 import dev.mooner.starlight.plugincore.config.*
 import dev.mooner.starlight.plugincore.config.data.*
 import dev.mooner.starlight.plugincore.api.ApiLevel
+import dev.mooner.starlight.plugincore.logger.LoggerFactory
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
@@ -43,9 +46,11 @@ import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.projects.ProjectIconPicker
 import dev.mooner.starlight.ui.projects.events.EventCatalog
 import dev.mooner.starlight.ui.projects.events.showEventPicker
+import dev.mooner.starlight.ui.projects.isProjectFolderTaken
 import dev.mooner.starlight.utils.*
 import dev.mooner.starlight.utils.fitSkyPage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -54,6 +59,8 @@ import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
 import kotlin.properties.Delegates.notNull
 import kotlin.time.Duration.Companion.seconds
+
+private val LOG = LoggerFactory.logger {  }
 
 class ProjectConfigActivity: AppCompatActivity() {
 
@@ -84,8 +91,9 @@ class ProjectConfigActivity: AppCompatActivity() {
         val fabProjectConfig = binding.fabProjectConfig
 
         val projectName = intent.getStringExtra("projectName")!!
+        // Gone under that name when the screen comes back after the rename it started has ended without it.
         project = projectManager.getProjectByName(projectName)
-            ?: throw IllegalStateException("Unable to find project $projectName")
+            ?: return finish()
 
         projectButtonIDs = project
             .getCustomButtons()
@@ -527,6 +535,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                 Locale.KOREAN  { "어떤 이름으로 변경할까요?" }
             }
             icon = SlR.drawable.ic_sl_edit
+            note = getString(R.string.project_rename_recompiles)
             configStruct(this@ProjectConfigActivity) {
                 struct {
                     category {
@@ -555,6 +564,10 @@ class ProjectConfigActivity: AppCompatActivity() {
                                             Locale.KOREAN  { "이미 존재하는 이름이에요." }
                                         }
                                     }
+                                    if (isProjectFolderTaken(v, renamed = project)) {
+                                        name = null
+                                        return@lambda getString(R.string.project_folder_exists)
+                                    }
                                     name = v
                                     return@lambda null
                                 }
@@ -581,33 +594,46 @@ class ProjectConfigActivity: AppCompatActivity() {
                 }
             }
             positive(R.string.ok, autoDismiss = false) { sheet ->
-                if (name == null)
-                    return@positive
-                try {
-                    project.rename(name!!, !updateMainScript)
-                } catch (e: FileAlreadyExistsException) {
-                    sheet.setNote(translate {
-                        Locale.ENGLISH { "A main script with that name already exists." }
-                        Locale.KOREAN  { "같은 이름의 메인 스크립트가 이미 있어요." }
-                    }, isError = true)
-                    return@positive
-                } catch (e: IOException) {
-                    sheet.setNote(translate {
-                        Locale.ENGLISH { "Unable to rename the project." }
-                        Locale.KOREAN  { "프로젝트 이름을 변경하지 못했어요." }
-                    }, isError = true)
-                    return@positive
+                val newName = name
+                    ?: return@positive
+                sheet.setPositiveEnabled(false)
+                lifecycleScope.launch {
+                    val problem = withContext(Dispatchers.IO) { renameProject(newName, !updateMainScript) }
+                    if (problem != null) {
+                        sheet.setNote(getString(problem), isError = true)
+                        sheet.setPositiveEnabled(true)
+                        return@launch
+                    }
+                    peek(translate {
+                        Locale.ENGLISH { "Successfully renamed project." }
+                        Locale.KOREAN  { "프로젝트의 이름을 성공적으로 변경했어요." }
+                    }, PeekType.SUCCESS)
+                    sheet.dismiss()
+                    finish()
                 }
-                peek(translate {
-                    Locale.ENGLISH { "Successfully renamed project." }
-                    Locale.KOREAN  { "프로젝트의 이름을 성공적으로 변경했어요." }
-                }, PeekType.SUCCESS)
-                sheet.dismiss()
-                finish()
             }
             negative(R.string.cancel)
         }
     }
+
+    /** Renames the project with its folder, which ends the version that runs; returns what to tell when it can't be. */
+    @StringRes
+    private fun renameProject(name: String, preserveMainScript: Boolean): Int? =
+        try {
+            project.rename(name, preserveMainScript)
+            null
+        } catch (e: FileAlreadyExistsException) {
+            if (isProjectFolderTaken(name, renamed = project))
+                R.string.project_folder_exists
+            else
+                R.string.project_rename_script_exists
+        } catch (e: IOException) {
+            LOG.warn { "Failed to rename ${project.info.name} to $name: $e" }
+            R.string.project_rename_failed
+        } catch (e: IllegalStateException) {
+            LOG.warn { "Failed to rename ${project.info.name} to $name: $e" }
+            R.string.project_rename_compiling
+        }
 }
 
 @Serializable

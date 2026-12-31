@@ -42,6 +42,19 @@ class ProjectRenameTest {
     }
 
     @Test
+    fun `a new project doesn't take a folder that is there`() {
+        val script = folder.newFolder("bot").resolve("bot.js").apply { writeText("script") }
+        val info = ProjectInfo(name = "bot", mainScript = "bot.js", languageId = "js_neon", isEnabled = false)
+
+        assertThrows(FileAlreadyExistsException::class.java) {
+            ProjectImpl.create(folder.root, info, emptyMap())
+        }
+
+        assertEquals("script", script.readText())
+        assertEquals(listOf(script.name), script.parentFile!!.list()!!.toList())
+    }
+
+    @Test
     fun `renaming a script to its current path follows Files move semantics`() {
         val source = folder.newFile("main.js").apply { writeText("script") }
 

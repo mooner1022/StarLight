@@ -20,6 +20,7 @@ import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.project.event.ProjectEventManager
 import dev.mooner.starlight.plugincore.project.event.getInstance
 import dev.mooner.starlight.ui.projects.ProjectIcons
+import dev.mooner.starlight.ui.projects.isProjectFolderTaken
 import dev.mooner.starlight.utils.zip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
@@ -592,6 +593,8 @@ class StarLightTools(private val docs: AgentDocs) {
             val manager = Session.projectManager
             if (manager.getProjectByName(name, true) != null)
                 throw ToolException("A project named '$name' already exists")
+            if (isProjectFolderTaken(name))
+                throw ToolException("A folder named '$name' is already in the projects folder; use another name")
             val languageId = args.requireString("language")
             val language = Session.languageManager.getLanguage(languageId, false)
                 ?: throw ToolException("No language '$languageId'. See list_languages.")

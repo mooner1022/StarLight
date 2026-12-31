@@ -179,12 +179,16 @@ abstract class Project: CoroutineScope, ProjectLifecycleOwner {
         rename(name, false)
 
     /**
-     * Update the name of project
+     * Update the name of project, and of its folder with it.
+     *
+     * A compiled project is stopped for it, and compiles again once this returns. Call it off the main thread: its
+     * script's `onStartCompile` runs before this returns.
      *
      * @param name you know what this is, right?
      * @param preserveMainScript if false, the main script for the project will also be renamed.
-     * @throws java.nio.file.FileAlreadyExistsException if a different file already uses the new name.
-     * @throws java.io.IOException if the main script cannot be renamed.
+     * @throws java.nio.file.FileAlreadyExistsException if another project, folder or script already uses the new name.
+     * @throws java.io.IOException if the folder or the main script cannot be renamed.
+     * @throws IllegalStateException if the project is being compiled.
      * @suppress
      */
     abstract fun rename(name: String, preserveMainScript: Boolean)

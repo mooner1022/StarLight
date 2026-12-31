@@ -66,6 +66,11 @@
     <string name="menu_warnings">Messages</string>
 
     <string name="project_duplicate_name">Name cannot be duplicated.</string>
+    <string name="project_folder_exists">A folder with this name is already in the projects folder.</string>
+    <string name="project_rename_recompiles">The folder is renamed too. A running project is recompiled.</string>
+    <string name="project_rename_script_exists">A main script with that name already exists.</string>
+    <string name="project_rename_compiling">The project is being compiled. Try again when it\'s done.</string>
+    <string name="project_rename_failed">Unable to rename the project.</string>
     <string name="project_name_format_error">Name can only contain English, Korean, Number, -, and _.</string>
     <string name="project_select_language">Please select a language to be used.</string>
     <string name="project_edit">Edit</string>

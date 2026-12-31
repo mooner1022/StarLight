@@ -105,7 +105,7 @@ class ProjectManager(
         if (project.isCompiled)
             project.destroy()
         if (removeFiles)
-            project.directory.deleteRecursively()
+            (project as? ProjectImpl)?.deleteFiles() ?: project.directory.deleteRecursively()
         projects -= name
         EventHandler.fireEventWithScope(Events.Project.Delete(name, project.info.id))
     }

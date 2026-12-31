@@ -218,6 +218,7 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
         name.isEmpty() -> null
         !NAME_REGEX.matches(name) -> getString(R.string.project_name_format_error)
         projectManager.getProjectByName(name, ignoreCase = true) != null -> getString(R.string.project_duplicate_name)
+        isProjectFolderTaken(name) -> getString(R.string.project_folder_exists)
         else -> null
     }
 
