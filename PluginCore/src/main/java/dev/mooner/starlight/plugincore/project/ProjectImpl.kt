@@ -187,8 +187,10 @@ class ProjectImpl private constructor(
             // After the log, which keeps the error whatever the listener does; before the setting unloads the version.
             if (scope != null)
                 tellErrorListener(e, scope)
-            if (shutdownOnError)
+            if (shutdownOnError) {
                 destroy(requestUpdate = true)
+                EventHandler.fireEventWithScope(Events.Project.TurnOff(project = this, error = e, isStarting = false))
+            }
             e.printStackTrace()
             onException(e)
         }

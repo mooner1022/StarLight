@@ -66,6 +66,10 @@
     <string name="project_rename_script_exists">같은 이름의 메인 스크립트가 이미 있어요.</string>
     <string name="project_rename_compiling">프로젝트를 컴파일하고 있어요. 끝난 뒤 다시 시도해 주세요.</string>
     <string name="project_rename_failed">프로젝트 이름을 변경하지 못했어요.</string>
+    <string name="project_off_channel">프로젝트 꺼짐</string>
+    <string name="project_off_title">%s 프로젝트가 꺼졌어요</string>
+    <string name="project_off_starting">앱을 시작할 때 컴파일하지 못했어요. 오류를 고치고 다시 컴파일하면 켤 수 있어요.</string>
+    <string name="project_off_running">실행 중에 오류가 발생했어요. 다시 컴파일하면 켤 수 있어요.</string>
     <string name="project_name_format_error">이름은 숫자와 -, _, 영문자, 한글만 가능해요.</string>
     <string name="project_select_language">사용할 언어를 선택해주세요.</string>
     <string name="project_edit">수정</string>

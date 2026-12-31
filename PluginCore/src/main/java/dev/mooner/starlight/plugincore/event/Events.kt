@@ -64,6 +64,19 @@ sealed class Events {
             val coroutineScope: CoroutineScope = eventHandlerScope()
         ): Event, CoroutineScope by coroutineScope
 
+        /**
+         * An error turned [project] off: one it threw, as its setting for errors says, or with [isStarting] set, one
+         * that kept it from being compiled as the app started.
+         *
+         * @since 1.3.0
+         */
+        class TurnOff(
+            val project: SProject,
+            val error: Throwable,
+            val isStarting: Boolean,
+            val coroutineScope: CoroutineScope = eventHandlerScope()
+        ): Event, CoroutineScope by coroutineScope
+
         class Delete(
             val projectName : String,
             val projectId   : ProjectID,

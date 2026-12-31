@@ -47,6 +47,7 @@ import dev.mooner.starlight.stats.MessageStats
 import dev.mooner.starlight.stats.ScriptWidgetEntries
 import dev.mooner.starlight.ui.agent.AgentWidget
 import dev.mooner.starlight.ui.debugroom.DebugRoomFragment
+import dev.mooner.starlight.ui.projects.TurnedOffNotifier
 import dev.mooner.starlight.ui.widget.*
 import dev.mooner.starlight.utils.callPlugin
 import dev.mooner.starlight.utils.getKakaoTalkVersion
@@ -123,6 +124,8 @@ object ApplicationSession {
         // Before any project compiles: a message a script waits for with Chat.waitFor is held back from the others.
         ProjectCallGate.current = ChatWaits
         ProjectErrorListener.current = UncaughtErrors.listener
+        // Before the projects load, as one that fails to compile then is told of too.
+        TurnedOffNotifier.start(context)
         // The editor asks these for what it marks in a script as one types.
         EngineLinters.install()
         // Before any project compiles, as compiling scripts schedule their tasks (Schedule).

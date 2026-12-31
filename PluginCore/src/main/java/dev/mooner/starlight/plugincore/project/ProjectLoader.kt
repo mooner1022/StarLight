@@ -91,6 +91,7 @@ class ProjectLoader(
             Logger.w(T, "Failed to pre-compile project ${project.info.name}: $e")
             project.info.isEnabled = false
             project.saveInfo()
+            EventHandler.fireEventWithScope(Events.Project.TurnOff(project, error = e, isStarting = true))
         } catch (e: LinkageError) {
             Logger.w(T, "Failed to pre-compile project ${project.info.name}, which stays on for the next start: $e")
         }

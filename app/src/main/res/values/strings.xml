@@ -71,6 +71,10 @@
     <string name="project_rename_script_exists">A main script with that name already exists.</string>
     <string name="project_rename_compiling">The project is being compiled. Try again when it\'s done.</string>
     <string name="project_rename_failed">Unable to rename the project.</string>
+    <string name="project_off_channel">Projects turned off</string>
+    <string name="project_off_title">%s was turned off</string>
+    <string name="project_off_starting">It couldn\'t be compiled when the app started. Fix the error and compile it again to turn it on.</string>
+    <string name="project_off_running">An error occurred while it was running. Compile it again to turn it on.</string>
     <string name="project_name_format_error">Name can only contain English, Korean, Number, -, and _.</string>
     <string name="project_select_language">Please select a language to be used.</string>
     <string name="project_edit">Edit</string>
