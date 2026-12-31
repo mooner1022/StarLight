@@ -75,7 +75,7 @@ val JobsWidget = widget(WIDGET_JOBS) {
             val queued = states.sumOf(JobState::queuedEvents)
             val stuck = states.count(JobState::isStuck)
             val snapshot = listOf(isCompact, total, queued, stuck) +
-                    visible.map { listOf(it.project.info.id, it.activeJobs, it.queuedEvents, if (it.isStuck) it.busySeconds else 0L) }
+                    visible.map { listOf(it.project.info.id, it.project.info.name, it.activeJobs, it.queuedEvents, if (it.isStuck) it.busySeconds else 0L) }
             if (snapshot == lastRendered)
                 return
             lastRendered = snapshot
