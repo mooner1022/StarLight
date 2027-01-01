@@ -8,6 +8,7 @@ package dev.mooner.starlight.ui.projects
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.transition.TransitionSet
@@ -240,6 +241,8 @@ internal fun Fragment.showNewProjectDialog(onImport: (() -> Unit)? = null) {
                 setTextAppearance(SlR.style.SL_FieldNote_Error)
                 setStartIcon(SlR.drawable.ic_sl_warning, resources.getDimensionPixelSize(SlR.dimen.sl_icon_14))
                 TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(context.getColor(SlR.color.sl_danger)))
+                // On a small screen it would come up behind the keyboard, or below what the sheet shows.
+                post { requestRectangleOnScreen(Rect(0, 0, width, height)) }
             } else {
                 setTextAppearance(SlR.style.SL_FieldNote)
                 TextViewCompat.setCompoundDrawablesRelative(this, null, null, null, null)
