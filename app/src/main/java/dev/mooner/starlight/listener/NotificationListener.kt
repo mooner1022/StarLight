@@ -76,8 +76,11 @@ private const val NO_USER_HASH = ""
 @Suppress("DEPRECATION")
 class NotificationListener: NotificationListenerService() {
 
+    @Volatile
     private var isGlobalPowerOn : Boolean = true
+    @Volatile
     private var useNPostedEvent : Boolean = false
+    @Volatile
     private var logRecMessage   : Boolean = false
 
     private val eventReceiverScope: CoroutineScope =
@@ -152,7 +155,10 @@ class NotificationListener: NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap?) {
         if (!isGlobalPowerOn || !ApplicationSession.isInitComplete || sbn.packageName == packageName) return
+        intakeScope.launch { handlePosted(sbn, rankingMap) }
+    }
 
+    private fun handlePosted(sbn: StatusBarNotification, rankingMap: RankingMap?) {
         if (useNPostedEvent) {
             // One session manager per notification, as every project's listener gets the same one.
             val sessionManager = SessionManager.of(sbn)
@@ -349,6 +355,14 @@ class NotificationListener: NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
         super.onNotificationRemoved(sbn, rankingMap, reason)
+        // KakaoTalk takes a notification away alike when StarLight had the room read, which explains it for seconds only:
+        // asked now, not when its turn comes.
+        // Reads are noted by the room's ID, which KakaoTalk 26.10.0 or later puts after the account's in the tag.
+        val isOwnRead = OwnReads.shared.explains(sbn.tag?.let(ParserSpecPolicy::roomIdOf))
+        intakeScope.launch { handleRemoved(sbn, rankingMap, reason, isOwnRead) }
+    }
+
+    private fun handleRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int, isOwnRead: Boolean) {
         if (useNPostedEvent && isGlobalPowerOn && ApplicationSession.isInitComplete && sbn.packageName != packageName) {
             Session.projectManager.fireEvent<OnNotificationRemovedEvent>(sbn, rankingMap, reason, onFailure = ::logEventFailure)
             Session.projectManager.fireEvent<Api2NotificationRemovedEvent>(sbn, rankingMap, reason, onFailure = ::logEventFailure)
@@ -370,11 +384,8 @@ class NotificationListener: NotificationListenerService() {
                     // Deleting one of several posts the notification again without it: all of them going is a read.
                     if (heldMessages > 1)
                         return@let
-                    // KakaoTalk takes a notification away alike when StarLight had the room read.
-                    // Reads are noted by the room's ID, which KakaoTalk 26.10.0 or later puts after the account's in the tag.
-                    val roomId = sbn.tag?.let { ParserSpecPolicy.roomIdOf(it) }
-                    if (OwnReads.shared.explains(roomId)) {
-                        LOG.debug { "The notification of room $roomId went after StarLight had it read: not a deletion" }
+                    if (isOwnRead) {
+                        LOG.debug { "The notification ${sbn.tag} went after StarLight had its room read: not a deletion" }
                         return@let
                     }
                     fireDeleted(data)
@@ -526,15 +537,26 @@ class NotificationListener: NotificationListenerService() {
 
     companion object {
 
+        /**
+         * Takes notifications in the order they come, off the main thread: a message's picture is read from its messenger,
+         * which may take its time. It outlives the listener, as the system connects another one at will.
+         */
+        private val intakeScope: CoroutineScope =
+            CoroutineScope(Dispatchers.IO.limitedParallelism(1)) + SupervisorJob()
+
         private val deduper = MessageDeduper()
         private val history = NotificationHistory()
         /** What was dropped and why, for the problem solver. */
         internal val drops = NotificationDrops()
         private val replierCache: MutableMap<String, Replier> = ConcurrentHashMap()
+        @Volatile
         private var lastReceivedRoom: ChatRoom? = null
+        @Volatile
         private var rules: List<RuleData> = arrayListOf()
+        @Volatile
         private var isAutoRule: Boolean = false
         /** The KakaoTalk version name the automatic rule was detected for. */
+        @Volatile
         private var detectedKakaoTalkVersion: String? = null
         /** The listener the system has connected, while it is. */
         @Volatile
@@ -547,7 +569,8 @@ class NotificationListener: NotificationListenerService() {
 
         /** A bot sent: KakaoTalk takes notifications away for it too, so none counts as a deletion until a new message. */
         fun notifySent() {
-            deduper.reset()
+            // In its turn: a message that came before it and still waits here would count as a new one.
+            intakeScope.launch { deduper.reset() }
         }
 
         fun updateRules() {
