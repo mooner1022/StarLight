@@ -1628,6 +1628,7 @@ public abstract class dev/mooner/starlight/plugincore/project/Project : dev/moon
 	public abstract fun compile (Z)Z
 	public static synthetic fun compile$default (Ldev/mooner/starlight/plugincore/project/Project;ZILjava/lang/Object;)Z
 	public abstract fun compileAsync ()Lkotlinx/coroutines/flow/Flow;
+	public fun cpuMillis ()J
 	public fun destroy ()V
 	public abstract fun destroy (Z)V
 	public static synthetic fun destroy$default (Ldev/mooner/starlight/plugincore/project/Project;ZILjava/lang/Object;)V
@@ -1645,6 +1646,7 @@ public abstract class dev/mooner/starlight/plugincore/project/Project : dev/moon
 	public abstract fun isEventCallAllowed (Ljava/lang/String;)Z
 	public abstract fun loadInfo ()V
 	public fun queuedEvents ()I
+	public fun recentRuns ()Ljava/util/List;
 	public fun rename (Ljava/lang/String;)V
 	public abstract fun rename (Ljava/lang/String;Z)V
 	public abstract fun requestUpdate ()V
@@ -1711,6 +1713,7 @@ public final class dev/mooner/starlight/plugincore/project/ProjectImpl : dev/moo
 	public fun callFunction (Ljava/lang/String;[Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)V
 	public fun compile (Z)Z
 	public fun compileAsync ()Lkotlinx/coroutines/flow/Flow;
+	public fun cpuMillis ()J
 	public fun destroy (Z)V
 	public final fun getAllowedEventIDs ()Ljava/util/Set;
 	public fun getConfig ()Ldev/mooner/starlight/plugincore/config/data/MutableConfig;
@@ -1727,6 +1730,7 @@ public final class dev/mooner/starlight/plugincore/project/ProjectImpl : dev/moo
 	public fun isEventCallAllowed (Ljava/lang/String;)Z
 	public fun loadInfo ()V
 	public fun queuedEvents ()I
+	public fun recentRuns ()Ljava/util/List;
 	public fun rename (Ljava/lang/String;Z)V
 	public fun requestUpdate ()V
 	public fun runEvent (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
@@ -1857,6 +1861,14 @@ public final class dev/mooner/starlight/plugincore/project/ProjectManager {
 	public static synthetic fun removeProject$default (Ldev/mooner/starlight/plugincore/project/ProjectManager;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun updateProjectInfo (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun updateProjectInfo$default (Ldev/mooner/starlight/plugincore/project/ProjectManager;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class dev/mooner/starlight/plugincore/project/ProjectRun {
+	public final fun getDurationMillis ()J
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getStartMillis ()J
+	public final fun isRunning ()Z
+	public final fun isSlow ()Z
 }
 
 public final class dev/mooner/starlight/plugincore/project/Shutdown {

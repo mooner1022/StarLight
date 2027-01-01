@@ -149,6 +149,23 @@ abstract class Project: CoroutineScope, ProjectLifecycleOwner {
     open fun queuedEvents(): Int = 0
 
     /**
+     * The CPU time, in milliseconds, that the project's code has used on its workers since the project was loaded. Threads
+     * that the code starts itself aren't counted.
+     *
+     * @since 1.3.0
+     * @suppress
+     */
+    open fun cpuMillis(): Long = 0
+
+    /**
+     * What ran on the project's workers in the last minute and what runs now, in the order it started.
+     *
+     * @since 1.3.0
+     * @suppress
+     */
+    open fun recentRuns(): List<ProjectRun> = emptyList()
+
+    /**
      * Cancels all running jobs.
      * @suppress
      */

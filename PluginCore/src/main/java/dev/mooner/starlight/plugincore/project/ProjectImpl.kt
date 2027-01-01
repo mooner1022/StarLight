@@ -82,6 +82,7 @@ class ProjectImpl private constructor(
         thresholdMillis = {
             config.category(GENERAL_CATEGORY).getInt(SLOW_RUN_SECONDS, DEFAULT_SLOW_RUN_SECONDS) * 1_000L
         },
+        clock = ThreadClock.System,
         report = ::reportRun,
     )
 
@@ -420,6 +421,12 @@ class ProjectImpl private constructor(
 
     override fun queuedEvents(): Int =
         executor?.queuedEvents ?: 0
+
+    override fun cpuMillis(): Long =
+        runs.cpuMillis()
+
+    override fun recentRuns(): List<ProjectRun> =
+        runs.recent()
 
     override fun stopAllJobs() {
         val current = synchronized(this) {
