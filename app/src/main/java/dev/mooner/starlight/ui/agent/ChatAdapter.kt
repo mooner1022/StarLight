@@ -753,7 +753,7 @@ class ChatAdapter(
         binding.thinking.text = run.thinking.takeLast(400).trim()
         binding.content.isVisible = run.text.isNotEmpty()
         if (run.text.isNotEmpty())
-            renderer.render(binding.content, run.text)
+            renderer.render(binding.content, run.text, streaming = true)
     }
 
     /** Keeps a "· 4s" label counting from [since] for as long as its view is on screen. */
