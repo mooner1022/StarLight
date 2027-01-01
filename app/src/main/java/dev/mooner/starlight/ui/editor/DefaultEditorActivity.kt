@@ -328,10 +328,12 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         (codeView!!.parent as? ViewGroup)?.removeView(codeView)
         binding.webviewContainer.addView(codeView)
         keeper.lint.open(getProject())
+        // Before the bridge hands over what came meanwhile: a page that got ready then is set up by onLoadComplete.
+        val isPageSetUp = isEditorReady
         keeper.bridge.attach(this)
         if (keptPage == null) {
             codeView!!.loadUrl(ENTRY_POINT)
-        } else if (isEditorReady) {
+        } else if (isPageSetUp) {
             // The page is as it was; this screen's tab strip and colors are new.
             tabAdapter!!.setSelected(keeper.selectedFile?.takeIf { name -> sessions.any { it.fileName == name } } ?: mainScriptName)
             setTheme(theme)
@@ -746,7 +748,9 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         binding.toolbarEditor.apply {
             setTitleTextColor(textColor)
             // The line icon has its own stroke color, which the filter replaces.
-            navigationIcon!!.colorFilter = PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN)
+            val iconFilter = PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN)
+            navigationIcon!!.colorFilter = iconFilter
+            overflowIcon?.mutate()?.colorFilter = iconFilter
             for (idx in 0 until menu.size)
                 menu[idx].iconTintList = textColorStateList
         }
@@ -1029,29 +1033,26 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         suspendCancellableCoroutine { cont ->
             val view = codeView ?: return@suspendCancellableCoroutine cont.resume(emptyMap())
             val filter = sessionIds?.let { ids -> JsonArray(ids.map { JsonPrimitive(it.toString()) }) } ?: "null"
-            view.evaluateJavascript("collectDirty($filter, $markSaved)") { result ->
-                cont.resume(runCatching { json.decodeFromString<Map<String, String>>(result) }.getOrDefault(emptyMap()))
+            // Posted as every script is, to run after those asked for before it.
+            view.post {
+                view.evaluateJavascript("collectDirty($filter, $markSaved)") { result ->
+                    cont.resume(runCatching { json.decodeFromString<Map<String, String>>(result) }.getOrDefault(emptyMap()))
+                }
             }
         }
 
     private suspend fun saveAll(sessionIds: List<Int>? = null, silent: Boolean = false): Boolean {
-        val collected = collectDirty(sessionIds).mapNotNull { (id, code) ->
-            sessions.find { it.sessionId.toString() == id }?.let { it to code }
-        }
+        // The page goes on counting them as unsaved while the user is asked: the screen may be gone before an answer.
+        val unsaved = collectDirty(sessionIds, markSaved = false).keys
+            .mapNotNull { id -> sessions.find { it.sessionId.toString() == id } }
         // Files something else wrote since their tab read them: saving would put this tab's older text over that.
-        val conflicts = collected.filter { (session, _) -> isChangedOnDisk(session) }.map { (session, _) -> session }
+        val conflicts = unsaved.filter(::isChangedOnDisk)
         val choice = if (conflicts.isEmpty()) null else askAboutChangedFiles(conflicts)
-        val targets = when {
-            conflicts.isEmpty()         -> collected
-            choice == DiskConflict.MINE -> collected
-            else                        -> collected.filterNot { (session, _) -> session in conflicts }
-        }
-        when (choice) {
-            DiskConflict.THEIRS -> conflicts.forEach(::reloadFromDisk)
-            // Asked and not answered: the page counted them as saved when it handed their text over.
-            null                -> conflicts.forEach { markDirty(it.sessionId) }
-            DiskConflict.MINE   -> {}
-        }
+        if (choice == DiskConflict.THEIRS)
+            conflicts.forEach(::reloadFromDisk)
+        val saving = if (choice == DiskConflict.MINE) unsaved else unsaved - conflicts.toSet()
+        val codes = collectDirty(saving.map(EditorSession::sessionId))
+        val targets = saving.mapNotNull { session -> codes[session.sessionId.toString()]?.let { session to it } }
         val failed = keeper.write {
             targets
                 .filterNot { (session, code) -> saveCode(session.fileName, code) }
