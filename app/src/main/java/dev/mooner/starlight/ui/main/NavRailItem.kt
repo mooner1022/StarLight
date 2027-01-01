@@ -45,6 +45,8 @@ internal class NavRailItem(context: Context, val item: NavItem) : View(context) 
 
     private val icon = item.icon
 
+    val badge = NavBadge(this, item)
+
     // How much of the row is the open one (its color, its icon's size, its label's weight).
     private var selection = 0f
     private var selectionAnimator: ValueAnimator? = null
@@ -166,6 +168,7 @@ internal class NavRailItem(context: Context, val item: NavItem) : View(context) 
         canvas.scale(scale, scale, iconSize / 2f, iconSize / 2f)
         icon.draw(canvas)
         canvas.restoreToCount(saved)
+        badge.draw(canvas, padStart, centerY, iconSize, selection)
 
         if (labelAlpha <= 0f)
             return

@@ -17,60 +17,89 @@
     tools:background="@color/sl_canvas"
     tools:context=".ui.logs.LogsFragment">
 
-    <HorizontalScrollView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/sl_gutter">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <HorizontalScrollView
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/sl_gutter">
+            android:layout_weight="1"
+            android:scrollbars="none">
 
-            <!-- How logs are shown: as cards, or as lines of text. -->
+            <!-- What the user should know, or all that was logged. -->
             <LinearLayout
-                android:id="@+id/log_settings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_sl_segment_track_canvas"
-                android:contentDescription="@string/logs_view_mode"
                 android:orientation="horizontal"
                 android:padding="3dp">
 
                 <TextView
-                    android:id="@+id/log_mode_card"
+                    android:id="@+id/pageNotices"
                     style="@style/SheetSegmentOption"
-                    android:text="@string/log_type_card"/>
+                    android:drawablePadding="5dp"
+                    android:text="@string/logs_page_notices"/>
 
                 <TextView
-                    android:id="@+id/log_mode_text"
+                    android:id="@+id/pageLogs"
                     style="@style/SheetSegmentOption"
-                    android:text="@string/log_type_text"/>
+                    android:text="@string/logs_page_logs"/>
             </LinearLayout>
+        </HorizontalScrollView>
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/log_filter"
-                style="@style/Widget.StarLight.LogsChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/logs_filter"
-                app:chipIcon="@drawable/ic_sl_filter"/>
+        <!-- How the logs are shown. -->
+        <LinearLayout
+            android:id="@+id/tools"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/log_autoscroll"
-                style="@style/Widget.StarLight.LogsChip.Toggle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:checkable="true"
-                android:checked="true"
-                android:text="@string/logs_auto_scroll"
-                app:chipIcon="@drawable/ic_sl_arrow_down"/>
+            <ImageButton
+                android:id="@+id/viewMode"
+                style="@style/LogsTool"
+                tools:src="@drawable/ic_sl_view_day"/>
+
+            <ImageButton
+                android:id="@+id/filter"
+                style="@style/LogsTool"
+                android:src="@drawable/ic_sl_filter"/>
+
+            <ImageButton
+                android:id="@+id/autoScroll"
+                style="@style/LogsTool"
+                android:contentDescription="@string/logs_auto_scroll"
+                android:src="@drawable/ic_sl_arrow_down"
+                android:tooltipText="@string/logs_auto_scroll"/>
         </LinearLayout>
-    </HorizontalScrollView>
+    </LinearLayout>
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/notices"
+        android:name="dev.mooner.starlight.ui.logs.notices.NoticesFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"/>
+
+    <!-- The project whose logs alone are shown, until it is tapped. -->
+    <TextView
+        android:id="@+id/projectFilter"
+        style="@style/SL.AiChip.Tonal"
+        android:layout_marginStart="@dimen/sl_gutter"
+        android:layout_marginTop="10dp"
+        android:drawablePadding="5dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:visibility="gone"
+        app:drawableEndCompat="@drawable/bg_logs_chip_close"
+        app:drawableTint="@color/sl_text_gold"
+        tools:text="출석봇"
+        tools:visibility="visible"/>
 
     <!-- The list is on the first layer, whole width. -->
     <FrameLayout

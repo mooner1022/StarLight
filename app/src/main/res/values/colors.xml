@@ -173,4 +173,7 @@
     <!-- The surface under a project's icon in purple: its ink (sl_log_debug) at the share the other soft surfaces
          have (sl_ok_soft, sl_info_soft). -->
     <color name="project_icon_purple_soft">#1C8A5886</color>
+
+    <!-- The number on a red badge (CountBadge), over sl_danger. -->
+    <color name="count_badge_text">#FFFFFF</color>
 </resources>

@@ -654,16 +654,6 @@ public final class dev/mooner/starlight/plugincore/event/Events$Project$InfoUpda
 	public final fun getProject ()Ldev/mooner/starlight/plugincore/project/Project;
 }
 
-public final class dev/mooner/starlight/plugincore/event/Events$Project$TurnOff : dev/mooner/starlight/plugincore/event/Event, kotlinx/coroutines/CoroutineScope {
-	public fun <init> (Ldev/mooner/starlight/plugincore/project/Project;Ljava/lang/Throwable;ZLkotlinx/coroutines/CoroutineScope;)V
-	public synthetic fun <init> (Ldev/mooner/starlight/plugincore/project/Project;Ljava/lang/Throwable;ZLkotlinx/coroutines/CoroutineScope;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun getCoroutineContext ()Lkotlin/coroutines/CoroutineContext;
-	public final fun getCoroutineScope ()Lkotlinx/coroutines/CoroutineScope;
-	public final fun getError ()Ljava/lang/Throwable;
-	public final fun getProject ()Ldev/mooner/starlight/plugincore/project/Project;
-	public final fun isStarting ()Z
-}
-
 public abstract class dev/mooner/starlight/plugincore/event/Events$Scheme {
 }
 

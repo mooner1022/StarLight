@@ -38,6 +38,15 @@ class ScriptErrorsTest {
         assertNull(locate("Error: refused (example.com:443), gone.js:2:1, ../other/main.js:9"))
     }
 
+    @Test
+    fun `the headline is the error without the engine around it`() {
+        assertEquals(
+            "TypeError: Cannot read property \"name\" from undefined",
+            ScriptErrors.headline("org.mozilla.javascript.EcmaError: TypeError: Cannot read property \"name\" from undefined (bot#32)\n\tat bot:32"),
+        )
+        assertEquals("the server is down", ScriptErrors.headline("the server is down"))
+    }
+
     private fun locate(log: String): ScriptErrors.Location? =
         ScriptErrors.locate(log, "Echo", folder.root)
 

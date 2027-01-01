@@ -24,6 +24,9 @@ interface MainNavigation {
 
     /** Opens the tab with this [id]. The bar or the rail moves to it at once when it isn't on screen yet. */
     fun selectItem(id: Int)
+
+    /** Shows on the tab with this [id] that [count] things in it wait for the user; 0 for none. */
+    fun setBadge(id: Int, count: Int)
 }
 
 /**

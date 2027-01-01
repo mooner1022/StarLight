@@ -16,9 +16,12 @@ import dev.mooner.starlight.CF_SAFE_MODE
 import dev.mooner.starlight.R
 import dev.mooner.starlight.api.ApiLevels
 import dev.mooner.starlight.api.CoreApis
+import dev.mooner.starlight.diagnostics.DiagnosticNotifier
+import dev.mooner.starlight.diagnostics.Diagnostics
 import dev.mooner.starlight.plugincore.project.ProjectCallGate
 import dev.mooner.starlight.plugincore.project.ProjectErrorListener
 import dev.mooner.starlight.script.chat.ChatWaits
+import dev.mooner.starlight.script.errors.ProjectErrors
 import dev.mooner.starlight.script.errors.UncaughtErrors
 import dev.mooner.starlight.script.lint.EngineLinters
 import dev.mooner.starlight.script.schedule.ScheduleAlarms
@@ -47,7 +50,6 @@ import dev.mooner.starlight.stats.MessageStats
 import dev.mooner.starlight.stats.ScriptWidgetEntries
 import dev.mooner.starlight.ui.agent.AgentWidget
 import dev.mooner.starlight.ui.debugroom.DebugRoomFragment
-import dev.mooner.starlight.ui.projects.TurnedOffNotifier
 import dev.mooner.starlight.ui.widget.*
 import dev.mooner.starlight.utils.callPlugin
 import dev.mooner.starlight.utils.getKakaoTalkVersion
@@ -125,7 +127,8 @@ object ApplicationSession {
         ProjectCallGate.current = ChatWaits
         ProjectErrorListener.current = UncaughtErrors.listener
         // Before the projects load, as one that fails to compile then is told of too.
-        TurnedOffNotifier.start(context)
+        Diagnostics.start(context)
+        DiagnosticNotifier.start(context)
         // The editor asks these for what it marks in a script as one types.
         EngineLinters.install()
         // Before any project compiles, as compiling scripts schedule their tasks (Schedule).
@@ -184,6 +187,8 @@ object ApplicationSession {
 
         emit(context.getString(R.string.step_projects))
         Session.projectLoader.loadProjects(force = false, precompile = !GlobalApplication.isSafeStart)
+        // Not before: as the app starts, the projects compile in the version they had.
+        ProjectErrors.start()
         for (project in Session.projectManager.getProjects())
             ApiLevels.migrate(project)
         // Debug rooms kept the bots' files where the gallery listed them, before their folders were hidden from it.

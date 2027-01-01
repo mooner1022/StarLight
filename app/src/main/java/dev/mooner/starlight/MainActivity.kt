@@ -6,6 +6,8 @@
 
 package dev.mooner.starlight
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
@@ -23,6 +25,7 @@ import androidx.lifecycle.withStarted
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.appbar.AppBarLayout
 import dev.mooner.starlight.databinding.ActivityMainBinding
+import dev.mooner.starlight.diagnostics.Diagnosis
 import dev.mooner.starlight.diagnostics.Diagnostics
 import dev.mooner.starlight.logging.bindLogNotifier
 import dev.mooner.starlight.plugincore.Session
@@ -39,6 +42,7 @@ import dev.mooner.starlight.ui.settings.update.AppUpdater
 import dev.mooner.starlight.ui.settings.update.UpdateCheckResult
 import dev.mooner.starlight.ui.settings.update.checkForUpdate
 import dev.mooner.starlight.ui.settings.update.isAutoUpdateCheckEnabled
+import dev.mooner.starlight.ui.logs.LogsFragment
 import dev.mooner.starlight.ui.main.ContentColumn
 import dev.mooner.starlight.ui.main.MainNavigation
 import dev.mooner.starlight.ui.main.NavRailView
@@ -66,7 +70,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Brought back before the runtime started: start over without restoring the tabs, which need it.
-        if (restartIfNotReady()) {
+        if (restartIfNotReady(carryOn = savedInstanceState == null && intent.opensNotices)) {
             super.onCreate(null)
             finish()
             return
@@ -110,10 +114,11 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                EventHandler.on<Events.Config.GlobalConfigUpdate>(this) {
-                    withContext(Dispatchers.Main) {
-                        if (currentTabId == R.id.nav_home)
-                            onPageChanged(currentTabId)
+                launch {
+                    Diagnostics.state.collect { state ->
+                        navigation.setBadge(R.id.nav_logs, state.count(Diagnosis::isProblem))
+                        // The titles of the home and logs tabs tell of it.
+                        onPageChanged(currentTabId)
                     }
                 }
                 EventHandler.on<Events.Plugin.SetupRequested>(this) {
@@ -123,6 +128,9 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+
+        if (savedInstanceState == null && intent.opensNotices)
+            showNotices()
 
         val prefs = getSharedPreferences("general", 0)
         val lastVersionCode = prefs.getInt("lastVersionCode", 0)
@@ -151,10 +159,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (currentTabId == R.id.nav_home)
-            onPageChanged(currentTabId)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.opensNotices)
+            showNotices()
+    }
+
+    private fun showNotices() {
+        setCurrentTab(R.id.nav_logs)
+        supportFragmentManager.setFragmentResult(LogsFragment.REQUEST_NOTICES, Bundle.EMPTY)
     }
 
     // Back on another tab returns home. On home it is left to the system, so predictive back can show
@@ -254,7 +267,7 @@ class MainActivity : AppCompatActivity() {
             when(id) {
                 R.id.nav_home ->
                     getText(R.string.app_name) to
-                            (Diagnostics.powerWarning(this) ?: getText(R.string.app_version))
+                            (Diagnostics.powerWarning ?: getText(R.string.app_version))
 
                 R.id.nav_projects ->
                     getText(R.string.title_projects) to
@@ -270,7 +283,7 @@ class MainActivity : AppCompatActivity() {
                             pluginsSubtitle()
 
                 R.id.nav_logs ->
-                    getString(R.string.title_logs) to ""
+                    getString(R.string.title_logs) to logsSubtitle()
 
                 R.id.nav_settings ->
                     applicationContext.getText(R.string.title_settings) to ""
@@ -285,6 +298,14 @@ class MainActivity : AppCompatActivity() {
         currentTabId = id
         backToHome.isEnabled = id != R.id.nav_home
         alignHeaderToContent()
+    }
+
+    private fun logsSubtitle(): String {
+        val problems = Diagnostics.state.value.count(Diagnosis::isProblem)
+        return if (problems == 0)
+            getString(R.string.logs_all_well)
+        else
+            resources.getQuantityString(R.plurals.logs_problems, problems, problems)
     }
 
     /**
@@ -307,7 +328,16 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val STATE_RAIL_EXPANDED = "railExpanded"
+        private const val EXTRA_NOTICES = "notices"
 
         private var isUpdateChecked = false
+
+        private val Intent.opensNotices: Boolean
+            get() = getBooleanExtra(EXTRA_NOTICES, false)
+
+        /** Opens the notices of the Logs tab. */
+        fun noticesIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_NOTICES, true)
     }
 }

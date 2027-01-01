@@ -84,6 +84,9 @@ class SheetBuilder internal constructor(private val context: Context) {
         neutral = SheetAction(text, autoDismiss, action)
     }
 
+    fun neutral(@StringRes res: Int, autoDismiss: Boolean = true, action: (Sheet) -> Unit = {}) =
+        neutral(context.getString(res), autoDismiss, action)
+
     fun checkbox(text: CharSequence, checked: Boolean = false) {
         checkboxes += text to checked
     }

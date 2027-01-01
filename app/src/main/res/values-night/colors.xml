@@ -81,4 +81,7 @@
     <color name="log_card_stroke">#00000000</color>
 
     <color name="project_icon_purple_soft">#24C8A2C6</color>
+
+    <!-- The number on a red badge (CountBadge), over sl_danger. -->
+    <color name="count_badge_text">#33090B</color>
 </resources>

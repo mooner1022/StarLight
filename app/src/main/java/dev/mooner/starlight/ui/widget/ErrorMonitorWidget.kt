@@ -13,8 +13,9 @@ import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.TimeUtils
 import dev.mooner.starlight.plugincore.widget.widget
 import dev.mooner.starlight.plugincore.widget.x
+import dev.mooner.starlight.script.errors.ProjectError
+import dev.mooner.starlight.script.errors.isError
 import dev.mooner.starlight.stats.LogStats
-import dev.mooner.starlight.ui.editor.DefaultEditorActivity
 import dev.mooner.starlight.utils.showLogsDialog
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -68,7 +69,7 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
             }
             binding.setContent(recent.map { (project, log) ->
                 createRow(
-                    title = "${project.info.name}: ${log.message.lineSequence().first()}",
+                    title = "${project.info.name}: ${ScriptErrors.headline(log.message)}",
                     value = TimeUtils.formatMillis(log.millis, "HH:mm"),
                     tone = Tone.MUTED,
                     icon = SlR.drawable.ic_sl_warning,
@@ -78,8 +79,7 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
                     mono = true,
                 ).apply {
                     setTileClickAction {
-                        val place = ScriptErrors.locate(log.message, project.info.name, project.directory)
-                        DefaultEditorActivity.open(it.context, project, place)
+                        ProjectError(project, log).open(it.context)
                     }
                 }
             })
@@ -111,9 +111,6 @@ private fun latestProjectErrors(includeWarnings: Boolean): List<Pair<Project, Lo
         }
         .sortedByDescending { (_, log) -> log.millis }
 }
-
-private val LogData.isError: Boolean
-    get() = type == LogType.ERROR || type == LogType.CRITICAL
 
 private const val SETTING_INCLUDE_WARNINGS = "include_warnings"
 private val RENDER_INTERVAL = 500.milliseconds

@@ -31,6 +31,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -57,6 +61,21 @@ private val updateChannel: VersionChecker.Channel
         .getInt("channel", VersionChecker.Channel.STABLE.ordinal)
         .let { VersionChecker.Channel.entries.getOrElse(it) { VersionChecker.Channel.STABLE } }
 
+private val mAvailableUpdate = MutableStateFlow<UpdateCheckResult.Available?>(null)
+/** The newer version that the last check found, until the user has seen it. */
+val availableUpdate: StateFlow<UpdateCheckResult.Available?> = mAvailableUpdate.asStateFlow()
+
+/** The user has seen that there is a newer version; the one after it is told of again. */
+fun Context.seeAvailableUpdate() {
+    val update = mAvailableUpdate.getAndUpdate { null } ?: return
+    getSharedPreferences("general", 0).edit {
+        putInt("seenUpdate", update.version.versionCode)
+    }
+}
+
+private fun Context.isUpdateSeen(update: UpdateCheckResult.Available): Boolean =
+    getSharedPreferences("general", 0).getInt("seenUpdate", 0) >= update.version.versionCode
+
 fun Context.lastUpdateCheckMillis(): Long =
     getSharedPreferences("general", 0).getLong("lastUpdateCheck", 0)
 
@@ -72,10 +91,12 @@ suspend fun Context.checkForUpdate(): UpdateCheckResult =
         getSharedPreferences("general", 0).edit {
             putLong("lastUpdateCheck", System.currentTimeMillis())
         }
-        if (version.versionCode <= getAppVersionCode())
+        val result = if (version.versionCode <= getAppVersionCode())
             UpdateCheckResult.UpToDate
         else
             UpdateCheckResult.Available(version, checker.fetchChangeLog(version))
+        mAvailableUpdate.value = (result as? UpdateCheckResult.Available)?.takeUnless { isUpdateSeen(it) }
+        result
     }
 
 class AppUpdater(private val activity: ComponentActivity) {

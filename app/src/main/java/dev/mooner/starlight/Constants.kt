@@ -16,6 +16,8 @@ const val ID_VIEW_ITEM_PROJECT = 0
 const val ID_VIEW_ITEM_LOG     = 1
 const val ID_VIEW_ITEM_PLUGIN  = 2
 const val ID_VIEW_ITEM_PLUGIN_CATEGORY = 3
+const val ID_VIEW_ITEM_NOTICE = 4
+const val ID_VIEW_ITEM_NOTICE_HEADER = 5
 
 const val PREF_IS_INITIAL = "isFirstOpen"
 
@@ -27,6 +29,7 @@ const val CA_LEGACY    = "legacy"
 const val CA_BETA_FEAT = "beta_features"
 const val CA_DEV_MODE  = "dev_mode_config"
 const val CA_LOGS      = "logs"
+const val CA_SEEN_ERRORS = "seen_errors"
 
 const val CF_IDS                = "ids"
 const val CF_LAYOUT             = "layout"

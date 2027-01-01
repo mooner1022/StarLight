@@ -127,6 +127,10 @@ class NavRailView @JvmOverloads constructor(
         moveSelection(index, animate = isLaidOut && isShown)
     }
 
+    override fun setBadge(id: Int, count: Int) {
+        tabs.find { it.item.id == id }?.badge?.show(count)
+    }
+
     /**
      * Opens the rail to its labels, or shrinks it to its icons. With [animate] set, and once the rail is on
      * screen, the width glides and the labels follow one after the other; with the system's animations off the

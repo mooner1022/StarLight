@@ -49,6 +49,8 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
     private val pill = requireNotNull(ContextCompat.getDrawable(context, R.drawable.bg_shell_indicator)).mutate()
     private val icon = item.icon
 
+    val badge = NavBadge(this, item)
+
     private val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = resources.getDimension(R.dimen.shell_tab_label_size)
         typeface = ResourcesCompat.getFont(context, R.font.wantedsans_bold) ?: Typeface.DEFAULT_BOLD
@@ -147,6 +149,7 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
         canvas.scale(scale, scale, iconSize / 2f, iconSize / 2f)
         icon.draw(canvas)
         canvas.restoreToCount(saved)
+        badge.draw(canvas, iconLeft, centerY, iconSize, progress)
 
         if (fade <= 0f || progress <= 0f)
             return

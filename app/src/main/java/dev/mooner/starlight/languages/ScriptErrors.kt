@@ -11,7 +11,7 @@ import java.io.File
 internal object ScriptErrors {
 
     @Serializable
-    class Location(val source: String?, val line: Int, val column: Int?)
+    data class Location(val source: String?, val line: Int, val column: Int?)
 
     private val GETTERS = listOf(
         Triple("getLine", "getColumn", "getSourceName"),
@@ -20,6 +20,12 @@ internal object ScriptErrors {
 
     /** `file:line:column` as [describe] writes it, or `name#line` as Rhino does. */
     private val PLACE = Regex("([^\\s():#\"'<>]+)[:#](\\d+)(?::(\\d+))?")
+
+    /** The class of an engine's exception with its package, as `toString` puts it before the message. */
+    private val EXCEPTION = Regex("(?:[a-z_]\\w*\\.)+[A-Z][\\w$]*: ")
+
+    /** The place at the end of a line, in parentheses. */
+    private val TRAILING_PLACE = Regex(" \\([^\\s()]+[:#]\\d+(?::\\d+)?\\)$")
 
     fun locate(error: Throwable): Location? =
         generateSequence(error) { it.cause.takeIf { cause -> cause !== it } }
@@ -53,6 +59,14 @@ internal object ScriptErrors {
                 line.toIntOrNull()?.let { Location(source, it, column.toIntOrNull()) }
             }
             .firstOrNull { it.source == projectName || fileOf(it, projectDir) != null }
+
+    /** What [log] says went wrong, in the words of the script's author: without the app's exception and the place. */
+    fun headline(log: String): String {
+        val first = log.lineSequence().first()
+        return (EXCEPTION.find(first)?.let { first.substring(it.range.last + 1) } ?: first)
+            .replace(TRAILING_PLACE, "")
+            .ifBlank { first }
+    }
 
     /** The file of the project that [location] is in, or null when it names none of its files. */
     fun fileOf(location: Location, projectDir: File): File? {

@@ -52,11 +52,9 @@
     <string name="update_last_check">마지막 확인: %1$s</string>
     <string name="update_last_check_never">없음</string>
     <string name="update_last_check_pattern">yyyy년 MM월 dd일 HH:mm</string>
-    <string name="logs_view_mode">표시 방식</string>
     <string name="logs_filter">로그 필터</string>
     <string name="logs_auto_scroll">자동 스크롤</string>
     <string name="logs_filter_reset">필터 초기화</string>
     <string name="logs_filter_invalid_tag">유효하지 않은 태그 값</string>
     <string name="logs_filter_invalid_regex">유효하지 않은 정규식</string>
-    <string name="logs_view_mode_title">로그 표시 모드</string>
 </resources>

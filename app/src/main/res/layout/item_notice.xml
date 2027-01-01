@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A notice: what is wrong or good to know, and what a tap does about it. Its rows are one card, as a list's are
+  (applyListRowPosition).
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_lists_row_middle"
+    android:foreground="@drawable/bg_lists_stroke_middle"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_sl_row"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/sl_entity_row_min_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/sl_entity_pad"
+        android:paddingVertical="10dp">
+
+        <FrameLayout
+            android:layout_width="@dimen/sl_entity_icon"
+            android:layout_height="@dimen/sl_entity_icon"
+            android:clipChildren="false">
+
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_sl_entity_icon"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                tools:src="@drawable/ic_sl_warning"/>
+
+            <!-- On a project's own icon, that it doesn't run: as the dot in the list of projects. -->
+            <FrameLayout
+                android:id="@+id/status"
+                android:layout_width="@dimen/sl_status_dot"
+                android:layout_height="@dimen/sl_status_dot"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="-2dp"
+                android:layout_marginBottom="-2dp"
+                android:background="@drawable/bg_project_status_ring"
+                android:padding="2dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_project_status"
+                    android:backgroundTint="@color/sl_danger_dot"/>
+            </FrameLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sl_row_gap"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/SL.RowTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="2"
+                tools:text="알림 접근이 꺼졌어요"/>
+
+            <TextView
+                android:id="@+id/detail"
+                style="@style/SL.RowBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                tools:text="모든 봇이 메시지를 못 받아요"/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/recompile"
+            style="@style/SL.Btn.Secondary.Sm"
+            android:layout_marginEnd="8dp"
+            android:text="@string/project_recompile"
+            android:visibility="gone"/>
+
+        <TextView
+            android:id="@+id/action"
+            style="@style/SL.Btn.Tonal.Sm"
+            tools:text="켜기"/>
+
+        <ImageView
+            android:id="@+id/chevron"
+            style="@style/SL.RowChevron"/>
+    </LinearLayout>
+
+    <!-- Only where there is room for it: elsewhere it is in the sheet. -->
+    <TextView
+        android:id="@+id/error"
+        style="@style/SL.Text.Code"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="62dp"
+        android:layout_marginEnd="@dimen/sl_entity_pad"
+        android:layout_marginBottom="@dimen/sl_entity_pad"
+        android:background="@drawable/bg_sl_fill"
+        android:lineSpacingExtra="4dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:visibility="gone"
+        tools:text="TypeError: Cannot read properties of undefined"/>
+</LinearLayout>

@@ -4,11 +4,10 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.lifecycle.Lifecycle
 import dev.mooner.starlight.R
+import dev.mooner.starlight.diagnostics.Diagnosis
 import dev.mooner.starlight.diagnostics.Diagnostic
 import dev.mooner.starlight.diagnostics.DiagnosticLevel
-import dev.mooner.starlight.diagnostics.DiagnosticResult
 import dev.mooner.starlight.diagnostics.Diagnostics
-import dev.mooner.starlight.plugincore.event.Events
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.widget.WidgetScope
@@ -18,7 +17,8 @@ import dev.mooner.configdsl.R as SlR
 
 const val WIDGET_STATUS = "widget_status"
 
-private typealias DiagnosticEntry = Pair<Diagnostic, DiagnosticResult>
+/** The tiles that a row of them always has room for. */
+private const val MIN_TILES = 4
 
 val StatusWidget = widget(WIDGET_STATUS) {
     name {
@@ -32,9 +32,8 @@ val StatusWidget = widget(WIDGET_STATUS) {
         val isDetailed = span.y >= 3
         binding.panelContent.orientation = if (isDetailed) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
 
-        fun render() {
-            val entries = Diagnostics.checkAll(context)
-            val problems = entries.filter { (_, result) -> result.level.isProblem }
+        fun render(state: List<Diagnosis>) {
+            val problems = state.filter(Diagnosis::isProblem)
             if (problems.isEmpty())
                 binding.setSummary(translate {
                     Locale.ENGLISH { "All good" }
@@ -51,30 +50,25 @@ val StatusWidget = widget(WIDGET_STATUS) {
                 binding.root.setClickAction(fixable?.let { (diagnostic, _) -> { view: View -> diagnostic.fix(view.context) } })
                 return
             }
-            binding.setContent(entries.map { entry ->
+            // The problems come first, so that they are the ones there is room for.
+            val shown = state.filterNot(Diagnosis::isNews).sortedByDescending(Diagnosis::isProblem)
+            binding.setContent(
                 if (isDetailed)
-                    createDetailedItem(entry)
+                    shown.take(rowCapacity()).map { createDetailedItem(it) }
                 else
-                    createIconItem(entry, showLabel = span.x > 2)
-            })
+                    shown.take(maxOf(span.x, MIN_TILES)).map { createIconItem(it, showLabel = span.x > 2) })
         }
 
-        render()
-        repeatWhile(Lifecycle.State.RESUMED) { render() }
-        on<Events.Config.GlobalConfigUpdate> { render() }
-        on<Events.Project.Create> { render() }
-        on<Events.Project.InfoUpdate> { render() }
-        on<Events.Project.Compile> { render() }
-        on<Events.Project.Delete> { render() }
+        repeatWhile(Lifecycle.State.STARTED) { Diagnostics.state.collect(::render) }
     }
 }
 
-private fun WidgetScope.createIconItem(entry: DiagnosticEntry, showLabel: Boolean): View {
-    val (diagnostic, result) = entry
+private fun WidgetScope.createIconItem(diagnosis: Diagnosis, showLabel: Boolean): View {
+    val (diagnostic, result) = diagnosis
     val label = if (showLabel) shortTileLabel(diagnostic) else null
     return createTile(diagnostic.icon, result.level.tone, label).apply {
         contentDescription = "${diagnostic.title}: ${result.summary}"
-        bindFix(this, diagnostic, result)
+        bindFix(this, diagnosis)
     }
 }
 
@@ -90,26 +84,29 @@ private fun shortTileLabel(diagnostic: Diagnostic): String = when (diagnostic.id
     else -> diagnostic.title
 }
 
-private fun WidgetScope.createDetailedItem(entry: DiagnosticEntry): View {
-    val (diagnostic, result) = entry
+/** A problem says what is wrong and what a tap does about it; anything else how it is. */
+private fun WidgetScope.createDetailedItem(diagnosis: Diagnosis): View {
+    val (diagnostic, result) = diagnosis
+    val hasFix = diagnosis.isProblem && diagnostic.isFixable
     return createRow(
-        title = diagnostic.title,
-        value = result.summary,
+        title = if (diagnosis.isProblem) result.summary else diagnostic.title,
+        value = if (hasFix) context.getString(diagnostic.fixLabel) else result.summary,
         tone = result.level.tone,
         icon = diagnostic.icon,
         pill = true,
-    ).also { bindFix(it, diagnostic, result) }
+    ).also { bindFix(it, diagnosis) }
 }
 
-private fun bindFix(view: View, diagnostic: Diagnostic, result: DiagnosticResult) {
-    if (result.level.isProblem && diagnostic.isFixable)
-        view.setTileClickAction { diagnostic.fix(it.context) }
+private fun bindFix(view: View, diagnosis: Diagnosis) {
+    if (diagnosis.isProblem && diagnosis.diagnostic.isFixable)
+        view.setTileClickAction { diagnosis.diagnostic.fix(it.context) }
 }
 
 private val DiagnosticLevel.tone: Tone
     get() = when (this) {
         DiagnosticLevel.OK      -> Tone.OK
-        DiagnosticLevel.INFO    -> Tone.INFO
+        DiagnosticLevel.INFO,
+        DiagnosticLevel.NEWS    -> Tone.INFO
         DiagnosticLevel.WARNING -> Tone.WARN
         DiagnosticLevel.ERROR   -> Tone.ERROR
     }

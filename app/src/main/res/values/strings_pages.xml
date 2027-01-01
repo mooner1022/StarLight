@@ -53,11 +53,9 @@
     <string name="update_last_check">Last checked: %1$s</string>
     <string name="update_last_check_never">Never</string>
     <string name="update_last_check_pattern">MMM d, yyyy HH:mm</string>
-    <string name="logs_view_mode">View</string>
     <string name="logs_filter">Filter</string>
     <string name="logs_auto_scroll">Auto-scroll</string>
     <string name="logs_filter_reset">Reset filter</string>
     <string name="logs_filter_invalid_tag">Not a valid tag</string>
     <string name="logs_filter_invalid_regex">Not a valid regular expression</string>
-    <string name="logs_view_mode_title">Log view</string>
 </resources>

@@ -26,17 +26,29 @@
             android:layout_height="match_parent"
             android:background="@drawable/bg_logs_bar"/>
 
-        <TextView
-            android:id="@+id/textModeMessage"
-            style="@style/SL.Text.Code"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:bufferType="spannable"
-            android:lineSpacingExtra="2dp"
+            android:orientation="vertical"
             android:paddingStart="8dp"
-            android:paddingEnd="2dp"
-            android:textSize="11.5sp"
-            tools:text="This is a dummy log content"/>
+            android:paddingEnd="2dp">
+
+            <TextView
+                android:id="@+id/textModeMessage"
+                style="@style/SL.Text.Code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:bufferType="spannable"
+                android:lineSpacingExtra="2dp"
+                android:textSize="11.5sp"
+                tools:text="This is a dummy log content"/>
+
+            <TextView
+                android:id="@+id/textModePlace"
+                style="@style/LogPlace"
+                android:textSize="11.5sp"
+                tools:text="main.js 32행 ›"/>
+        </LinearLayout>
     </LinearLayout>
 
     <!-- The card: the log's tag in its level's color with the time at the end of its line, and the message under. -->
@@ -78,13 +90,24 @@
                 android:layout_marginStart="14dp"
                 android:layout_marginTop="4dp"
                 android:layout_marginEnd="14dp"
-                android:layout_marginBottom="10dp"
+                android:layout_marginBottom="2dp"
                 android:textSize="14sp"
-                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintBottom_toTopOf="@+id/logPlaceText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/logTitleText"
+                app:layout_goneMarginBottom="10dp"
                 tools:text="TextView"/>
+
+            <TextView
+                android:id="@+id/logPlaceText"
+                style="@style/LogPlace"
+                android:layout_marginStart="14dp"
+                android:layout_marginBottom="6dp"
+                android:textSize="12.5sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                tools:text="main.js 32행 ›"/>
 
             <TextView
                 android:id="@+id/logTimeStampText"

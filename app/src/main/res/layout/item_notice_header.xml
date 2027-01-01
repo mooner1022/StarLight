@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Over a card of notices: what they have in common, and what can be done with all of them. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:layout_marginTop="8dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="4dp">
+
+    <TextView
+        android:id="@+id/name"
+        style="@style/SL.SectionLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        tools:text="해결할 일"/>
+
+    <TextView
+        android:id="@+id/seeAll"
+        style="@style/SL.Btn.Ghost.Muted.Sm"
+        android:text="@string/notices_see_all"/>
+</LinearLayout>

@@ -66,10 +66,30 @@
     <string name="project_rename_script_exists">같은 이름의 메인 스크립트가 이미 있어요.</string>
     <string name="project_rename_compiling">프로젝트를 컴파일하고 있어요. 끝난 뒤 다시 시도해 주세요.</string>
     <string name="project_rename_failed">프로젝트 이름을 변경하지 못했어요.</string>
-    <string name="project_off_channel">프로젝트 꺼짐</string>
-    <string name="project_off_title">%s 프로젝트가 꺼졌어요</string>
-    <string name="project_off_starting">앱을 시작할 때 컴파일하지 못했어요. 오류를 고치고 다시 컴파일하면 켤 수 있어요.</string>
-    <string name="project_off_running">실행 중에 오류가 발생했어요. 다시 컴파일하면 켤 수 있어요.</string>
+    <string name="diagnostic_turn_on">켜기</string>
+    <string name="diagnostic_add">추가</string>
+    <string name="diagnostic_fix_error">오류 고치기</string>
+    <string name="diagnostic_open">확인</string>
+    <string name="logs_page_notices">알림</string>
+    <string name="logs_page_logs">로그</string>
+    <string name="logs_show_cards">카드로 보기</string>
+    <string name="logs_show_text">텍스트로 보기</string>
+    <string name="logs_all_well">해결할 일이 없어요.</string>
+    <string name="notices_problems">해결할 일</string>
+    <string name="notices_news">알아둘 일</string>
+    <string name="notices_see_all">모두 확인</string>
+    <string name="notices_empty">확인할 알림이 없어요</string>
+    <string name="notices_empty_note">문제가 생기면 여기에 알려 드릴게요.</string>
+    <string name="project_error_view">오류 보기</string>
+    <string name="project_recompile">다시 컴파일</string>
+    <string name="project_recompiling">컴파일 중…</string>
+    <string name="project_recompiled">%s 프로젝트를 다시 켰어요</string>
+    <string name="project_recompile_failed">%s 프로젝트를 컴파일하지 못했어요</string>
+    <string name="project_errors_earlier">이전 오류</string>
+    <string name="project_errors_logs">로그 보기</string>
+    <plurals name="logs_problems">
+        <item quantity="other">해결할 일이 %d개 있어요.</item>
+    </plurals>
     <string name="project_name_format_error">이름은 숫자와 -, _, 영문자, 한글만 가능해요.</string>
     <string name="project_select_language">사용할 언어를 선택해주세요.</string>
     <string name="project_edit">수정</string>
@@ -221,12 +241,9 @@
     <string name="logs_filter_no_match">필터에 맞는 로그가 없어요.</string>
     <string name="logs_filter_clear">필터 지우기</string>
     <string name="log_filter_settings">로그 필터</string>
-    <string name="log_filter_auto_scroll">자동 스크롤</string>
     <string name="log_filter_types">타입</string>
     <string name="log_filter_tags">태그</string>
     <string name="log_filter_message">메세지(정규식)</string>
-    <string name="log_type_text">텍스트</string>
-    <string name="log_type_card">카드</string>
 
     <string name="home_edit_title">위젯 편집</string>
     <string name="home_edit_hint">끌어서 이동 · 테두리를 당겨 크기 조절</string>

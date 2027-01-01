@@ -66,6 +66,10 @@ class BottomNavBar @JvmOverloads constructor(
         moveSelection(index, animate = isLaidOut && isShown)
     }
 
+    override fun setBadge(id: Int, count: Int) {
+        tabs.find { it.item.id == id }?.badge?.show(count)
+    }
+
     private fun pick(tab: BottomNavTab) {
         val index = tabs.indexOf(tab)
         if (index < 0 || index == selectedIndex)

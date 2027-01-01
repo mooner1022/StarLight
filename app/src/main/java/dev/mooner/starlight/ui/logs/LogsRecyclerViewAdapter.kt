@@ -10,20 +10,25 @@ import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.text.toSpannable
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.CardLogBinding
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.utils.TimeUtils
+import dev.mooner.starlight.script.errors.ProjectError
 import dev.mooner.starlight.utils.peek
 import java.text.SimpleDateFormat
 import java.util.*
 import dev.mooner.configdsl.R as SlR
 
-class LogsRecyclerViewAdapter
-    : RecyclerView.Adapter<LogsRecyclerViewAdapter.LogsViewHolder>() {
+/** Shows logs. One that [errorOf] finds an error of a project in has a link to where it went wrong. */
+class LogsRecyclerViewAdapter internal constructor(
+    private val errorOf: (LogData) -> ProjectError? = { null },
+) : RecyclerView.Adapter<LogsRecyclerViewAdapter.LogsViewHolder>() {
 
     private val data: kotlin.collections.ArrayDeque<LogData> = kotlin.collections.ArrayDeque()
     private val visibleData: MutableList<LogData> = arrayListOf()
@@ -149,6 +154,13 @@ class LogsRecyclerViewAdapter
         }
     }
 
+    private fun TextView.showPlace(error: ProjectError?) {
+        val place = error?.placeName
+        isVisible = place != null
+        text = place?.let { "$it ›" }
+        setOnClickListener { error?.open(context) }
+    }
+
     inner class LogsViewHolder(
         private val binding: CardLogBinding
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -180,6 +192,9 @@ class LogsRecyclerViewAdapter
                         }
                     }
             }
+            val error = errorOf(data)
+            binding.textModePlace.showPlace(error)
+            binding.logPlaceText.showPlace(error)
 
             if (copyOnLongClick) {
                 binding.root.setOnLongClickListener {

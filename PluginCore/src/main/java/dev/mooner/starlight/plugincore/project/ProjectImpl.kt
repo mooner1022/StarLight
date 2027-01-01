@@ -193,7 +193,6 @@ class ProjectImpl private constructor(
                 if (info.isEnabled)
                     info.shutdown = Shutdown(what)
                 destroy(requestUpdate = true)
-                EventHandler.fireEventWithScope(Events.Project.TurnOff(project = this, error = e, isStarting = false))
             }
             e.printStackTrace()
             onException(e)
