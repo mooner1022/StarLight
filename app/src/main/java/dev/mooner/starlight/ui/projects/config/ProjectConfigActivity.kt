@@ -41,7 +41,9 @@ import dev.mooner.starlight.plugincore.logger.LoggerFactory
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
+import dev.mooner.starlight.ui.common.Sheet
 import dev.mooner.starlight.ui.common.confirmLeavingUnsaved
+import dev.mooner.starlight.ui.common.leaveConfirmingUnsaved
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.projects.ProjectIconPicker
 import dev.mooner.starlight.ui.projects.events.EventCatalog
@@ -73,6 +75,9 @@ class ProjectConfigActivity: AppCompatActivity() {
     private var configAdapter: ConfigAdapter? = null
 
     private var projectButtonIDs: Set<String> by notNull()
+
+    /** Saves the changes; false when they can't be. */
+    private lateinit var save: () -> Boolean
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Brought back before the runtime started: start over from the splash, without restoring what needs it.
@@ -134,7 +139,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                 .let { ConfigDrafts.overlay(it, changedData) })
         }.build()
 
-        val save: () -> Boolean = save@{
+        save = save@{
             // The button stays: hidden, there would be no way to save once the setting is put right.
             if (configAdapter?.hasError == true) {
                 peek(getString(R.string.config_invalid), PeekType.ERROR)
@@ -180,7 +185,7 @@ class ProjectConfigActivity: AppCompatActivity() {
 
         bindPageHeader(binding.scroll, binding.skyHeader)
 
-        confirmLeavingUnsaved(binding.leave, hasChanges = { fabProjectConfig.isOrWillBeShown }, save = save)
+        confirmLeavingUnsaved(binding.leave, ::hasUnsaved, save)
 
         val textViewConfigProjectName: TextView = findViewById(R.id.textViewConfigProjectName)
         textViewConfigProjectName.text = projectName
@@ -464,8 +469,10 @@ class ProjectConfigActivity: AppCompatActivity() {
                         style = ButtonStyle.DANGER
                         confirm(getString(R.string.project_config_destroy_scope_confirm))
                         setOnClickListener { _ ->
-                            project.destroy(requestUpdate = isForeground())
-                            finish()
+                            leaveConfirmingUnsaved(::hasUnsaved, save) {
+                                project.destroy(requestUpdate = isForeground())
+                                finish()
+                            }
                         }
                         icon = Icon.DEVELOPER_BOARD_OFF
                         //backgroundColor = Color.parseColor("#B8DFD8")
@@ -522,7 +529,7 @@ class ProjectConfigActivity: AppCompatActivity() {
     }
 
     private fun showProjectRenameDialog() {
-        var name: String? = null
+        var name: String? = project.info.name
         var updateMainScript = true
 
         showSheet {
@@ -596,23 +603,29 @@ class ProjectConfigActivity: AppCompatActivity() {
             positive(R.string.ok, autoDismiss = false) { sheet ->
                 val newName = name
                     ?: return@positive
-                sheet.setPositiveEnabled(false)
-                lifecycleScope.launch {
-                    val problem = withContext(Dispatchers.IO) { renameProject(newName, !updateMainScript) }
-                    if (problem != null) {
-                        sheet.setNote(getString(problem), isError = true)
-                        sheet.setPositiveEnabled(true)
-                        return@launch
-                    }
-                    peek(translate {
-                        Locale.ENGLISH { "Successfully renamed project." }
-                        Locale.KOREAN  { "프로젝트의 이름을 성공적으로 변경했어요." }
-                    }, PeekType.SUCCESS)
-                    sheet.dismiss()
-                    finish()
-                }
+                if (newName == project.info.name)
+                    return@positive sheet.dismiss()
+                leaveConfirmingUnsaved(::hasUnsaved, save) { renameAndLeave(newName, !updateMainScript, sheet) }
             }
             negative(R.string.cancel)
+        }
+    }
+
+    private fun renameAndLeave(name: String, preserveMainScript: Boolean, sheet: Sheet) {
+        sheet.setPositiveEnabled(false)
+        lifecycleScope.launch {
+            val problem = withContext(Dispatchers.IO) { renameProject(name, preserveMainScript) }
+            if (problem != null) {
+                sheet.setNote(getString(problem), isError = true)
+                sheet.setPositiveEnabled(true)
+                return@launch
+            }
+            peek(translate {
+                Locale.ENGLISH { "Successfully renamed project." }
+                Locale.KOREAN  { "프로젝트의 이름을 성공적으로 변경했어요." }
+            }, PeekType.SUCCESS)
+            sheet.dismiss()
+            finish()
         }
     }
 

@@ -21,22 +21,27 @@ import dev.mooner.configdsl.R as SlR
  */
 fun ComponentActivity.confirmLeavingUnsaved(backButton: View, hasChanges: () -> Boolean, save: () -> Boolean) {
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() {
-            if (!hasChanges()) {
-                finish()
-                return
-            }
-            showSheet {
-                title = getString(R.string.unsaved_title)
-                message = getString(R.string.unsaved_message)
-                icon = SlR.drawable.ic_sl_edit
-                positive(R.string.save) {
-                    if (save())
-                        finish()
-                }
-                negative(R.string.unsaved_discard) { finish() }
-            }
-        }
+        override fun handleOnBackPressed() =
+            leaveConfirmingUnsaved(hasChanges, save, leave = ::finish)
     })
     backButton.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+}
+
+/**
+ * Asks as [confirmLeavingUnsaved] does, for an action that closes the screen: [leave] runs at once without changes,
+ * or once they are saved or given up.
+ */
+fun ComponentActivity.leaveConfirmingUnsaved(hasChanges: () -> Boolean, save: () -> Boolean, leave: () -> Unit) {
+    if (!hasChanges())
+        return leave()
+    showSheet {
+        title = getString(R.string.unsaved_title)
+        message = getString(R.string.unsaved_message)
+        icon = SlR.drawable.ic_sl_edit
+        positive(R.string.save) {
+            if (save())
+                leave()
+        }
+        negative(R.string.unsaved_discard) { leave() }
+    }
 }
