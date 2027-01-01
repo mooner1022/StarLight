@@ -19,10 +19,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.recyclerview.widget.RecyclerView
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.DialogSheetBinding
 import dev.mooner.starlight.databinding.ItemSheetCheckboxBinding
@@ -63,6 +65,7 @@ class SheetBuilder internal constructor(private val context: Context) {
     internal var content: ((LayoutInflater, LinearLayout) -> Unit)? = null
     internal var isContentScrollable = true
     internal var grid: SheetGrid? = null
+    internal var list: (RecyclerView.() -> Unit)? = null
     internal val onShow = mutableListOf<(Sheet) -> Unit>()
     internal val onDismiss = mutableListOf<() -> Unit>()
 
@@ -104,6 +107,11 @@ class SheetBuilder internal constructor(private val context: Context) {
 
     fun grid(items: List<SheetGridItem>, selected: Int = -1, columns: Int = 3, onSelect: (sheet: Sheet, index: Int) -> Unit) {
         grid = SheetGrid(items, selected, columns, onSelect)
+    }
+
+    /** A list that scrolls under the header, set up by [block]. It lets go of its rows when the sheet closes. */
+    fun list(block: RecyclerView.() -> Unit) {
+        list = block
     }
 
     fun onShow(block: (Sheet) -> Unit) {
@@ -204,6 +212,10 @@ fun Context.showSheet(block: SheetBuilder.() -> Unit): Sheet {
         val container = if (builder.isContentScrollable) content else fixedContent
         builder.content?.invoke(inflater, container)
         builder.grid?.let { container.addGrid(inflater, it, sheet) }
+        builder.list?.let { block ->
+            val list = addList(block)
+            builder.onDismiss { list.adapter = null }
+        }
         content.isVisible = content.isNotEmpty()
         fixedContent.isVisible = fixedContent.isNotEmpty()
 
@@ -295,6 +307,24 @@ private fun LinearLayout.addGrid(inflater: LayoutInflater, grid: SheetGrid, shee
             ItemSheetGridBinding.inflate(inflater, rowView, true).root.visibility = View.INVISIBLE
         }
     }
+}
+
+/** Adds a list that takes the room the header leaves, where the header is otherwise what gives way. */
+private fun DialogSheetBinding.addList(block: RecyclerView.() -> Unit): RecyclerView {
+    // The sheet is dragged by the first view in it that scrolls, which has to be the list.
+    scroll.isNestedScrollingEnabled = false
+    scroll.updateLayoutParams<LinearLayout.LayoutParams> { weight = 0f }
+    fixedContent.updateLayoutParams<LinearLayout.LayoutParams> { weight = 1f }
+
+    val list = RecyclerView(root.context).apply {
+        clipToPadding = false
+        overScrollMode = View.OVER_SCROLL_NEVER
+        setPadding(fixedContent.paddingLeft, 0, fixedContent.paddingRight, fixedContent.paddingBottom)
+        block()
+    }
+    fixedContent.setPadding(0, 0, 0, 0)
+    fixedContent.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    return list
 }
 
 private fun TextView.setTextOrHide(value: CharSequence?) {

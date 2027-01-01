@@ -9,6 +9,7 @@ import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.widget.widget
 import dev.mooner.starlight.plugincore.widget.x
 import dev.mooner.starlight.stats.ScriptWidgetEntries
+import dev.mooner.starlight.stats.ScriptWidgetEntries.Entry
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -40,7 +41,7 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
         val projectId = settings.string(SETTING_PROJECT).orEmpty()
 
         fun render() {
-            val entries = ScriptWidgetEntries.all()
+            val entries = (if (isPreview) sampleEntries() else ScriptWidgetEntries.all())
                 .filter { projectId.isEmpty() || it.projectId.toString() == projectId }
             val latest = entries.firstOrNull()
             if (latest == null) {
@@ -78,6 +79,25 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
             }
         }
     }
+}
+
+/** What the widget shows where it is picked. */
+private fun sampleEntries(): List<Entry> {
+    val project = SampleProjects.attendance
+    return listOf(
+        translate {
+            Locale.ENGLISH { "Checked in today" }
+            Locale.KOREAN  { "오늘 출석" }
+        } to "18",
+        translate {
+            Locale.ENGLISH { "Longest streak" }
+            Locale.KOREAN  { "최장 연속 출석" }
+        } to "42",
+        translate {
+            Locale.ENGLISH { "Rooms" }
+            Locale.KOREAN  { "참여 중인 방" }
+        } to "5",
+    ).map { (label, value) -> Entry(project.id, project.name, key = label, label, value, updatedMillis = 0) }
 }
 
 private const val SETTING_PROJECT = "project"

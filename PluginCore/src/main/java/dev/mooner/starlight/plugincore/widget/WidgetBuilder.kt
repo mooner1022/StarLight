@@ -37,6 +37,12 @@ class WidgetBuilder internal constructor(
         content = block
     }
 
+    /**
+     * What the widget shows in the list it is picked from, in place of its [content].
+     *
+     * It is a picture that takes no touches: fill it with sample data, and start nothing that outlives it. A widget
+     * without one runs its [content] there, with [WidgetScope.isPreview] set.
+     */
     fun preview(block: WidgetContent) {
         preview = block
     }

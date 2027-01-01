@@ -10,6 +10,7 @@ import dev.mooner.starlight.plugincore.widget.widget
 import dev.mooner.starlight.plugincore.widget.x
 import dev.mooner.starlight.stats.MessageStats
 import kotlinx.coroutines.delay
+import kotlin.math.sin
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -30,10 +31,11 @@ val MessageActivityWidget = widget(WIDGET_MESSAGES) {
         }
 
         fun render() {
-            val counts = MessageStats.recentCounts()
+            val counts = if (isPreview) sampleCounts() else MessageStats.recentCounts()
+            val total = counts.sum()
             binding.setSummary(translate {
-                Locale.ENGLISH { "${counts.sum()} in last hour" }
-                Locale.KOREAN  { "최근 1시간 ${counts.sum()}개" }
+                Locale.ENGLISH { if (isNarrow) "$total" else "$total in last hour" }
+                Locale.KOREAN  { if (isNarrow) "${total}개" else "최근 1시간 ${total}개" }
             }, Tone.NEUTRAL)
             if (isCompact)
                 return
@@ -62,6 +64,10 @@ val MessageActivityWidget = widget(WIDGET_MESSAGES) {
         }
     }
 }
+
+/** What the widget shows where it is picked: an hour with a lull and two busy spells. */
+private fun sampleCounts(): IntArray =
+    IntArray(MessageStats.WINDOW_MINUTES) { minute -> (6 + 5 * sin(minute / 7.0) + minute * 7 % 5).toInt() }
 
 private const val CHART_ROWS = 3
 private val RENDER_INTERVAL = 500.milliseconds

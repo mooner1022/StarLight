@@ -16,9 +16,6 @@ import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import dev.mooner.configdsl.ConfigStructure
-import dev.mooner.configdsl.config
-import dev.mooner.configdsl.options.button
 import dev.mooner.peekalert.PeekAlert
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentHomeBinding
@@ -37,18 +34,17 @@ import dev.mooner.starlight.plugincore.widget.WidgetSpan
 import dev.mooner.starlight.ui.common.Sheet
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.main.PageBarHost
+import dev.mooner.starlight.ui.widget.WidgetGroup
 import dev.mooner.starlight.utils.LAYOUT_TABLET
 import dev.mooner.starlight.utils.callPlugin
 import dev.mooner.starlight.utils.configStruct
 import dev.mooner.starlight.utils.createSimplePeek
-import dev.mooner.starlight.utils.getColorCompat
 import dev.mooner.starlight.utils.isDevMode
 import dev.mooner.starlight.utils.layoutMode
 import dev.mooner.configdsl.R as SlR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
-import java.util.UUID
 
 class HomeFragment : Fragment(), WidgetGridLayout.Listener {
 
@@ -254,15 +250,21 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         updateEmptyState()
     }
 
+    /** Shows the widgets there are. The one that is picked is added once the sheet is out of its way. */
     private fun showAddWidgetSheet() {
+        var picked: WidgetDefinition? = null
         lateinit var sheet: Sheet
         sheet = requireContext().showSheet {
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.home_add_widget)
             icon = SlR.drawable.ic_sl_add
-            configStruct(requireContext()) {
-                struct(getAddWidgetStructure { sheet.dismiss() })
+            list {
+                showWidgetGallery(availableWidgets(), binding.widgetGrid, viewLifecycleOwner.lifecycle) { definition ->
+                    picked = picked ?: definition
+                    sheet.dismiss()
+                }
             }
+            onDismiss { picked?.let(::onWidgetPicked) }
         }
     }
 
@@ -295,32 +297,17 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         saveLayout()
     }
 
-    private fun getAddWidgetStructure(onDismiss: () -> Unit): ConfigStructure = config {
+    /** The widgets that can be added, by the name they are listed under: their group, or the plugin they come with. */
+    private fun availableWidgets(): Map<String, List<WidgetDefinition>> {
         val manager = Session.widgetManager
-        val available = manager.getAllWidgetInfo().values.filter { info ->
-            manager.getDefinition(info.id)?.let { !it.isDevOnly || isDevMode } == true
-        }
-        for ((category, infos) in available.groupBy(WidgetInfo::pluginName)) {
-            category {
-                id = UUID.randomUUID().toString()
-                title = category
-                textColor = requireContext().getColorCompat(SlR.color.sl_text_gold)
-                items {
-                    for (info in infos) {
-                        val definition = manager.getDefinition(info.id) ?: continue
-                        button {
-                            id = info.id
-                            title = definition.name
-                            setOnClickListener { _ ->
-                                onWidgetPicked(definition)
-                                onDismiss()
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        return manager.getAllWidgetInfo().values
+            .groupBy(::listNameOf) { manager.getDefinition(it.id) }
+            .mapValues { (_, definitions) -> definitions.filterNotNull().filter { !it.isDevOnly || isDevMode } }
+            .filterValues { it.isNotEmpty() }
     }
+
+    private fun listNameOf(widget: WidgetInfo): String =
+        WidgetGroup.of(widget.id)?.let { getString(it.title) } ?: widget.pluginName
 
     private fun onWidgetPicked(definition: WidgetDefinition) {
         if (_binding == null)

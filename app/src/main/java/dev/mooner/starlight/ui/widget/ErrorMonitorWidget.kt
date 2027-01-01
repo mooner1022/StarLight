@@ -7,7 +7,7 @@ import dev.mooner.starlight.languages.ScriptErrors
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
-import dev.mooner.starlight.plugincore.project.Project
+import dev.mooner.starlight.plugincore.project.ProjectInfo
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.TimeUtils
@@ -45,8 +45,8 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
         binding.root.setClickAction { it.context.showLogsDialog() }
 
         fun render() {
-            val errors = LogStats.errorCount
-            val warnings = LogStats.warningCount
+            val errors = if (isPreview) sampleErrors().size else LogStats.errorCount
+            val warnings = if (isPreview) 1 else LogStats.warningCount
             val tone = when {
                 errors > 0   -> Tone.ERROR
                 warnings > 0 -> Tone.WARN
@@ -59,7 +59,7 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
             if (isCompact)
                 return
 
-            val recent = latestProjectErrors(includeWarnings).take(rowCapacity())
+            val recent = (if (isPreview) sampleErrors() else latestProjectErrors(includeWarnings)).take(rowCapacity())
             if (recent.isEmpty()) {
                 binding.setContent(listOf(createMessage(translate {
                     Locale.ENGLISH { "No project errors yet" }
@@ -69,7 +69,7 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
             }
             binding.setContent(recent.map { (project, log) ->
                 createRow(
-                    title = "${project.info.name}: ${ScriptErrors.headline(log.message)}",
+                    title = "${project.name}: ${ScriptErrors.headline(log.message)}",
                     value = TimeUtils.formatMillis(log.millis, "HH:mm"),
                     tone = Tone.MUTED,
                     icon = SlR.drawable.ic_sl_warning,
@@ -78,8 +78,9 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
                     fill = false,
                     mono = true,
                 ).apply {
-                    setTileClickAction {
-                        ProjectError(project, log).open(it.context)
+                    setTileClickAction { view ->
+                        Session.projectManager.getProjectById(project.id.toString())
+                            ?.let { ProjectError(it, log).open(view.context) }
                     }
                 }
             })
@@ -96,7 +97,7 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
     }
 }
 
-private fun latestProjectErrors(includeWarnings: Boolean): List<Pair<Project, LogData>> {
+private fun latestProjectErrors(includeWarnings: Boolean): List<Pair<ProjectInfo, LogData>> {
     if (!Session.isInitComplete)
         return emptyList()
     return Session.projectManager.getProjects()
@@ -107,10 +108,23 @@ private fun latestProjectErrors(includeWarnings: Boolean): List<Pair<Project, Lo
                     (log.isError || (includeWarnings && log.type == LogType.WARN)) && log.millis >= LogStats.startedMillis
                 }
             }
-                ?.let { project to it }
+                ?.let { project.info to it }
         }
         .sortedByDescending { (_, log) -> log.millis }
 }
+
+/** What the widget shows where it is picked. */
+private fun sampleErrors(): List<Pair<ProjectInfo, LogData>> {
+    val now = System.currentTimeMillis()
+    return listOf(
+        SampleProjects.translator to "TypeError: Cannot read property 'text' of undefined",
+        SampleProjects.weather to "SocketTimeoutException: timeout",
+    ).mapIndexed { index, (project, message) ->
+        project to LogData(type = LogType.ERROR, message = message, millis = now - index * SAMPLE_INTERVAL)
+    }
+}
+
+private const val SAMPLE_INTERVAL = 17 * 60_000L
 
 private const val SETTING_INCLUDE_WARNINGS = "include_warnings"
 private val RENDER_INTERVAL = 500.milliseconds

@@ -112,7 +112,7 @@ val LogsWidget = widget(WIDGET_LOGS) {
         binding.buttonMoreLogs.setOnClickListener(openLogs)
 
         if (isPreview) {
-            repeat(MAX_CANDIDATES) { push(previewLog()) }
+            sampleLogs().forEach(::push)
             render()
             return@content
         }
@@ -134,14 +134,31 @@ val LogsWidget = widget(WIDGET_LOGS) {
     }
 }
 
-private fun previewLog(): LogData =
-    LogData(
-        type = LogType.INFO,
-        message = translate {
-            Locale.ENGLISH { "This is a dummy log for preview.\nMessage is shown here." }
-            Locale.KOREAN  { "이건 미리보기용 더미 로그에요.\n로그 메세지는 여기에 보여져요." }
-        }
-    )
+/** What the widget shows where it is picked, oldest first. */
+private fun sampleLogs(): List<LogData> {
+    val now = System.currentTimeMillis()
+    return listOf(
+        Triple(LogType.INFO, SampleProjects.notices, translate {
+            Locale.ENGLISH { "Sent the notice to 5 rooms" }
+            Locale.KOREAN  { "방 5곳에 공지를 보냈어요" }
+        }),
+        Triple(LogType.DEBUG, SampleProjects.wordChain, translate {
+            Locale.ENGLISH { "Loaded 42,310 words" }
+            Locale.KOREAN  { "단어 42,310개를 불러왔어요" }
+        }),
+        Triple(LogType.ERROR, SampleProjects.translator, "TypeError: Cannot read property 'text' of undefined"),
+        Triple(LogType.WARN, SampleProjects.weather, translate {
+            Locale.ENGLISH { "The server took 3.2s to answer" }
+            Locale.KOREAN  { "서버가 3.2초 만에 응답했어요" }
+        }),
+        Triple(LogType.INFO, SampleProjects.attendance, translate {
+            Locale.ENGLISH { "18 people checked in today" }
+            Locale.KOREAN  { "오늘 18명이 출석했어요" }
+        }),
+    ).mapIndexed { index, (type, project, message) ->
+        LogData(type = type, tag = project.name, message = message, millis = now - (5 - index) * 40_000L)
+    }
+}
 
 private val LogType.inkRes: Int
     get() = when (this) {

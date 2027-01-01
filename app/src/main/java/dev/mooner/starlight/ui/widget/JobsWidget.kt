@@ -4,8 +4,8 @@ import android.view.View
 import dev.mooner.starlight.R
 import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.plugincore.Session
-import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.project.ProjectID
+import dev.mooner.starlight.plugincore.project.ProjectInfo
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.widget.widget
@@ -19,7 +19,7 @@ private const val STUCK_MILLIS = 10_000L
 private const val SETTING_BUSY_ONLY = "busy_only"
 
 private data class JobState(
-    val project: Project,
+    val project: ProjectInfo,
     val activeJobs: Int,
     val queuedEvents: Int,
     val busySeconds: Long,
@@ -52,6 +52,8 @@ val JobsWidget = widget(WIDGET_JOBS) {
         var lastRendered: List<Any>? = null
 
         fun collect(now: Long): List<JobState> {
+            if (isPreview)
+                return sampleJobs()
             if (!Session.isInitComplete)
                 return emptyList()
             return Session.projectManager.getEnabledProjects().map { project ->
@@ -62,8 +64,8 @@ val JobsWidget = widget(WIDGET_JOBS) {
                 else
                     busySince -= id
                 val busySeconds = busySince[id]?.let { (now - it) / 1000 } ?: 0
-                JobState(project, active, project.queuedEvents(), busySeconds)
-            }.sortedWith(compareByDescending<JobState> { it.activeJobs }.thenByDescending { it.queuedEvents }.thenBy { it.project.info.name })
+                JobState(project.info, active, project.queuedEvents(), busySeconds)
+            }.sortedWith(compareByDescending<JobState> { it.activeJobs }.thenByDescending { it.queuedEvents }.thenBy { it.project.name })
         }
 
         fun render() {
@@ -75,7 +77,7 @@ val JobsWidget = widget(WIDGET_JOBS) {
             val queued = states.sumOf(JobState::queuedEvents)
             val stuck = states.count(JobState::isStuck)
             val snapshot = listOf(isCompact, total, queued, stuck) +
-                    visible.map { listOf(it.project.info.id, it.project.info.name, it.activeJobs, it.queuedEvents, if (it.isStuck) it.busySeconds else 0L) }
+                    visible.map { listOf(it.project.id, it.project.name, it.activeJobs, it.queuedEvents, if (it.isStuck) it.busySeconds else 0L) }
             if (snapshot == lastRendered)
                 return
             lastRendered = snapshot
@@ -134,7 +136,7 @@ val JobsWidget = widget(WIDGET_JOBS) {
                     else                 -> Tone.MUTED
                 }
                 createRow(
-                    title = state.project.info.name,
+                    title = state.project.name,
                     value = value,
                     tone = tone,
                     icon = SlR.drawable.ic_sl_projects,
@@ -154,8 +156,16 @@ val JobsWidget = widget(WIDGET_JOBS) {
     }
 }
 
-private fun confirmStop(view: View, project: Project) {
-    val name = project.info.name
+/** What the widget shows where it is picked. */
+private fun sampleJobs(): List<JobState> =
+    listOf(
+        JobState(SampleProjects.translator, activeJobs = 2, queuedEvents = 3, busySeconds = 1),
+        JobState(SampleProjects.attendance, activeJobs = 1, queuedEvents = 0, busySeconds = 0),
+        JobState(SampleProjects.weather, activeJobs = 0, queuedEvents = 0, busySeconds = 0),
+    )
+
+private fun confirmStop(view: View, project: ProjectInfo) {
+    val name = project.name
     showConfirmDialog(
         context = view.context,
         title = translate {
@@ -168,6 +178,6 @@ private fun confirmStop(view: View, project: Project) {
         },
     ) { confirmed ->
         if (confirmed)
-            project.stopAllJobs()
+            Session.projectManager.getProjectById(project.id.toString())?.stopAllJobs()
     }
 }

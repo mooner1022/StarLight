@@ -10,6 +10,7 @@
     android:paddingHorizontal="@dimen/sl_radius_md">
 
     <ImageView
+        android:id="@+id/iconWidgetError"
         android:layout_width="@dimen/sl_icon_16"
         android:layout_height="@dimen/sl_icon_16"
         android:importantForAccessibility="no"
