@@ -23,11 +23,13 @@ import dev.mooner.starlight.plugincore.project.ProjectID
 import dev.mooner.starlight.ui.logs.LogsFragment
 import dev.mooner.starlight.ui.presets.ListRowPosition
 import dev.mooner.starlight.utils.peek
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The notices of the Logs tab: what there is to solve, and what is good to know. It shows [Diagnostics.state] and
@@ -106,8 +108,11 @@ class NoticesFragment : Fragment(), NoticeItem.Actions {
         val context = requireContext()
         recompiling.update { it + id }
         lifecycleScope.launch {
-            // What went wrong this time is what the notice then says.
-            val isRunning = runCatching { project.compileAsync().collect() }.isSuccess && project.setEnabled(true)
+            // Also when the screen is made anew meanwhile, as by a rotation: compiled alone, the project would stay off.
+            val isRunning = withContext(NonCancellable) {
+                // What went wrong this time is what the notice then says.
+                runCatching { project.compileAsync().collect() }.isSuccess && project.setEnabled(true)
+            }
             recompiling.update { it - id }
             if (isRunning)
                 context.peek(context.getString(R.string.project_recompiled, project.info.name), PeekType.SUCCESS)

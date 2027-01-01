@@ -7,6 +7,7 @@ import androidx.core.app.NotificationManagerCompat
 import dev.mooner.starlight.CA_GENERAL
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.AgentHub
+import dev.mooner.starlight.core.ApplicationSession
 import dev.mooner.starlight.core.CrashGuard
 import dev.mooner.starlight.event.ApplicationEvent
 import dev.mooner.starlight.plugincore.Session
@@ -21,6 +22,7 @@ import dev.mooner.starlight.ui.settings.solver.unwrapData
 import dev.mooner.starlight.ui.settings.update.availableUpdate
 import dev.mooner.starlight.ui.settings.update.lastUpdateCheckMillis
 import dev.mooner.starlight.utils.secureSettingChanges
+import dev.mooner.starlight.utils.updatedMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -157,7 +159,7 @@ object Diagnostics {
         }
         icon = R.drawable.ic_round_projects_24
         check {
-            if (!Session.isInitComplete)
+            if (!ApplicationSession.isInitComplete)
                 return@check info {
                     Locale.ENGLISH { "Loading" }
                     Locale.KOREAN  { "불러오는 중" }
@@ -183,13 +185,14 @@ object Diagnostics {
         add(globalPower)
         add(packageRules)
         add(projects)
-        if (Session.isInitComplete)
+        if (ApplicationSession.isInitComplete)
             Session.projectManager.getProjects().mapNotNullTo(this) { projectDiagnostic(it, context) }
         AgentHub.instance.value?.runtime?.pendingApprovals?.value?.forEach { (conversationId, call) ->
             add(approvalDiagnostic(conversationId, callId = call.first, description = call.second))
         }
         availableUpdate.value?.let { add(updateDiagnostic(it.version.version, context.lastUpdateCheckMillis())) }
-        CrashGuard.unseen.value?.let { add(crashDiagnostic(it)) }
+        // One from before the app was updated isn't news, and may be gone with it.
+        CrashGuard.unseen.value?.takeIf { it.time > context.updatedMillis }?.let { add(crashDiagnostic(it)) }
     }
 
     /** Emits whenever an answer may have changed. The states in it emit at once, which makes the first check. */

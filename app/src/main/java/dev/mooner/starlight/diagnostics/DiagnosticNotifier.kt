@@ -9,7 +9,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dev.mooner.starlight.MainActivity
 import dev.mooner.starlight.R
-import dev.mooner.starlight.plugincore.Session
+import dev.mooner.starlight.core.ApplicationSession
 import dev.mooner.starlight.utils.canPostNotification
 import dev.mooner.starlight.utils.createNotificationChannel
 import kotlinx.coroutines.CoroutineScope
@@ -48,7 +48,7 @@ internal object DiagnosticNotifier {
 
     /** Those on show, from before the app restarted too. Until the projects are loaded, none of theirs can be told solved. */
     private fun NotificationManagerCompat.leftIds(): List<String> =
-        if (Session.isInitComplete)
+        if (ApplicationSession.isInitComplete)
             activeNotifications.filter { it.id == NOTIFICATION_ID }.mapNotNull { it.tag }
         else
             emptyList()
