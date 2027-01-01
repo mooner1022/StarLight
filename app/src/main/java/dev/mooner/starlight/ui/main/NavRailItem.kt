@@ -27,7 +27,8 @@ import dev.mooner.configdsl.R as SlR
 internal class NavRailItem(context: Context, val item: NavItem) : View(context) {
 
     private val iconSize = resources.getDimension(SlR.dimen.sl_rail_icon)
-    private val padStart = resources.getDimension(R.dimen.shell_rail_item_pad)
+    // The icon stands in the middle of the pill behind it, which is a circle while the rail is shut.
+    private val padStart = (resources.getDimension(SlR.dimen.sl_rail_item_height) - iconSize) / 2f
     private val iconGap = resources.getDimension(R.dimen.shell_rail_icon_gap)
     private val labelShift = resources.getDimension(R.dimen.shell_rail_label_shift)
     private val iconScale = ResourcesCompat.getFloat(resources, R.dimen.shell_rail_icon_scale)

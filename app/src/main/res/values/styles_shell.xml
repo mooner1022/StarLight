@@ -33,7 +33,6 @@
     <dimen name="shell_rail_pad_h">12dp</dimen>
     <dimen name="shell_rail_pad_v">14dp</dimen>
     <dimen name="shell_rail_item_gap">@dimen/sl_rail_item_gap</dimen>
-    <dimen name="shell_rail_item_pad">13dp</dimen>
     <dimen name="shell_rail_icon_gap">12dp</dimen>
     <dimen name="shell_rail_label_shift">6dp</dimen>
     <dimen name="shell_rail_label_size">13.5sp</dimen>
