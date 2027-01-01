@@ -94,8 +94,8 @@ data class ProjectInfo (
      */
     var iconColor       : String? = null,
     /**
-     * The error that keeps the project from running, until it compiles again; `null` when the project runs or the user
-     * turned it off.
+     * The error that keeps the project from running, until it is turned on again; `null` when the project runs or the
+     * user turned it off.
      *
      * @since 1.3.0
      */

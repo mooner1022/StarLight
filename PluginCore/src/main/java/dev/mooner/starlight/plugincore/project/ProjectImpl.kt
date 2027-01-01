@@ -98,8 +98,10 @@ class ProjectImpl private constructor(
     private val lifecycleRegistry: ProjectLifecycleRegistry
         get() = lifecycle
 
-    private val _allowedEventIDs: MutableSet<String> = hashSetOf()
-    val allowedEventIDs: Set<String> get() = _allowedEventIDs
+    /** Read by the threads that deliver events, so it is replaced as a whole. */
+    @Volatile
+    var allowedEventIDs: Set<String> = emptySet()
+        private set
 
     override val isCompiled: Boolean
         get() = langScope != null
@@ -296,7 +298,8 @@ class ProjectImpl private constructor(
                     runCatching { lang.destroy(scope) }
                         .onFailure { logger.w(tag, "Failed to destroy the previous scope: $it") }
                 }
-                if (info.shutdown != null) {
+                // One that is off goes on telling why until it is turned on: that it compiles doesn't make it run.
+                if (info.isEnabled && info.shutdown != null) {
                     info.shutdown = null
                     saveInfo()
                 }
@@ -376,6 +379,7 @@ class ProjectImpl private constructor(
             return false
         if (info.isEnabled != enabled) {
             info.isEnabled = enabled
+            info.shutdown = null
             saveInfo()
             val state = if (enabled)
                 ProjectLifecycle.State.ENABLED
@@ -617,9 +621,7 @@ class ProjectImpl private constructor(
      */
 
     private fun reloadAllowedEventIDs() {
-        if (_allowedEventIDs.isNotEmpty())
-            _allowedEventIDs.clear()
-        receivedEventIds(info).forEach(_allowedEventIDs::add)
+        allowedEventIDs = receivedEventIds(info).toHashSet()
     }
 
     companion object {
