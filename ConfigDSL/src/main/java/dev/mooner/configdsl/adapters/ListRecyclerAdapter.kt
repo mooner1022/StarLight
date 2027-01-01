@@ -57,44 +57,45 @@ class ListRecyclerAdapter(
     override fun getItemViewType(position: Int): Int = 0
 
     override fun onBindViewHolder(holder: ListViewHolder, position: Int) {
-        val context = holder.itemView.context
-
         onDrawBlock(holder.container, data[position])
-        holder.remove.setOnClickListener {
-            if (isEnabled)
-                holder.bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(::removeData)
-        }
-        holder.container.setOnClickListener {
-            if (!isEnabled)
-                return@setOnClickListener
-            val recycler = FormRecyclerView(context)
-            val cloned = data[position].toMutableMap()
-            val configAdapter = ConfigAdapter.Builder(context) {
-                bind(recycler)
-                configData(mutableMapOf("list_structure" to cloned))
-                buildStruct {
-                    category {
-                        id = "list_structure"
-                        items = structure
-                    }
-                }
-                onValueUpdated { _, id, _, jsonData ->
-                    cloned[id] = jsonData
-                }
-            }.build()
+        holder.remove.setOnClickListener { holder.onTap(::removeData) }
+        holder.container.setOnClickListener { holder.onTap { editData(holder.itemView.context, it) } }
+    }
 
-            ConfigDSL.dialogProvider.form(
-                context = context,
-                title = context.getString(R.string.edit),
-                content = recycler,
-                onConfirm = {
-                    data[position] = JsonObject(cloned)
-                    notifyItemChanged(position)
-                    onValueChangedListener(data)
-                },
-                onDismiss = configAdapter::destroy,
-            )
-        }
+    /** Runs [action] with where the item is now: removing or moving another doesn't bind it again. */
+    private inline fun ListViewHolder.onTap(action: (position: Int) -> Unit) {
+        if (isEnabled)
+            bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(action)
+    }
+
+    private fun editData(context: Context, position: Int) {
+        val recycler = FormRecyclerView(context)
+        val cloned = data[position].toMutableMap()
+        val configAdapter = ConfigAdapter.Builder(context) {
+            bind(recycler)
+            configData(mutableMapOf("list_structure" to cloned))
+            buildStruct {
+                category {
+                    id = "list_structure"
+                    items = structure
+                }
+            }
+            onValueUpdated { _, id, _, jsonData ->
+                cloned[id] = jsonData
+            }
+        }.build()
+
+        ConfigDSL.dialogProvider.form(
+            context = context,
+            title = context.getString(R.string.edit),
+            content = recycler,
+            onConfirm = {
+                data[position] = JsonObject(cloned)
+                notifyItemChanged(position)
+                onValueChangedListener(data)
+            },
+            onDismiss = configAdapter::destroy,
+        )
     }
 
     fun setEnabled(enabled: Boolean) {
