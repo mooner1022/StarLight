@@ -3,8 +3,9 @@ package dev.mooner.configdsl
 import android.view.View
 import dev.mooner.configdsl.ConfigDSL.CALL_BINDING
 import dev.mooner.configdsl.utils.PeekType
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlin.time.Duration
 
 /*
@@ -53,9 +54,9 @@ internal suspend fun <T> ConfigOption<*, *>.everyTick(every: Duration, block: su
     while (true) {
         try {
             update(block())
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            // Ends the loop if it was cancelled; a timeout in the called code is a CancellationException too.
+            currentCoroutineContext().ensureActive()
             reportError(CALL_BINDING, e, once = true)
         } catch (e: LinkageError) {
             reportError(CALL_BINDING, e, once = true)
