@@ -28,9 +28,9 @@ import dev.mooner.starlight.ID_VIEW_ITEM_PROJECT
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.ItemProjectActionsBinding
 import dev.mooner.starlight.databinding.ItemProjectBinding
+import dev.mooner.starlight.languages.ScriptErrors
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.config.GlobalConfig
-import dev.mooner.starlight.plugincore.editor.CodeEditorActivity
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LoggerFactory
 import dev.mooner.starlight.plugincore.project.Project
@@ -211,7 +211,7 @@ class ProjectListItem(
 
         when(view.id) {
             R.id.buttonEditCode ->
-                context.startEditorActivity(project)
+                DefaultEditorActivity.open(context, project)
             R.id.buttonRecompile ->
                 compileProject(view, project)
             R.id.buttonDebugRoom ->
@@ -298,7 +298,8 @@ class ProjectListItem(
                                     translate {
                                         Locale.ENGLISH { "Error log of ${project.info.name}\n$e" }
                                         Locale.KOREAN  { "${project.info.name} 에러 로그\n$e" }
-                                    }, e
+                                    }, e,
+                                    openEditor = { DefaultEditorActivity.open(view.context, project, ScriptErrors.locate(e)) },
                                 )
                             }
                         }
@@ -307,18 +308,6 @@ class ProjectListItem(
                 }
             }
             .launchIn(CoroutineScope(Dispatchers.Default))
-    }
-
-    private fun Context.startEditorActivity(project: Project) {
-        startActivityWithExtra(
-            DefaultEditorActivity::class.java,
-            mapOf(
-                CodeEditorActivity.KEY_BASE_DIRECTORY to project.directory.path,
-                CodeEditorActivity.KEY_PROJECT_NAME   to project.info.name,
-                CodeEditorActivity.KEY_MAIN_FILE      to project.info.mainScript,
-                "title"   to project.info.name
-            )
-        )
     }
 
     private fun Context.startDebugRoomActivity(view: View, project: Project) {

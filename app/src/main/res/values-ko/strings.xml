@@ -171,6 +171,7 @@
     <string name="editor_unsaved_changes">저장하지 않은 변경사항</string>
     <string name="editor_replace">바꾸기</string>
     <string name="editor_goto_line">줄로 이동</string>
+    <string name="open_in_editor">에디터에서 열기</string>
 
     <string name="action_previous_step">이전</string>
     <string name="action_next_step">다음</string>

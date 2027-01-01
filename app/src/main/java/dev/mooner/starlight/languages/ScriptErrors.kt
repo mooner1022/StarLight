@@ -1,5 +1,6 @@
 package dev.mooner.starlight.languages
 
+import kotlinx.serialization.Serializable
 import java.io.File
 
 /**
@@ -9,12 +10,16 @@ import java.io.File
  */
 internal object ScriptErrors {
 
+    @Serializable
     class Location(val source: String?, val line: Int, val column: Int?)
 
     private val GETTERS = listOf(
         Triple("getLine", "getColumn", "getSourceName"),
         Triple("lineNumber", "columnNumber", "sourceName"),
     )
+
+    /** `file:line:column` as [describe] writes it, or `name#line` as Rhino does. */
+    private val PLACE = Regex("([^\\s():#\"'<>]+)[:#](\\d+)(?::(\\d+))?")
 
     fun locate(error: Throwable): Location? =
         generateSequence(error) { it.cause.takeIf { cause -> cause !== it } }
@@ -36,6 +41,18 @@ internal object ScriptErrors {
             ?.lineSequence()?.map(String::trimEnd)?.filter(String::isNotBlank)?.take(MAX_STACK_LINES)?.joinToString("\n")
         return if (stack.isNullOrEmpty()) first else "$first\n$stack"
     }
+
+    /**
+     * The first place in the project's own code that [log], an error told by [describe], names. Rhino calls the main
+     * script by the project's name: that place has no file of its own ([fileOf]).
+     */
+    fun locate(log: String, projectName: String, projectDir: File): Location? =
+        PLACE.findAll(log)
+            .mapNotNull { match ->
+                val (source, line, column) = match.destructured
+                line.toIntOrNull()?.let { Location(source, it, column.toIntOrNull()) }
+            }
+            .firstOrNull { it.source == projectName || fileOf(it, projectDir) != null }
 
     /** The file of the project that [location] is in, or null when it names none of its files. */
     fun fileOf(location: Location, projectDir: File): File? {

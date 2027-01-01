@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -23,6 +24,7 @@ import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentEditorLogsBinding
 import dev.mooner.starlight.databinding.ItemEditorLogBinding
+import dev.mooner.starlight.languages.ScriptErrors
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
@@ -30,6 +32,7 @@ import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.TimeUtils
+import dev.mooner.starlight.ui.editor.DefaultEditorActivity
 import dev.mooner.starlight.utils.showConfirmDialog
 import java.util.*
 import kotlin.properties.Delegates.notNull
@@ -41,7 +44,7 @@ class EditorLogsFragment: Fragment() {
 
     private var project: Project by notNull()
     private var listenerId: Int? = null
-    private val logsAdapter = EditorLogsAdapter()
+    private val logsAdapter = EditorLogsAdapter(::placeOf, ::openEditorAt)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,13 +119,30 @@ class EditorLogsFragment: Fragment() {
         binding.buttonClearLogs.alpha = if (count > 0) 1f else 0.38f
     }
 
+    /** Where in the project's code the error that [log] tells is. */
+    private fun placeOf(log: LogData): ScriptErrors.Location? =
+        if (log.type.priority >= LogType.ERROR.priority)
+            ScriptErrors.locate(log.message, project.info.name, project.directory)
+        else
+            null
+
+    private fun openEditorAt(place: ScriptErrors.Location) {
+        (requireActivity() as DefaultEditorActivity).apply {
+            openAt(place)
+            closeDrawer(GravityCompat.START, true)
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         listenerId?.let(project.logger::removeOnLogCreateListener)
         _binding = null
     }
 
-    private class EditorLogsAdapter: RecyclerView.Adapter<EditorLogsAdapter.ViewHolder>() {
+    private class EditorLogsAdapter(
+        private val placeOf: (LogData) -> ScriptErrors.Location?,
+        private val openAt: (ScriptErrors.Location) -> Unit,
+    ): RecyclerView.Adapter<EditorLogsAdapter.ViewHolder>() {
 
         private val logs: MutableList<LogData> = arrayListOf()
 
@@ -154,6 +174,9 @@ class EditorLogsFragment: Fragment() {
                 textLogLevel.text = listOfNotNull(log.type.name, log.tag).joinToString(" · ")
                 textLogMeta.text = TimeUtils.formatMillis(log.millis, "HH:mm:ss")
                 textLogMessage.text = log.message
+                val place = placeOf(log)
+                root.setOnClickListener { place?.let(openAt) }
+                root.isClickable = place != null
                 root.setOnLongClickListener {
                     context.getSystemService(ClipboardManager::class.java)
                         .setPrimaryClip(ClipData.newPlainText("log", log.message))

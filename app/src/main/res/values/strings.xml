@@ -177,6 +177,7 @@
     <string name="editor_unsaved_changes">Unsaved changes</string>
     <string name="editor_replace">Replace</string>
     <string name="editor_goto_line">Go to line</string>
+    <string name="open_in_editor">Open in editor</string>
 
     <string name="action_previous_step">Prev.</string>
     <string name="action_next_step">Next</string>

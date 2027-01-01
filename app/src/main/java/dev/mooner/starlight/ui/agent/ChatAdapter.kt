@@ -62,7 +62,6 @@ import dev.mooner.starlight.databinding.ItemAgentToolGroupBinding
 import dev.mooner.starlight.databinding.ItemAgentUsageBinding
 import dev.mooner.starlight.databinding.ItemAgentUserBinding
 import dev.mooner.starlight.plugincore.Session
-import dev.mooner.starlight.plugincore.editor.CodeEditorActivity
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.ui.debugroom.DebugRoomActivity
 import dev.mooner.starlight.ui.editor.DefaultEditorActivity
@@ -563,14 +562,7 @@ class ChatAdapter(
                 block(current)
         }
         val edit = View.OnClickListener {
-            withProject { project ->
-                context.startActivityWithExtra(DefaultEditorActivity::class.java, mapOf(
-                    CodeEditorActivity.KEY_BASE_DIRECTORY to project.directory.path,
-                    CodeEditorActivity.KEY_PROJECT_NAME to project.info.name,
-                    CodeEditorActivity.KEY_MAIN_FILE to project.info.mainScript,
-                    "title" to project.info.name,
-                ))
-            }
+            withProject { project -> DefaultEditorActivity.open(context, project) }
         }
         binding.main.setOnClickListener(edit)
         binding.edit.setOnClickListener(edit)

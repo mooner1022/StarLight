@@ -92,14 +92,20 @@ fun showConfirmDialog(context: Context, title: String, message: String, onDismis
     }
 }
 
-fun Context.showErrorLogDialog(title: String, e: Throwable) {
+/** With [openEditor], for an error of a project's script, a button opens the editor where the error is. */
+fun Context.showErrorLogDialog(title: String, e: Throwable, openEditor: (() -> Unit)? = null) {
     showSheet {
         this.title = title
         icon = R.drawable.ic_round_error_outline_24
         message = e.toString() + "\n" + e.stackTraceToString()
         isMessageSelectable = true
         cancelOnTouchOutside = false
-        positive(R.string.close)
+        if (openEditor == null)
+            positive(R.string.close)
+        else {
+            positive(R.string.open_in_editor) { openEditor() }
+            negative(R.string.close)
+        }
     }
 }
 

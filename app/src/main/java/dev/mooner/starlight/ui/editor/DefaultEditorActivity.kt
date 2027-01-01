@@ -1,6 +1,7 @@
 package dev.mooner.starlight.ui.editor
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -466,6 +467,9 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         buildEventSnippets()?.let { snippets ->
             executeScript("setSnippets(${JsonPrimitive(mainLanguage.editorName)}, $snippets)")
         }
+        intent.getStringExtra(EXTRA_PLACE)?.let { place ->
+            runOnUiThread { openAt(json.decodeFromString(place)) }
+        }
     }
 
     @JavascriptInterface
@@ -535,6 +539,23 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
 
         val language = getLanguageByExtension(file.extension) ?: Language.PLAIN_TEXT
         addSession(relPath, language, file.readText(), true)
+    }
+
+    /**
+     * Opens the file an error is in: one the main script imports gets its tab. It used to be the main script whatever
+     * the file, at that line number of the wrong one.
+     */
+    private fun openFileOf(place: ScriptErrors.Location) {
+        val file = ScriptErrors.fileOf(place, getBaseDirectory())
+        if (file != null)
+            openFile(file)
+        else
+            tabAdapter?.setSelected(mainScriptName)
+    }
+
+    internal fun openAt(place: ScriptErrors.Location) {
+        openFileOf(place)
+        gotoLine(place.line, place.column ?: 0)
     }
 
     internal val currentFile: File?
@@ -651,13 +672,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
                 }
                 .catch { e ->
                     ScriptErrors.locate(e)?.let { at ->
-                        // The mark goes into the file the error is in: one the main script imports gets its tab.
-                        // It used to go to the main script whatever the file, at that line number of the wrong one.
-                        val file = ScriptErrors.fileOf(at, getBaseDirectory())
-                        if (file != null)
-                            openFile(file)
-                        else
-                            tabAdapter?.setSelected(mainScriptName)
+                        openFileOf(at)
                         markError(at.line - 1, at.column ?: 0, e.message ?: e.toString())
                     }
                     peek.hide()
@@ -1468,6 +1483,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
 
     companion object {
         const val EXTRA_SHOW_FILE_TREE = "showFileTree"
+        private const val EXTRA_PLACE  = "place"
         const val ENTRY_POINT          = "file:///android_asset/editor/index.html"
         private const val EDITOR_ASSET_PATH = "/android_asset/editor/"
 
@@ -1482,6 +1498,16 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         private const val SHEET_CORNER_DP = 22
         private const val SHEET_HANDLE_ALPHA = 0x59
         private val DEFAULT_THEME = Theme.TOMORROW_NIGHT_EIGHTIES
+
+        /** Opens [project] in the editor, at the [place] of an error when one is given. */
+        internal fun open(context: Context, project: Project, place: ScriptErrors.Location? = null) =
+            context.startActivityWithExtra(DefaultEditorActivity::class.java, buildMap {
+                put(KEY_BASE_DIRECTORY, project.directory.path)
+                put(KEY_PROJECT_NAME, project.info.name)
+                put(KEY_MAIN_FILE, project.info.mainScript)
+                put("title", project.info.name)
+                place?.let { put(EXTRA_PLACE, json.encodeToString(it)) }
+            })
     }
 
     @Suppress("unused")

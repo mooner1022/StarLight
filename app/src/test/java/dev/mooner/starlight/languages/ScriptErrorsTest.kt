@@ -1,0 +1,48 @@
+package dev.mooner.starlight.languages
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+/** Where in the project a logged error leads to. */
+class ScriptErrorsTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Before
+    fun createProject() {
+        folder.newFile("main.js")
+        folder.newFolder("modules")
+        File(folder.root, "modules/util.js").writeText("")
+    }
+
+    @Test
+    fun `the first file of the project the error names is the place`() {
+        val log = "12:30:11 Error: boom (starlight:events:3)\n    at onMessage (modules/util.js:12:5)\n    at main.js:40:1"
+        assertPlace("modules/util.js", 12, 5, log)
+        assertPlace("main.js", 7, null, "SyntaxError: unexpected token (main.js:7)")
+    }
+
+    @Test
+    fun `rhino names the main script by the project`() {
+        assertPlace("Echo", 3, null, "EvaluatorException: missing ; before statement (Echo#3)")
+    }
+
+    @Test
+    fun `an error outside the project has no place`() {
+        assertNull(locate("Error: refused (example.com:443), gone.js:2:1, ../other/main.js:9"))
+    }
+
+    private fun locate(log: String): ScriptErrors.Location? =
+        ScriptErrors.locate(log, "Echo", folder.root)
+
+    private fun assertPlace(source: String, line: Int, column: Int?, log: String) {
+        val place = locate(log)!!
+        assertEquals(listOf(source, line, column), listOf(place.source, place.line, place.column))
+    }
+}

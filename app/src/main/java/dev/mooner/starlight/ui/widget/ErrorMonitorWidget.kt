@@ -3,6 +3,7 @@ package dev.mooner.starlight.ui.widget
 import androidx.lifecycle.Lifecycle
 import dev.mooner.starlight.R
 import dev.mooner.configdsl.R as SlR
+import dev.mooner.starlight.languages.ScriptErrors
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
@@ -13,6 +14,7 @@ import dev.mooner.starlight.plugincore.utils.TimeUtils
 import dev.mooner.starlight.plugincore.widget.widget
 import dev.mooner.starlight.plugincore.widget.x
 import dev.mooner.starlight.stats.LogStats
+import dev.mooner.starlight.ui.editor.DefaultEditorActivity
 import dev.mooner.starlight.utils.showLogsDialog
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -74,7 +76,12 @@ val ErrorMonitorWidget = widget(WIDGET_ERRORS) {
                     titleColor = SlR.color.sl_text_1,
                     fill = false,
                     mono = true,
-                )
+                ).apply {
+                    setTileClickAction {
+                        val place = ScriptErrors.locate(log.message, project.info.name, project.directory)
+                        DefaultEditorActivity.open(it.context, project, place)
+                    }
+                }
             })
         }
 
