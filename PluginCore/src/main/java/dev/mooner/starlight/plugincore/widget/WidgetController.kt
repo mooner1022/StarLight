@@ -132,11 +132,13 @@ internal class LegacyWidgetController(
 
     private val observer = LifecycleEventObserver { source, event ->
         guard { widget.onStateChanged(source, event) }
-        when (event) {
-            Lifecycle.Event.ON_RESUME -> guard(widget::onResumeWidget)
-            Lifecycle.Event.ON_PAUSE  -> guard(widget::onPauseWidget)
-            else -> {}
-        }
+        // A preview has only the thumbnail: the widget itself, which these are for, wasn't created.
+        if (!isPreview)
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> guard(widget::onResumeWidget)
+                Lifecycle.Event.ON_PAUSE  -> guard(widget::onPauseWidget)
+                else -> {}
+            }
     }
 
     private var parent: Lifecycle? = null
@@ -170,7 +172,7 @@ internal class LegacyWidgetController(
         parent?.let { parent ->
             parent.removeObserver(observer)
             val state = widget.lifecycle.currentState
-            if (state.isAtLeast(Lifecycle.State.RESUMED))
+            if (!isPreview && state.isAtLeast(Lifecycle.State.RESUMED))
                 guard(widget::onPauseWidget)
             if (state != Lifecycle.State.INITIALIZED && state != Lifecycle.State.DESTROYED)
                 guard { widget.onStateChanged(widget, Lifecycle.Event.ON_DESTROY) }
