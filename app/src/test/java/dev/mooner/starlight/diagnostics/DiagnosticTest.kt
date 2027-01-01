@@ -47,4 +47,20 @@ class DiagnosticTest {
         assertNotEquals(answer("a", off), answer("b", off))
         assertNotEquals(answer("a", off), answer("a") { error { Locale.ENGLISH { "Off" } } since 6L })
     }
+
+    @Test
+    fun `a preview takes the place of the one it is of, until it is put away`() {
+        val questions = listOf(question("access"), question("power"))
+        val previews = listOf(question("update"), question("access")).map { DiagnosticPreviews.preview(it) }
+
+        previews.forEach(DiagnosticPreviews::show)
+        val shown = DiagnosticPreviews.over(questions)
+        assertEquals(listOf("access", "power", "update"), shown.map(Diagnostic::id))
+        assertEquals(listOf(true, false, true), shown.map(Diagnostic::isPreview))
+
+        previews.map(Diagnostic::id).forEach(DiagnosticPreviews::hide)
+        assertEquals(questions, DiagnosticPreviews.over(questions).toList())
+        // The same answer from the real one is another: its buttons solve the problem again.
+        assertNotEquals(questions.first(), previews.last())
+    }
 }

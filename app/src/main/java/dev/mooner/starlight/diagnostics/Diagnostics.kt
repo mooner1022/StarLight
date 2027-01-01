@@ -209,6 +209,7 @@ object Diagnostics {
         AgentHub.instance.flatMapLatest { it?.runtime?.pendingApprovals ?: emptyFlow() },
         availableUpdate,
         CrashGuard.unseen,
+        DiagnosticPreviews.shown,
     )
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -221,7 +222,7 @@ object Diagnostics {
         changes(context)
             .conflate()
             .onEach {
-                mState.value = questions(context).map { Diagnosis(it, it.check(context)) }
+                mState.value = DiagnosticPreviews.over(questions(context)).map { Diagnosis(it, it.check(context)) }
                 delay(CHECK_INTERVAL_MILLIS)
             }
             .launchIn(scope)

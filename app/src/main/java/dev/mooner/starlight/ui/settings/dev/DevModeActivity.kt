@@ -57,6 +57,15 @@ fun Context.startDevModeActivity() {
                         }
                     }
                     button {
+                        id = "notice_preview"
+                        title = "알림 미리보기"
+                        description = "문제가 없어도 알림을 띄워 확인해요"
+                        icon = Icon.NOTIFICATIONS
+                        setOnClickListener { view ->
+                            view.context.startNoticePreview()
+                        }
+                    }
+                    button {
                         id = "agent_docs"
                         title = "StarLight AI 문서"
                         description = "에이전트가 읽는 문서를 분류별로 확인해요"

@@ -55,6 +55,8 @@ class Diagnostic internal constructor(
     @StringRes val fixLabel: Int,
     private val fixer: ((Context) -> Unit)?,
     private val seer: ((Context) -> Unit)?,
+    /** Shown without its cause, by [DiagnosticPreviews]. */
+    val isPreview: Boolean,
 ) {
 
     val title: String
@@ -79,7 +81,7 @@ class Diagnostic internal constructor(
 
     /** Two that ask the same are the same, so that [Diagnostics.state] changes only when an answer does. */
     override fun equals(other: Any?): Boolean =
-        other is Diagnostic && other.id == id
+        other is Diagnostic && other.id == id && other.isPreview == isPreview
 
     override fun hashCode(): Int =
         id.hashCode()
@@ -132,6 +134,7 @@ class DiagnosticBuilder internal constructor(
     var icon: Int = 0
     var project: Project? = null
     var isAlerting: Boolean = false
+    internal var isPreview: Boolean = false
 
     fun title(block: TranslationBuilderBlock) {
         titleProvider = { translate(block) }
@@ -171,6 +174,7 @@ class DiagnosticBuilder internal constructor(
             fixLabel = fixLabel,
             fixer = fixer,
             seer = seer,
+            isPreview = isPreview,
         )
 }
 
