@@ -410,6 +410,8 @@
     <string name="intro_required_eyebrow">필수 권한</string>
     <string name="intro_required_title">권한을 허용해 주세요</string>
     <string name="intro_required_subtitle">봇을 실행하려면 아래 권한이 필요해요. 각 항목을 누르면 설정으로 이동해요.</string>
+    <string name="intro_restricted">켤 수 없나요?</string>
+    <string name="intro_restricted_desc">앱 정보 &gt; ⋮ &gt; 제한된 설정 허용을 누른 뒤 다시 켜 주세요.</string>
     <string name="intro_optional_eyebrow">권장 설정</string>
     <string name="intro_optional_title">있으면 더 좋아요</string>
     <string name="intro_optional_subtitle">봇을 오래 켜 두려면 허용하는 걸 권장해요. 나중에 설정에서도 바꿀 수 있어요.</string>

@@ -417,6 +417,8 @@
     <string name="intro_required_eyebrow">REQUIRED</string>
     <string name="intro_required_title">Allow access</string>
     <string name="intro_required_subtitle">StarLight needs these to run bots. Tap each one to open its settings.</string>
+    <string name="intro_restricted">Can\'t turn it on?</string>
+    <string name="intro_restricted_desc">Tap App info &gt; ⋮ &gt; Allow restricted settings, then try again.</string>
     <string name="intro_optional_eyebrow">RECOMMENDED</string>
     <string name="intro_optional_title">Nice to have</string>
     <string name="intro_optional_subtitle">Recommended for bots that keep running. You can change these later in Settings.</string>
