@@ -438,6 +438,9 @@
     <string name="safe_start_title">안전 모드로 실행 중</string>
     <string name="safe_start_text">플러그인을 불러오지 않았고 켜 둔 프로젝트도 실행하지 않았어요. 문제가 된 프로젝트나 플러그인을 끈 뒤 다시 시작하세요.</string>
     <string name="safe_start_restart">다시 시작</string>
+    <string name="app_update_download_failed">파일 다운로드에 실패했어요.</string>
+    <string name="app_update_download_title">새 버전 다운로드</string>
+    <string name="app_update_download_description">열심히 내려받는 중...</string>
     <string name="api_level_group_starlight">StarLight 오리지널</string>
     <string name="api_level_group_msgbot">메신저봇 호환</string>
     <string name="api_level_original">StarLight 오리지널</string>

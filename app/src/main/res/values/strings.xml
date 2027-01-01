@@ -445,6 +445,9 @@
     <string name="safe_start_title">Running in safe mode</string>
     <string name="safe_start_text">Plugins weren\'t loaded and enabled projects weren\'t started. Turn off the project or plugin that crashed, then restart.</string>
     <string name="safe_start_restart">Restart</string>
+    <string name="app_update_download_failed">The download failed.</string>
+    <string name="app_update_download_title">New version</string>
+    <string name="app_update_download_description">Downloading...</string>
     <string name="api_level_group_starlight">StarLight original</string>
     <string name="api_level_group_msgbot">MessengerBot compatible</string>
     <string name="api_level_original">StarLight original</string>

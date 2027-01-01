@@ -3,6 +3,7 @@ package dev.mooner.starlight.ui.settings.update
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.database.Cursor
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
@@ -110,7 +111,6 @@ class AppUpdater(private val activity: ComponentActivity) {
             .resolve("sl_update")
             .also(File::mkdirs)
             .resolve("sl_${version.version}_${version.versionCode}.apk")
-            .also { if (it.exists()) it.delete() }
 
         val alert = activity.createSimplePeek(text = "다운로드중...") {
             position = PeekAlert.Position.Bottom
@@ -152,12 +152,15 @@ class AppUpdater(private val activity: ComponentActivity) {
 
     private fun downloadFile(url: String, dest: File): Flow<Int> {
         val downloadManager = activity.getSystemService(DownloadManager::class.java)
-        val request = DownloadManager.Request(url.toUri())
-            .setDestinationUri(Uri.fromFile(dest))
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setTitle("새 버전 다운로드")
-            .setDescription("열심히 내려받는 중...")
-        val downloadId = downloadManager.enqueue(request)
+        val downloadId = downloadManager.findDownload(dest) ?: run {
+            dest.delete()
+            val request = DownloadManager.Request(url.toUri())
+                .setDestinationUri(Uri.fromFile(dest))
+                .installFromNotification()
+                .setTitle(activity.getString(R.string.app_update_download_title))
+                .setDescription(activity.getString(R.string.app_update_download_description))
+            downloadManager.enqueue(request)
+        }
 
         return flow {
             while (true) {
@@ -180,6 +183,20 @@ class AppUpdater(private val activity: ComponentActivity) {
             }
         }.flowOn(Dispatchers.IO)
     }
+
+    /** The download into [dest] that an earlier screen started, if it goes on or its file is there. */
+    private fun DownloadManager.findDownload(dest: File): Long? =
+        query(DownloadManager.Query().setFilterByStatus(DownloadManager.STATUS_FAILED.inv())).use { cursor ->
+            val id = cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)
+            val uri = cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)
+            val status = cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)
+            generateSequence { cursor.takeIf(Cursor::moveToNext) }
+                .firstOrNull {
+                    it.getString(uri) == Uri.fromFile(dest).toString() &&
+                        (it.getInt(status) != DownloadManager.STATUS_SUCCESSFUL || dest.isFile)
+                }
+                ?.getLong(id)
+        }
 
     private fun requestInstall(uri: Uri) =
         activity.requestApkInstall(uri)
