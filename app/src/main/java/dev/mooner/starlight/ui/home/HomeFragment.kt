@@ -180,7 +180,8 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
             action(getString(R.string.home_edit_undo)) {
                 setOnActionListener {
                     hide()
-                    if (_binding == null)
+                    // A second tap still reaches the alert while it slides away.
+                    if (_binding == null || widgets.values.any { it.instanceId == widget.instanceId })
                         return@setOnActionListener
                     val card = addWidget(widget.instanceId, widget.definition, span, widget.settings, index)
                     onWidgetAdded(card)
