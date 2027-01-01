@@ -12,6 +12,7 @@ import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.starlight.R
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.utils.peek
+import dev.mooner.starlight.utils.showConfirmDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,15 +61,24 @@ private fun ComponentActivity.writeProjectArchive(project: Project, uri: Uri) {
     }
 }
 
-/** Imports the project zip at [uri] picked by the user. */
-internal fun LifecycleOwner.importProject(context: Context, uri: Uri) {
+/** Imports the project zip at [uri] picked by the user; of a project that is here already, a copy if they want one. */
+internal fun LifecycleOwner.importProject(context: Context, uri: Uri, asCopy: Boolean = false) {
     lifecycleScope.launch {
         runCatching {
             withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(uri)!!.use { ProjectArchive.import(it) }
+                context.contentResolver.openInputStream(uri)!!.use { ProjectArchive.import(it, asCopy = asCopy) }
             }
         }
             .onSuccess { project -> context.peek(context.getString(R.string.project_import_done, project.info.name), PeekType.SUCCESS) }
-            .onFailure { e -> context.peek(context.getString(R.string.project_import_failed, e.message ?: e.toString()), PeekType.ERROR) }
+            .onFailure { e ->
+                if (e is ProjectExistsException)
+                    showConfirmDialog(
+                        context = context,
+                        title = context.getString(R.string.project_import_exists_title),
+                        message = context.getString(R.string.project_import_exists_message, e.copyName),
+                    ) { confirm -> if (confirm) importProject(context, uri, asCopy = true) }
+                else
+                    context.peek(context.getString(R.string.project_import_failed, e.message ?: e.toString()), PeekType.ERROR)
+            }
     }
 }

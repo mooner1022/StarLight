@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -52,6 +53,20 @@ class ProjectArchiveTest {
         assertEquals(JsonPrimitive(false), info["isEnabled"])
         assertEquals(setOf("id", "name", "isEnabled", "apiLevels", "added_later"), info.keys)
         assertEquals(JsonPrimitive(3), info["added_later"])
+    }
+
+    @Test
+    fun aCopyHasANameAndAnIdOfItsOwn() {
+        val file = tmp.newFile("project.json")
+        file.writeText("""{"id": "4cac5884", "name": "bot", "isEnabled": false, "mainScript": "bot.js"}""")
+
+        ProjectArchive.makeCopy(file, "bot-2")
+
+        val info = Json.parseToJsonElement(file.readText()).jsonObject
+        assertEquals(JsonPrimitive("bot-2"), info["name"])
+        assertNotEquals(JsonPrimitive("4cac5884"), info["id"])
+        assertEquals(JsonPrimitive("bot.js"), info["mainScript"])
+        assertEquals(setOf("id", "name", "isEnabled", "mainScript"), info.keys)
     }
 
     @Test

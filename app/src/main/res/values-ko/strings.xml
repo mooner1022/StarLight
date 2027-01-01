@@ -119,6 +119,8 @@
     <string name="project_import_from_file">zip 파일에서 가져오기</string>
     <string name="project_import_done">%s 프로젝트를 꺼진 상태로 가져왔어요. 준비되면 컴파일한 뒤 켜 주세요.</string>
     <string name="project_import_failed">프로젝트를 가져오지 못했어요: %s</string>
+    <string name="project_import_exists_title">이미 있는 프로젝트예요</string>
+    <string name="project_import_exists_message">\'%s\' 이름으로 따로 가져올까요?</string>
     <string name="project_export_done">%s 프로젝트를 내보냈어요.</string>
     <string name="project_export_failed">프로젝트를 내보내지 못했어요: %s</string>
     <string name="plugins_unavailable">Google Play 버전에서는 플러그인을 쓸 수 없어요.</string>

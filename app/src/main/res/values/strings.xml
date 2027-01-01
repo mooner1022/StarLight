@@ -125,6 +125,8 @@
     <string name="project_import_from_file">Import from a zip file</string>
     <string name="project_import_done">Imported %s. It is off: compile it and turn it on when you are ready.</string>
     <string name="project_import_failed">Couldn\'t import the project: %s</string>
+    <string name="project_import_exists_title">This project is already here</string>
+    <string name="project_import_exists_message">Import it as \'%s\'?</string>
     <string name="project_export_done">Exported %s.</string>
     <string name="project_export_failed">Couldn\'t export the project: %s</string>
     <string name="plugins_unavailable">Plugins aren\'t available in the Google Play version.</string>
