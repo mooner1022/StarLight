@@ -10,10 +10,6 @@ import dev.mooner.starlight.plugincore.Session.json
 import dev.mooner.starlight.plugincore.logger.internal.Logger
 import dev.mooner.starlight.plugincore.utils.MovableFolder
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import java.io.File
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -48,6 +44,9 @@ class ProjectLogger private constructor(
 
     private val listenerId: AtomicInteger = AtomicInteger(0)
     private val listeners: MutableMap<Int, ListenerCallback> = ConcurrentHashMap()
+
+    /** The write that waits to take the entries along, those logged until it does too; guarded by [_logs]. */
+    private var pendingFlush: Job? = null
 
     /**
      * The entries kept in the project's log, oldest first: about the latest 50, without debug entries.
@@ -322,25 +321,38 @@ class ProjectLogger private constructor(
                 if (_logs.size > LOGS_MAX_SIZE)
                     _logs.removeAt(0)
                 _logs += data
-                flush()
+                // An error may be the last thing the app gets to write.
+                flush(delayMillis = if (type.priority >= LogType.ERROR.priority) 0 else FLUSH_DELAY_MILLIS)
             }
         }
     }
 
-    private fun flush() {
-        try {
-            flowOf(json.encodeToString(logs))
-                .onEach { text -> folder.write { File(it, fileName).writeText(text) } }
-                .catch { it.printStackTrace() }
-                .launchIn(logFlushScope)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Logger.v("ProjectLogger", "Failed to flush project log: $e")
+    /** Writes the entries in [delayMillis], with a write that waits already unless this one is sooner. */
+    private fun flush(delayMillis: Long = 0) = synchronized(_logs) {
+        if (delayMillis > 0 && pendingFlush != null)
+            return
+        pendingFlush?.cancel()
+        pendingFlush = logFlushScope.launch {
+            delay(delayMillis)
+            val entries = synchronized(_logs) {
+                pendingFlush = null
+                _logs.toList()
+            }
+            try {
+                val text = json.encodeToString(entries)
+                folder.write { File(it, fileName).writeText(text) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Logger.v("ProjectLogger", "Failed to flush project log: $e")
+            }
         }
     }
 
     companion object {
         private const val LOGS_MAX_SIZE = 50
+
+        /** Long enough for the lines of one event to be written at once. */
+        private const val FLUSH_DELAY_MILLIS = 500L
 
         private val logFlushScope: CoroutineScope =
             CoroutineScope(Dispatchers.IO.limitedParallelism(1)) + SupervisorJob()
