@@ -167,6 +167,8 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
     private fun RecyclerView.setup(adapter: FastAdapter<ProjectListItem>) {
         //itemAnimator = FadeInUpAnimator()
         layoutManager = LinearLayoutManager(activity)
+        // FastAdapter tells of a new list by position: rows also found by ID would go missing where they were.
+        adapter.setHasStableIds(false)
         this.adapter = adapter
         // A row that changes only takes on another part of the card's shape: no cross-fade for that.
         (itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false

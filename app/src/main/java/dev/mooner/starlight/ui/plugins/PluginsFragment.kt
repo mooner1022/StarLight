@@ -139,6 +139,8 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
             }
 
             recyclerViewPluginList.layoutManager = LinearLayoutManager(requireContext())
+            // FastAdapter tells of a new list by position: rows also found by ID would go missing where they were.
+            fastAdapter.setHasStableIds(false)
             recyclerViewPluginList.adapter = fastAdapter
             // A row that changes only takes on another part of its card's shape: no cross-fade for that.
             (recyclerViewPluginList.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
