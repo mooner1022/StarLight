@@ -31,7 +31,8 @@ private typealias ListenerCallback = (log: LogData) -> Unit
  * - The app's Logs tab, at every level but verbose, which shows only while the developer setting **내부 로그 표시** is
  *   on.
  * - The project's own log, at every level but debug: [logs], its `logs.json`, the editor's log panel and
- *   `get_project_logs`. It keeps about the latest 50 entries, across restarts.
+ *   `get_project_logs`. It keeps about the latest 50 entries, across restarts, and of the errors the latest 20 however
+ *   much is logged after them.
  * - While the app is open, warnings, errors and critical entries also pop up as an alert.
  *
  * NeonJS's `console` writes to this log too, without a tag.
@@ -52,7 +53,8 @@ class ProjectLogger private constructor(
     private var pendingFlush: Job? = null
 
     /**
-     * The entries kept in the project's log, oldest first: about the latest 50, without debug entries.
+     * The entries kept in the project's log, oldest first: about the latest 50, without debug entries. The latest 20
+     * errors stay however much is logged after them.
      *
      * It is the live list StarLight adds to, so take a copy with `Array.from(Log.logs)` to work on, and use [clear]
      * rather than changing it. Entries written before the app restarted are included.
@@ -319,11 +321,10 @@ class ProjectLogger private constructor(
             listener(data)
         if (data.type != LogType.DEBUG) {
             synchronized(_logs) {
-                if (_logs.size > LOGS_MAX_SIZE)
-                    _logs.removeAt(0)
                 _logs += data
+                _logs.trim()
                 // An error may be the last thing the app gets to write.
-                flush(delayMillis = if (type.priority >= LogType.ERROR.priority) 0 else FLUSH_DELAY_MILLIS)
+                flush(delayMillis = if (type.isError) 0 else FLUSH_DELAY_MILLIS)
             }
         }
         // Told of last: who hears of an entry of the project finds it in the project's log.
@@ -352,7 +353,9 @@ class ProjectLogger private constructor(
     }
 
     companion object {
-        private const val LOGS_MAX_SIZE = 50
+        internal const val LOGS_MAX_SIZE = 50
+        /** The latest errors that stay in the log when it is full, so that a talkative project doesn't push them out. */
+        internal const val ERRORS_KEPT = 20
 
         /** Long enough for the lines of one event to be written at once. */
         private const val FLUSH_DELAY_MILLIS = 500L
@@ -386,7 +389,7 @@ class ProjectLogger private constructor(
             }
             val raw = file.readText()
             if (raw.isBlank()) return create(folder, projectId)
-            var logs: MutableList<LogData> = try {
+            val logs: MutableList<LogData> = try {
                 json.decodeFromString(raw) // No serializer for linked list
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -394,9 +397,20 @@ class ProjectLogger private constructor(
                 Logger.e(ProjectLogger::class.simpleName!!, "Failed to parse log file ${file.name}, removing file")
                 mutableListOf()
             }
-            if (logs.size > LOGS_MAX_SIZE)
-                logs = logs.drop(logs.size - LOGS_MAX_SIZE).toMutableList()
+            logs.trim()
             return ProjectLogger(logs.mapTo(LinkedList()) { it.loggedBy(projectId) }, folder, file.name, projectId)
         }
     }
+}
+
+private val LogType.isError: Boolean
+    get() = priority >= LogType.ERROR.priority
+
+/** Forgets the oldest entries of a log that is over its size, but for its latest errors. */
+internal fun MutableList<LogData>.trim(maxSize: Int = ProjectLogger.LOGS_MAX_SIZE, errorsKept: Int = ProjectLogger.ERRORS_KEPT) {
+    if (size <= maxSize)
+        return
+    val kept = filter { it.type.isError }.takeLast(errorsKept)
+    var excess = size - maxSize
+    removeAll { entry -> excess > 0 && kept.none { it === entry } && excess-- > 0 }
 }

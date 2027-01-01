@@ -76,7 +76,7 @@ strict mode. Pick it for new projects unless the user asks for Rhino.
   projects have neither.
 - Output goes to the project's log, which `get_project_logs` and `send_debug_message` show, except the debug level:
   `console.debug` and `Log.d` go only to the app's log, so use `console.log` for anything you need to read back.
-- The project's log keeps about its latest 50 entries.
+- The project's log keeps about its latest 50 entries, the latest 20 errors among them however much is logged after.
 - The `Log` API logs too, with a tag: `describe_api Log`.
 
 ## Java access
