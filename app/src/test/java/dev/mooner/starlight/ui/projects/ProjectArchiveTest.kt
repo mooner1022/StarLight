@@ -56,6 +56,16 @@ class ProjectArchiveTest {
     }
 
     @Test
+    fun anImportedProjectForgetsTheErrorThatTurnedItOff() {
+        val file = tmp.newFile("project.json")
+        file.writeText("""{"name": "bot", "isEnabled": false, "shutdown": {"error": "x is not defined", "millis": 1}}""")
+
+        ProjectArchive.turnOff(file)
+
+        assertEquals(setOf("name", "isEnabled"), Json.parseToJsonElement(file.readText()).jsonObject.keys)
+    }
+
+    @Test
     fun aCopyHasANameAndAnIdOfItsOwn() {
         val file = tmp.newFile("project.json")
         file.writeText("""{"id": "4cac5884", "name": "bot", "isEnabled": false, "mainScript": "bot.js"}""")

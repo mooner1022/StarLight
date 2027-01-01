@@ -22,7 +22,7 @@ class ProjectInfoCompatibilityTest {
 
     private val info = ProjectInfo(
         name = "bot", mainScript = "bot.js", languageId = "js_neon", isEnabled = true, isPinned = true,
-        icon = "chat", iconColor = "#F0803A",
+        icon = "chat", iconColor = "#F0803A", shutdown = Shutdown(error = "x is not defined (bot.js#3)", millis = 5L),
     )
 
     @Test
@@ -34,6 +34,7 @@ class ProjectInfoCompatibilityTest {
         assertEquals(ProjectInfo(id, 3, "bot", "bot.js", "js_neon", true, true, 5L, hashSetOf("a"), hashSetOf("p"), setOf("starlight")), made)
         assertNull(made.icon)
         assertNull(made.iconColor)
+        assertNull(made.shutdown)
     }
 
     @Test
@@ -76,7 +77,7 @@ class ProjectInfoCompatibilityTest {
     }
 
     @Test
-    fun `copy of earlier versions keeps the icon`() {
+    fun `copy of earlier versions keeps the icon and the shutdown`() {
         val copy = ProjectInfo::class.java.getMethod("copy", *earlier)
         val copied = copy.invoke(info, info.id, 1, "renamed", "renamed.js", "js_neon", false, false, 7L, hashSetOf("a"), hashSetOf("p"), null) as ProjectInfo
 
@@ -84,6 +85,7 @@ class ProjectInfoCompatibilityTest {
             createdMillis = 7L, allowedEventIds = hashSetOf("a"), packages = hashSetOf("p"), apiLevels = null), copied)
         assertEquals("chat", copied.icon)
         assertEquals("#F0803A", copied.iconColor)
+        assertEquals(info.shutdown, copied.shutdown)
     }
 
     @Test
@@ -108,8 +110,12 @@ class ProjectInfoCompatibilityTest {
         assertNull(before.icon)
         assertNull(before.iconColor)
 
+        assertNull(before.shutdown)
+
         val after = json.decodeFromString<ProjectInfo>(json.encodeToString(ProjectInfo.serializer(), info))
-        assertEquals(info, after)
+        assertEquals(info, after.copy(shutdown = info.shutdown))
+        assertEquals("x is not defined (bot.js#3)", after.shutdown?.error)
+        assertEquals(5L, after.shutdown?.millis)
         assertEquals("chat", after.icon)
         assertEquals("#F0803A", after.iconColor)
     }

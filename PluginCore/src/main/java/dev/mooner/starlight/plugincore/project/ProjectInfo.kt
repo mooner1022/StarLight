@@ -10,6 +10,20 @@ import kotlin.properties.Delegates.notNull
 typealias ProjectID = UUID
 
 /**
+ * The error that keeps a project from running: one that turned it off as it ran, as its setting for errors says, or one
+ * that keeps it from being compiled. The errors before it are in the project's log.
+ *
+ * @since 1.3.0
+ */
+@Serializable
+class Shutdown(
+    /** What went wrong and where, as the project's log has it. */
+    val error  : String,
+    /** When it did, in milliseconds since 1970-01-01 UTC. */
+    val millis : Long = System.currentTimeMillis(),
+)
+
+/**
  * A project's info, as its `project.json` holds it: `project.info`.
  *
  * Change a project through the app or StarLight AI's tools: assigning to these doesn't save, and doesn't change how the
@@ -79,8 +93,15 @@ data class ProjectInfo (
      * @since 1.3.0
      */
     var iconColor       : String? = null,
+    /**
+     * The error that keeps the project from running, until it compiles again; `null` when the project runs or the user
+     * turned it off.
+     *
+     * @since 1.3.0
+     */
+    var shutdown        : Shutdown? = null,
 ) {
-    // What follows is the class as PluginCore 1.2.0 and earlier compiled it, before `icon` and `iconColor`: the
+    // What follows is the class as PluginCore 1.2.0 and earlier compiled it, before `icon`, `iconColor` and `shutdown`: the
     // constructor, the one Kotlin calls when arguments are left to their defaults, and `copy` with its own. A plugin
     // built against those versions calls them by these signatures, which the constructor above no longer has. They
     // are hidden from source: code compiled now gets the constructor above.
@@ -92,7 +113,7 @@ data class ProjectInfo (
         isPinned: Boolean, createdMillis: Long, allowedEventIds: MutableSet<String>, packages: MutableSet<String>,
         apiLevels: Set<String>?,
     ) : this(id, version, name, mainScript, languageId, isEnabled, isPinned, createdMillis, allowedEventIds, packages,
-        apiLevels, null, null)
+        apiLevels, null, null, null)
 
     /**
      * A bit of [mask] is set for each argument left to its default, the first argument's lowest.
@@ -119,7 +140,7 @@ data class ProjectInfo (
     )
 
     /**
-     * The copy keeps the icon and its color.
+     * The copy keeps the icon, its color and the shutdown.
      * @suppress
      */
     @Deprecated("For plugins built against PluginCore 1.2.0 or earlier.", level = DeprecationLevel.HIDDEN)
@@ -129,7 +150,7 @@ data class ProjectInfo (
         apiLevels: Set<String>?,
     ): ProjectInfo =
         copy(id, version, name, mainScript, languageId, isEnabled, isPinned, createdMillis, allowedEventIds, packages,
-            apiLevels, icon, iconColor)
+            apiLevels, icon, iconColor, shutdown)
 
     /** @suppress */
     companion object {

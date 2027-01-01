@@ -190,6 +190,8 @@ class ProjectImpl private constructor(
             if (scope != null)
                 tellErrorListener(e, scope)
             if (shutdownOnError) {
+                if (info.isEnabled)
+                    info.shutdown = Shutdown(what)
                 destroy(requestUpdate = true)
                 EventHandler.fireEventWithScope(Events.Project.TurnOff(project = this, error = e, isStarting = false))
             }
@@ -294,6 +296,10 @@ class ProjectImpl private constructor(
                     runCatching { lang.destroy(scope) }
                         .onFailure { logger.w(tag, "Failed to destroy the previous scope: $it") }
                 }
+                if (info.shutdown != null) {
+                    info.shutdown = null
+                    saveInfo()
+                }
                 EventHandler.fireEvent(Events.Project.Compile(project = this@ProjectImpl))
                 // A project that is on runs from here; observers hear of it as they do when it is switched on.
                 lifecycleRegistry.setCurrentState(
@@ -306,6 +312,11 @@ class ProjectImpl private constructor(
                     unloadAfterFailedCompile()
                 else
                     lifecycleRegistry.setCurrentState(orgLifecycleState)
+                // This is what keeps the project from running now, unless it still runs or the user has it off.
+                if (!isCompiled && (info.isEnabled || info.shutdown != null)) {
+                    info.shutdown = Shutdown(what)
+                    saveInfo()
+                }
                 throw e
             } finally {
                 compilePermit.release()

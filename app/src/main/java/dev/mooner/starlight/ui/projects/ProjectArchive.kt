@@ -31,6 +31,7 @@ internal object ProjectArchive {
 
     private const val INFO_FILE_NAME = "project.json"
     private const val KEY_ENABLED = "isEnabled"
+    private const val KEY_SHUTDOWN = "shutdown"
     private const val KEY_NAME = "name"
     private const val KEY_ID = "id"
     private val SKIPPED_FILES = setOf("logs.json")
@@ -117,18 +118,18 @@ internal object ProjectArchive {
         (sequenceOf(name) + generateSequence(2, Int::inc).map { "$name-$it" })
             .first { projectManager.getProjectByName(it, ignoreCase = true) == null && !isProjectFolderTaken(it) }
 
-    /** Sets the project in [infoFile] to off. */
+    /** Sets the project in [infoFile] to off, and not because of an error it had where it was exported. */
     internal fun turnOff(infoFile: File) =
-        editInfo(infoFile, KEY_ENABLED to JsonPrimitive(false))
+        editInfo(infoFile, KEY_ENABLED to JsonPrimitive(false), KEY_SHUTDOWN to null)
 
     /** Makes the project in [infoFile] another one than the one it was exported from, named [name]. */
     internal fun makeCopy(infoFile: File, name: String) =
         editInfo(infoFile, KEY_NAME to JsonPrimitive(name), KEY_ID to JsonPrimitive(UUID.randomUUID().toString()))
 
-    /** Changes only the keys of [changes]: the rest of the file stays as it was exported. */
-    private fun editInfo(infoFile: File, vararg changes: Pair<String, JsonPrimitive>) {
+    /** Changes only the keys of [changes], taking out those set to `null`: the rest stays as it was exported. */
+    private fun editInfo(infoFile: File, vararg changes: Pair<String, JsonPrimitive?>) {
         val info = Json.parseToJsonElement(infoFile.readText()).jsonObject
-        val edited = JsonObject(info + changes)
+        val edited = JsonObject((info + changes).mapNotNull { (key, value) -> value?.let { key to it } }.toMap())
         if (edited != info)
             infoFile.writeText(edited.toString())
     }
