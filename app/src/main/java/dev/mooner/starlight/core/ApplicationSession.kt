@@ -47,8 +47,8 @@ import dev.mooner.starlight.plugincore.utils.getStarLightDirectory
 import dev.mooner.starlight.plugincore.version.Version
 import dev.mooner.starlight.stats.LogStats
 import dev.mooner.starlight.stats.MessageStats
+import dev.mooner.starlight.stats.ResourceStats
 import dev.mooner.starlight.stats.ScriptWidgetEntries
-import dev.mooner.starlight.ui.agent.AgentWidget
 import dev.mooner.starlight.ui.debugroom.DebugRoomFragment
 import dev.mooner.starlight.ui.widget.*
 import dev.mooner.starlight.utils.callPlugin
@@ -90,6 +90,7 @@ object ApplicationSession {
         CrashGuard.startBegan()
         LogStats.start()
         MessageStats.start()
+        ResourceStats.start()
         ScriptWidgetEntries.start()
         //ConfigDSL.registerAdapterImpl(::ParentConfigAdapterImpl)
 
@@ -162,14 +163,7 @@ object ApplicationSession {
 
         Session.widgetManager.apply {
             //val name = "기본 위젯"
-            addWidget(pContext, StatusWidget)
-            addWidget(pContext, UptimeWidget)
-            addWidget(pContext, LogsWidget)
-            addWidget(pContext, ErrorMonitorWidget)
-            addWidget(pContext, JobsWidget)
-            addWidget(pContext, MessageActivityWidget)
-            addWidget(pContext, ScriptWidget)
-            addWidget(pContext, AgentWidget)
+            WidgetGroup.entries.flatMap(WidgetGroup::widgets).forEach { addWidget(pContext, it) }
             if (GlobalConfig.category("dev").getBoolean("dev_mode", false)) {
                 addWidget(pContext, DummyWidgetSlim::class.java)
                 addWidget(pContext, LogGenWidget::class.java)

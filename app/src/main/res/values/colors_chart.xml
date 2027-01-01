@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The charts of the home widgets. One thing is told in gold and the rest in grey; only the stacked chart gives three
+     projects a color each, picked to be told apart with a color vision deficiency as well. -->
+<resources>
+    <color name="chart_accent">@color/sl_gold_primary</color>
+    <color name="chart_rest">@color/sl_fill_3</color>
+    <color name="chart_line">@color/sl_text_gold</color>
+    <color name="chart_line_rest">#A3A5A4</color>
+
+    <!-- A row's filled part, which the row's own text is written over. -->
+    <color name="chart_fill_accent">@color/sl_gold_primary</color>
+
+    <color name="chart_series_1">#B8842F</color>
+    <color name="chart_series_2">#2F78B5</color>
+    <color name="chart_series_3">#A8457F</color>
+
+    <color name="chart_heat_0">@color/sl_fill_1</color>
+    <color name="chart_heat_1">#EBDCC9</color>
+    <color name="chart_heat_2">#DFC199</color>
+    <color name="chart_heat_3">#C6A476</color>
+    <color name="chart_heat_4">#855F2A</color>
+</resources>

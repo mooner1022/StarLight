@@ -14,6 +14,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.FontRes
 import androidx.annotation.StringRes
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import dev.mooner.starlight.R
@@ -25,6 +26,10 @@ import dev.mooner.configdsl.R as SlR
 
 internal val WidgetScope.isCompact: Boolean
     get() = span.y < 2
+
+/** Whether the widget is half as wide as a phone, which leaves its title and summary a word each. */
+internal val WidgetScope.isNarrow: Boolean
+    get() = span.x < 4
 
 /** The faces a widget's text is set in: Wanted Sans for words, Maple Mono for figures. */
 internal enum class Face(@FontRes val font: Int) {
@@ -57,10 +62,12 @@ internal fun WidgetScope.panel(@DrawableRes icon: Int, @StringRes title: Int): W
 internal fun WidgetPanelBinding.setSummary(text: String, tone: Tone, pill: Boolean = tone.pill != null) {
     val context = root.context
     val surface = if (pill) tone.pill else null
+    summaryView?.let(panelHeader::removeView)
     panelSummary.apply {
         this.text = text
         isVisible = text.isNotEmpty()
         setTextColor(context.getColorCompat(tone.ink))
+        setCompoundDrawablesRelative(null, null, null, null)
         if (surface != null) {
             setBackgroundResource(surface)
             setPadding(context.dp(8), context.dp(3), context.dp(8), context.dp(3))
@@ -75,9 +82,40 @@ internal fun WidgetPanelBinding.setSummary(text: String, tone: Tone, pill: Boole
     }
 }
 
-/** Fills the panel with [views], a gap apart along the panel's direction. */
+/** Sets what the header's end tells about the thing drawn in [color]: [text], led by a dot of it. */
+internal fun WidgetPanelBinding.setLegend(text: String, @ColorRes color: Int) {
+    setSummary(text, Tone.NEUTRAL)
+    panelSummary.setLegendDot(color)
+}
+
+/** Puts [view] at the header's end in place of the summary, as a chart that takes [weight] times the title's width does. */
+internal fun WidgetPanelBinding.setSummaryView(view: View, weight: Float = SUMMARY_VIEW_WEIGHT, height: Int = SUMMARY_VIEW_HEIGHT) {
+    panelSummary.isVisible = false
+    if (view === summaryView)
+        return
+    val context = root.context
+    summaryView?.let(panelHeader::removeView)
+    panelHeader.addView(view, LinearLayout.LayoutParams(0, context.dp(height), weight).apply {
+        if (panelTitle.isVisible)
+            marginStart = context.dp(8)
+    })
+}
+
+/** What [setSummaryView] put in place of the summary. */
+private val WidgetPanelBinding.summaryView: View?
+    get() = panelHeader.getChildAt(panelHeader.indexOfChild(panelSummary) + 1)
+
+internal fun TextView.setLegendDot(@ColorRes color: Int) {
+    setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.bg_home_dot, 0, 0, 0)
+    compoundDrawablePadding = context.dp(5)
+    compoundDrawableTintList = ColorStateList.valueOf(context.getColorCompat(color))
+}
+
+/** Fills the panel with [views], a gap apart along the panel's direction. Each that it shows already stays as it is. */
 internal fun WidgetPanelBinding.setContent(views: List<View>) {
-    panelContent.removeAllViews()
+    panelContent.children.toList()
+        .filterNot(views::contains)
+        .forEach(panelContent::removeView)
     val horizontal = panelContent.orientation == LinearLayout.HORIZONTAL
     val gap = root.context.dp(if (horizontal) TILE_GAP else CONTENT_GAP)
     views.forEachIndexed { index, view ->
@@ -85,7 +123,10 @@ internal fun WidgetPanelBinding.setContent(views: List<View>) {
             (view.layoutParams as? LinearLayout.LayoutParams)?.apply {
                 if (horizontal) marginStart = gap else topMargin = gap
             }
-        panelContent.addView(view)
+        if (panelContent.getChildAt(index) !== view) {
+            panelContent.removeView(view)
+            panelContent.addView(view, index)
+        }
     }
 }
 
@@ -114,11 +155,8 @@ internal fun WidgetScope.createPill(text: String, tone: Tone, dot: Boolean = tru
         gravity = Gravity.CENTER_VERTICAL
         tone.pill?.let { setBackgroundResource(it) }
         setPadding(context.dp(8), context.dp(3), context.dp(8), context.dp(3))
-        if (dot) {
-            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.bg_home_dot, 0, 0, 0)
-            compoundDrawablePadding = context.dp(5)
-            compoundDrawableTintList = ColorStateList.valueOf(context.getColorCompat(tone.ink))
-        }
+        if (dot)
+            setLegendDot(tone.ink)
     }
 
 /**
@@ -132,6 +170,7 @@ internal fun WidgetScope.createRow(
     @DrawableRes icon: Int? = null,
     @ColorRes iconTint: Int = SlR.color.sl_text_2,
     @ColorRes titleColor: Int = SlR.color.sl_text_2,
+    @ColorRes valueColor: Int = tone.ink,
     fill: Boolean = true,
     pill: Boolean = false,
     mono: Boolean = false,
@@ -155,8 +194,8 @@ internal fun WidgetScope.createRow(
         })
         val valueView = when {
             pill && tone.pill != null -> createPill(value, tone)
-            mono -> createText(value, MONO_TEXT_SP, tone.ink, Face.MONO)
-            else -> createText(value, BODY_TEXT_SP, tone.ink, Face.MEDIUM)
+            mono -> createText(value, MONO_TEXT_SP, valueColor, Face.MONO)
+            else -> createText(value, BODY_TEXT_SP, valueColor, Face.MEDIUM)
         }
         addView(valueView.apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -191,6 +230,22 @@ internal fun WidgetScope.createMessage(text: String): TextView =
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
     }
 
+/** What the two ends of a chart stand for, written under it; it begins [indent] px in, as the chart's own plot does. */
+internal fun WidgetScope.createAxis(start: String, end: String, indent: Int = 0): LinearLayout =
+    LinearLayout(context).apply {
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        setPadding(indent, 0, 0, 0)
+        addView(createText(start, LABEL_TEXT_SP, SlR.color.sl_text_3).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        addView(createText(end, LABEL_TEXT_SP, SlR.color.sl_text_3))
+    }
+
+/** Has the chart take what height the panel has left. */
+internal fun <T : View> T.filling(): T = apply {
+    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+}
+
 /** Makes the view tap to [action] with a ripple of its own, or plain again when [action] is null. */
 internal fun View.setClickAction(action: ((View) -> Unit)?) {
     if (action == null) {
@@ -217,14 +272,26 @@ internal fun View.setTileClickAction(action: ((View) -> Unit)?) {
     setOnClickListener(action)
 }
 
-internal fun WidgetScope.rowCapacity(rowHeight: Int = ROW_HEIGHT): Int {
-    val resources = context.resources
-    val cellHeight = resources.getDimensionPixelSize(R.dimen.widget_cell_height)
-    val gap = resources.getDimensionPixelSize(R.dimen.widget_spacing)
-    val contentHeight = span.y * cellHeight + (span.y - 1) * gap - context.dp(PANEL_CHROME)
+/** How many rows of [rowHeight] dp the panel has room for, beside [reserved] dp for what else it shows. */
+internal fun WidgetScope.rowCapacity(rowHeight: Int = ROW_HEIGHT, reserved: Int = 0): Int {
     val rowGap = context.dp(CONTENT_GAP)
-    return ((contentHeight + rowGap) / (context.dp(rowHeight) + rowGap)).coerceAtLeast(1)
+    return ((contentHeight - context.dp(reserved) + rowGap) / (context.dp(rowHeight) + rowGap)).coerceAtLeast(1)
 }
+
+/** Has a chart of [rows] rows take the height the panel has beside [reserved] dp, as long as no row gets above [maxRowHeight] dp. */
+internal fun WidgetScope.fitRows(chart: View, rows: Int, maxRowHeight: Int, reserved: Int) {
+    val height = rows * context.dp(maxRowHeight) + (rows - 1) * context.dp(CONTENT_GAP)
+    chart.layoutParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, minOf(height, contentHeight - context.dp(reserved)))
+}
+
+private val WidgetScope.contentHeight: Int
+    get() {
+        val resources = context.resources
+        val cellHeight = resources.getDimensionPixelSize(R.dimen.widget_cell_height)
+        val gap = resources.getDimensionPixelSize(R.dimen.widget_spacing)
+        return span.y * cellHeight + (span.y - 1) * gap - context.dp(PANEL_CHROME)
+    }
 
 internal fun Context.dp(value: Int): Int =
     (value * resources.displayMetrics.density).roundToInt()
@@ -234,6 +301,8 @@ private fun TextView.applyFace(face: Face) {
     fontFeatureSettings = if (face == Face.MONO) "tnum" else null
 }
 
+private const val SUMMARY_VIEW_HEIGHT = 32
+private const val SUMMARY_VIEW_WEIGHT = 1.5f
 private const val ROW_HEIGHT = 28
 private const val ROW_PAD = 10
 private const val CONTENT_GAP = 4

@@ -264,6 +264,8 @@
     <string name="home_empty_title">No widgets yet</string>
     <string name="home_empty_description">Add widgets to check your bot at a glance.</string>
     <string name="home_add_widget">Add widget</string>
+    <string name="home_widgets_basic">Basics</string>
+    <string name="home_widgets_usage">Resource usage</string>
     <string name="widget_load_failed">Couldn\'t load this widget</string>
     <string name="widget_uptime">Uptime</string>
     <string name="widget_logs">Logs</string>
@@ -271,6 +273,17 @@
     <string name="widget_logs_empty">No logs yet!</string>
     <string name="widget_status">Bot status</string>
     <string name="widget_messages">Messages</string>
+    <string name="widget_cpu">CPU</string>
+    <string name="widget_cpu_ranking">CPU ranking</string>
+    <string name="widget_cpu_share">CPU share</string>
+    <string name="widget_cpu_usage">CPU usage</string>
+    <string name="widget_cpu_stacked">Stacked CPU</string>
+    <string name="widget_cpu_by_time">CPU by time</string>
+    <string name="widget_cpu_by_project">CPU by project</string>
+    <string name="widget_runs">Recent runs</string>
+    <string name="widget_memory">App memory</string>
+    <string name="widget_memory_short">Memory</string>
+    <string name="widget_load">App load</string>
     <string name="widget_errors">Errors</string>
     <string name="widget_jobs">Running jobs</string>
     <string name="widget_script">Script</string>
