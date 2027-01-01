@@ -117,7 +117,11 @@ class StarFieldView @JvmOverloads constructor(
 
     private val animator = TimeAnimator().apply {
         setTimeListener { _, total, _ ->
-            time = total / 1000f
+            val now = total / 1000f
+            // The twinkle is slow, so a few frames a second are enough to carry it; a shooting star takes them all.
+            if (shooting == null && now - time < FRAME_INTERVAL)
+                return@setTimeListener
+            time = now
             if (shooting == null && time >= nextShootingAt && width > 0)
                 shooting = ShootingStar(
                     startX = width * Random.nextFloat() * 0.6f + width * 0.35f,
@@ -213,7 +217,7 @@ class StarFieldView @JvmOverloads constructor(
         // Still while nobody sees it: hidden by day, or under another screen.
         if (!isVisible) {
             animator.cancel()
-        } else if (!animator.isStarted) {
+        } else if (!animator.isStarted && ValueAnimator.areAnimatorsEnabled()) {
             // The animator counts from zero again each time it starts, so what is timed against it starts over.
             time = 0f
             shooting = null
@@ -226,6 +230,11 @@ class StarFieldView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         animator.cancel()
         super.onDetachedFromWindow()
+    }
+
+    private companion object {
+        /** In seconds. */
+        const val FRAME_INTERVAL = 0.066f
     }
 }
 
