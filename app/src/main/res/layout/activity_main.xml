@@ -103,6 +103,16 @@
             android:background="@drawable/bg_shell_bar"
             app:shellMenu="@menu/activity_main_drawer" />
 
+        <!-- Holds the bar of the open page while that stands in for the one above. -->
+        <FrameLayout
+            android:id="@+id/pageBarSlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="@dimen/shell_bar_margin_horizontal"
+            android:layout_marginEnd="@dimen/shell_bar_margin_horizontal"
+            android:layout_marginBottom="@dimen/shell_bar_margin_bottom" />
+
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

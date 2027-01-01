@@ -16,12 +16,13 @@ import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.transition.TransitionManager
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.button
+import dev.mooner.peekalert.PeekAlert
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentHomeBinding
+import dev.mooner.starlight.databinding.ViewHomeEditBarBinding
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.logger.LoggerFactory
 import dev.mooner.starlight.plugincore.translation.Locale
@@ -35,9 +36,11 @@ import dev.mooner.starlight.plugincore.widget.WidgetPlacement
 import dev.mooner.starlight.plugincore.widget.WidgetSpan
 import dev.mooner.starlight.ui.common.Sheet
 import dev.mooner.starlight.ui.common.showSheet
+import dev.mooner.starlight.ui.main.PageBarHost
 import dev.mooner.starlight.utils.LAYOUT_TABLET
 import dev.mooner.starlight.utils.callPlugin
 import dev.mooner.starlight.utils.configStruct
+import dev.mooner.starlight.utils.createSimplePeek
 import dev.mooner.starlight.utils.getColorCompat
 import dev.mooner.starlight.utils.isDevMode
 import dev.mooner.starlight.utils.layoutMode
@@ -53,6 +56,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+    private lateinit var editBar: ViewHomeEditBarBinding
 
     private val widgets: MutableMap<View, HomeWidget> = hashMapOf()
     private val hiddenPlacements: MutableList<WidgetPlacement> = arrayListOf()
@@ -78,6 +82,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        editBar = ViewHomeEditBarBinding.inflate(inflater)
 
         binding.widgetGrid.apply {
             columns = if (requireContext().layoutMode == LAYOUT_TABLET) TABLET_COLUMNS else DEFAULT_COLUMNS
@@ -85,11 +90,13 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
             gap = resources.getDimensionPixelSize(R.dimen.widget_spacing)
             listener = this@HomeFragment
         }
-        binding.apply {
+        editBar.apply {
             buttonEditAdd.setOnClickListener { showAddWidgetSheet() }
-            buttonEditRemove.setOnClickListener { widgetGrid.selected?.let(::removeWidget) }
-            buttonEditSettings.setOnClickListener { widgetGrid.selected?.let(::showWidgetSettings) }
+            buttonEditRemove.setOnClickListener { binding.widgetGrid.selected?.let(::removeWidget) }
+            buttonEditSettings.setOnClickListener { binding.widgetGrid.selected?.let(::showWidgetSettings) }
             buttonEditDone.setOnClickListener { exitEditMode() }
+        }
+        binding.apply {
             buttonEmptyAdd.setOnClickListener {
                 enterEditMode()
                 showAddWidgetSheet()
@@ -129,6 +136,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         definition: WidgetDefinition,
         span: WidgetSpan?,
         settings: Map<String, JsonElement> = emptyMap(),
+        index: Int = binding.widgetGrid.widgets.size,
     ): View {
         val grid = binding.widgetGrid
         val card = layoutInflater.inflate(R.layout.card_widget_grid, grid, false)
@@ -139,7 +147,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         val controller = callPlugin({ failure = it }) { definition.newController() }
         val widget = HomeWidget(instanceId, definition, card, container, controller, settings)
         widgets[card] = widget
-        grid.addWidget(card, definition.spanSpec, span, definition.isAutoHeight)
+        grid.addWidget(card, definition.spanSpec, span, definition.isAutoHeight, index)
 
         if (controller == null) {
             showWidgetFailure(widget, failure ?: IllegalStateException("The widget has no controller"))
@@ -155,11 +163,34 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
 
     private fun removeWidget(card: View) {
         val widget = widgets.remove(card) ?: return
+        val grid = binding.widgetGrid
+        val index = grid.widgets.indexOf(card)
+        val span = grid.spanOf(card)
         widget.controller?.destroy()
-        binding.widgetGrid.removeWidget(card)
+        grid.removeWidget(card)
         updateEmptyState()
         saveLayout()
+        offerUndo(widget, span, index)
     }
+
+    /** Offers for a while to put [widget] back where it was: what removes it is right under the thumb. */
+    private fun offerUndo(widget: HomeWidget, span: WidgetSpan?, index: Int) =
+        createSimplePeek(text = getString(R.string.home_edit_removed, widget.definition.name)) {
+            position = PeekAlert.Position.Bottom
+            // Over the edit bar, which stays in reach. The alert takes its margin in dp.
+            val clearance = resources.getDimension(R.dimen.shell_bar_clearance) / resources.displayMetrics.density
+            margin = null to clearance.toInt()
+            autoHideMillis = UNDO_MILLIS
+            action(getString(R.string.home_edit_undo)) {
+                setOnActionListener {
+                    hide()
+                    if (_binding == null)
+                        return@setOnActionListener
+                    val card = addWidget(widget.instanceId, widget.definition, span, widget.settings, index)
+                    onWidgetAdded(card)
+                }
+            }
+        }.peek()
 
     private fun onWidgetError(widget: HomeWidget, throwable: Throwable) {
         if (_binding == null || widgets[widget.card] !== widget)
@@ -196,7 +227,12 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
     private fun updateEmptyState() {
         val isEmpty = widgets.isEmpty()
         binding.emptyState.isVisible = isEmpty
-        binding.textEditHint.isVisible = !isEmpty && !binding.widgetGrid.isEditing
+        // Keeps its room while the widgets are edited, so that nothing moves under the finger that holds one.
+        binding.textEditHint.visibility = when {
+            isEmpty                      -> View.GONE
+            binding.widgetGrid.isEditing -> View.INVISIBLE
+            else                         -> View.VISIBLE
+        }
     }
 
     private fun enterEditMode() {
@@ -214,8 +250,7 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
     private fun onEditModeChanged() {
         val isEditing = binding.widgetGrid.isEditing
         exitEditCallback.isEnabled = isEditing
-        TransitionManager.beginDelayedTransition(binding.root as ViewGroup)
-        binding.editBar.isVisible = isEditing
+        (requireActivity() as PageBarHost).pageBar = editBar.root.takeIf { isEditing }
         updateEmptyState()
     }
 
@@ -290,8 +325,12 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
     private fun onWidgetPicked(definition: WidgetDefinition) {
         if (_binding == null)
             return
-        val card = addWidget(WidgetLayout.newInstanceId(), definition, span = null)
-        binding.widgetGrid.select(card)
+        onWidgetAdded(addWidget(WidgetLayout.newInstanceId(), definition, span = null))
+    }
+
+    private fun onWidgetAdded(card: View) {
+        if (binding.widgetGrid.isEditing)
+            binding.widgetGrid.select(card)
         updateEmptyState()
         saveLayout()
         card.post {
@@ -303,8 +342,8 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
         onEditModeChanged()
 
     override fun onSelectionChanged(view: View?) {
-        binding.buttonEditRemove.isVisible = view != null
-        binding.buttonEditSettings.isVisible = view?.let(widgets::get)?.definition?.hasSettings == true
+        editBar.buttonEditRemove.isVisible = view != null
+        editBar.buttonEditSettings.isVisible = view?.let(widgets::get)?.definition?.hasSettings == true
     }
 
     override fun onSpanChanged(view: View, span: WidgetSpan) {
@@ -339,5 +378,6 @@ class HomeFragment : Fragment(), WidgetGridLayout.Listener {
     private companion object {
         const val DEFAULT_COLUMNS = 4
         const val TABLET_COLUMNS = 8
+        const val UNDO_MILLIS = 5000L
     }
 }

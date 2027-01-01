@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -17,11 +18,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withStarted
+import androidx.transition.Fade
+import androidx.transition.TransitionManager
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.appbar.AppBarLayout
 import dev.mooner.starlight.databinding.ActivityMainBinding
@@ -43,9 +47,12 @@ import dev.mooner.starlight.ui.settings.update.UpdateCheckResult
 import dev.mooner.starlight.ui.settings.update.checkForUpdate
 import dev.mooner.starlight.ui.settings.update.isAutoUpdateCheckEnabled
 import dev.mooner.starlight.ui.logs.LogsFragment
+import dev.mooner.starlight.ui.main.BottomNavBar
 import dev.mooner.starlight.ui.main.ContentColumn
 import dev.mooner.starlight.ui.main.MainNavigation
+import dev.mooner.starlight.ui.main.NavMotion
 import dev.mooner.starlight.ui.main.NavRailView
+import dev.mooner.starlight.ui.main.PageBarHost
 import dev.mooner.starlight.ui.main.TabContentTransition
 import dev.mooner.starlight.utils.extendBehindStatusBar
 import dev.mooner.starlight.utils.restartIfNotReady
@@ -56,7 +63,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import dev.mooner.configdsl.R as SlR
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), PageBarHost {
 
     lateinit var binding: ActivityMainBinding
     private lateinit var updater: AppUpdater
@@ -67,6 +74,29 @@ class MainActivity : AppCompatActivity() {
 
     // Whether the user has folded the rail open or shut. Until they do it follows the width of the window.
     private var railExpanded: Boolean? = null
+
+    override var pageBar: View? = null
+        set(bar) {
+            if (field === bar)
+                return
+            val slot = binding.pageBarSlot
+            TransitionManager.beginDelayedTransition(slot.parent as ViewGroup, Fade().apply {
+                listOfNotNull(field, bar, binding.bottomMenu).forEach(::addTarget)
+                duration = resources.getInteger(R.integer.shell_dur_label_fade).toLong()
+                interpolator = NavMotion.easeOut
+            })
+            field?.let(slot::removeView)
+            bar?.let { slot.addView(it, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
+            field = bar
+
+            // The page already ends above the bar with the tabs. Beside the rail it makes room only for the bar it has.
+            if (navigation is BottomNavBar)
+                binding.bottomMenu.isVisible = bar == null
+            else
+                binding.viewPager.updatePadding(
+                    bottom = if (bar == null) 0 else resources.getDimensionPixelSize(R.dimen.shell_bar_clearance)
+                )
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Brought back before the runtime started: start over without restoring the tabs, which need it.
@@ -309,8 +339,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Starts the title where the page's content does. On a window wide enough for the content to keep to a column,
-     * the column is centered, and the title would otherwise be left far from it.
+     * Starts the title where the page's content does, and keeps the page's bar as wide. On a window wide enough for
+     * the content to keep to a column, the column is centered, and the two would otherwise be left far from it.
      */
     private fun alignHeaderToContent() {
         if (!::contentColumn.isInitialized)
@@ -319,6 +349,7 @@ class MainActivity : AppCompatActivity() {
         val shift = if (binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL) -inset else inset
         binding.titleText.translationX = shift
         binding.statusText.translationX = shift
+        binding.pageBarSlot.updatePadding(left = inset.toInt(), right = inset.toInt())
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -96,6 +96,17 @@
             android:overScrollMode="never"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
+        <!-- Holds the bar of the open page while it has one. The tabs are at the side here, so the bar floats over the
+             page alone and lines up with the page's content. -->
+        <FrameLayout
+            android:id="@+id/pageBarSlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="@dimen/card_margin_horizontal"
+            android:layout_marginEnd="@dimen/card_margin_horizontal"
+            android:layout_marginBottom="@dimen/shell_bar_margin_bottom"/>
+
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <!-- Holds the rail and is kept below the status bar. It is as wide as the rail is, so the page takes the rest. -->
