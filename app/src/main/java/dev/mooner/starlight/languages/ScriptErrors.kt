@@ -18,11 +18,14 @@ internal object ScriptErrors {
         Triple("lineNumber", "columnNumber", "sourceName"),
     )
 
+    // Both look from the start of a word alone: from every letter of it, a long text without a space, such as Base64 that
+    // a script logs, would take minutes.
+
     /** `file:line:column` as [describe] writes it, or `name#line` as Rhino does. */
-    private val PLACE = Regex("([^\\s():#\"'<>]+)[:#](\\d+)(?::(\\d+))?")
+    private val PLACE = Regex("(?<![^\\s():#\"'<>])([^\\s():#\"'<>]++)[:#](\\d+)(?::(\\d+))?")
 
     /** The class of an engine's exception with its package, as `toString` puts it before the message. */
-    private val EXCEPTION = Regex("(?:[a-z_]\\w*\\.)+[A-Z][\\w$]*: ")
+    private val EXCEPTION = Regex("\\b(?:[a-z_]\\w*+\\.)+[A-Z][\\w$]*: ")
 
     /** The place at the end of a line, in parentheses. */
     private val TRAILING_PLACE = Regex(" \\([^\\s()]+[:#]\\d+(?::\\d+)?\\)$")

@@ -38,6 +38,14 @@ class ScriptErrorsTest {
         assertNull(locate("Error: refused (example.com:443), gone.js:2:1, ../other/main.js:9"))
     }
 
+    @Test(timeout = 5_000)
+    fun `a long text without a space is looked through at once`() {
+        val data = "a1".repeat(200_000)
+        assertNull(locate(data))
+        assertPlace("main.js", 7, null, "$data (main.js:7)")
+        assertEquals(data, ScriptErrors.headline(data))
+    }
+
     @Test
     fun `the headline is the error without the engine around it`() {
         assertEquals(
