@@ -261,7 +261,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         }
 
         val code = readCode(fileName) ?: return let {
-            Toast.makeText(this, "Unable to locate main script file '${fileName}'", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.editor_no_main_script, fileName), Toast.LENGTH_LONG).show()
             finish()
         }
 

@@ -47,8 +47,8 @@ class ForegroundTask: Service() {
                 PendingIntent.getActivity(this, 0, notificationIntent, 0 or PendingIntent.FLAG_IMMUTABLE)
             }
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("StarLight 실행중")
-            .setSubText("당신만을 위한 봇들을 관리중이에요 :)")
+            .setContentTitle(getString(R.string.service_title))
+            .setSubText(getString(R.string.service_text))
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(this, R.color.main_bright))
             .setContentIntent(pendingIntent)
@@ -90,7 +90,7 @@ class ForegroundTask: Service() {
     private fun createNotificationChannel() {
         val notificationChannel = NotificationChannel(
             CHANNEL_ID,
-            "포그라운드 채널",
+            getString(R.string.service_channel),
             NotificationManager.IMPORTANCE_DEFAULT
         )
         //notificationChannel.enableLights(false)

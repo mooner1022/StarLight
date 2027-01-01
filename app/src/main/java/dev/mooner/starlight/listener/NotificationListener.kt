@@ -54,6 +54,7 @@ import dev.mooner.starlight.plugincore.project.fireEvent
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.debugTranslated
+import dev.mooner.starlight.plugincore.utils.errorTranslated
 import dev.mooner.starlight.plugincore.utils.getStarLightDirectory
 import dev.mooner.starlight.plugincore.version.Version
 import dev.mooner.starlight.ui.settings.notifications.NotificationRulesActivity
@@ -591,7 +592,10 @@ class NotificationListener: NotificationListenerService() {
                     ?: arrayListOf()
             } catch (e: Exception) {
                 e.printStackTrace()
-                LOG.error { "패키지 규칙을 해석하는 데 실패했어요." }
+                LOG.errorTranslated {
+                    Locale.ENGLISH { "Failed to parse the package rules." }
+                    Locale.KOREAN  { "패키지 규칙을 해석하는 데 실패했어요." }
+                }
             }
 
             LOG.verbose { "notificationRules= $rules" }

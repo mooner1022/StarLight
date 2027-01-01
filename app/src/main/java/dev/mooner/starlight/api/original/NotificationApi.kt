@@ -147,7 +147,7 @@ class NotificationApi: Api<NotificationApi.Notification>() {
             val context = GlobalApplication.requireContext()
             context.createNotificationChannel(
                 channelId = CHANNEL_ID,
-                channelName = "NotificationApi 채널"
+                channelName = context.getString(R.string.script_notification_channel)
             )
 
             val builder = context.buildNotification()

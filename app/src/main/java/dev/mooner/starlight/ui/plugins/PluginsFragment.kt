@@ -393,7 +393,7 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.align_title)
             icon = SlR.drawable.ic_sl_sort
-            grid(aligns.toGridItems(), selected = aligns.indexOf(alignState)) { sheet, index ->
+            grid(aligns.toGridItems(requireContext()), selected = aligns.indexOf(alignState)) { sheet, index ->
                 alignState = aligns[index]
                 isReversed = sheet.isChecked(0)
                 update()
@@ -534,7 +534,7 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
     private fun updateAlignChip() {
         binding.alignPlugin.setStartIcon(alignState.icon)
         binding.alignPlugin.text = getString(R.string.aligned_by)
-            .format(if (isReversed) alignState.reversedName else alignState.name)
+            .format(getString(if (isReversed) alignState.reversedLabel else alignState.label))
     }
 
     private fun update() {
@@ -559,7 +559,8 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
         @JvmStatic
         private val ALIGN_GANADA: Align<PluginListItem> = Align(
             name = "가나다 순",
-            reversedName = "가나다 역순",
+            label = R.string.align_name,
+            reversedLabel = R.string.align_name_reversed,
             icon = SlR.drawable.ic_sl_sort,
             comparator = compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }
         )
@@ -567,7 +568,8 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
         @JvmStatic
         private val ALIGN_FILE_SIZE: Align<PluginListItem> = Align(
             name = "파일 크기 순",
-            reversedName = "파일 크기 역순",
+            label = R.string.align_file_size,
+            reversedLabel = R.string.align_file_size_reversed,
             icon = SlR.drawable.ic_sl_plugins,
             comparator = compareByDescending { it.entry?.file?.length() ?: 0L }
         )

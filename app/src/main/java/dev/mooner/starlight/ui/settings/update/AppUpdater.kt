@@ -90,14 +90,14 @@ class AppUpdater(private val activity: ComponentActivity) {
     fun showUpdateDialog(update: UpdateCheckResult.Available) {
         val version = update.version
         activity.showSheet {
-            title = "새로운 버전 확인 (*˙˘˙*)!"
+            title = activity.getString(R.string.app_update_title)
             markdown = """
-                |현재 설치된 버전보다 새로운 버전이 있어요:
+                |${activity.getString(R.string.app_update_available)}
                 |${activity.getPackageInfo().versionName} >> ${version.version}
-                |새 버전을 다운로드 할까요?
+                |${activity.getString(R.string.app_update_ask)}
                 |
                 |
-                |${update.changelog ?: "(변경사항을 불러오지 못했어요.)"}
+                |${update.changelog ?: activity.getString(R.string.app_update_no_changelog)}
                 """.trimMargin()
             icon = dev.mooner.configdsl.R.drawable.ic_sl_download
             cancelOnTouchOutside = false
@@ -112,7 +112,7 @@ class AppUpdater(private val activity: ComponentActivity) {
             .also(File::mkdirs)
             .resolve("sl_${version.version}_${version.versionCode}.apk")
 
-        val alert = activity.createSimplePeek(text = "다운로드중...") {
+        val alert = activity.createSimplePeek(text = activity.getString(R.string.app_update_downloading)) {
             position = PeekAlert.Position.Bottom
             iconRes = dev.mooner.configdsl.R.drawable.ic_sl_download
             autoHideMillis = null
@@ -122,15 +122,15 @@ class AppUpdater(private val activity: ComponentActivity) {
             .onEach { status ->
                 when (status) {
                     DownloadManager.STATUS_SUCCESSFUL -> {
-                        alert.look(activity, PeekLevel.SUCCESS, "파일을 성공적으로 다운로드 했어요! (뿌듯)").peek()
+                        alert.look(activity, PeekLevel.SUCCESS, activity.getString(R.string.app_update_downloaded)).peek()
                         if (!ensureInstallPermission()) {
-                            Toast.makeText(activity, "앱 설치 권한이 없어 업데이트를 설치할 수 없어요.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(activity, R.string.app_update_no_permission, Toast.LENGTH_LONG).show()
                             return@onEach
                         }
                         requestInstall(FileProvider.getUriForFile(activity, "dev.mooner.starlight.provider", dest))
                     }
                     DownloadManager.STATUS_FAILED -> {
-                        alert.look(activity, PeekLevel.ERROR, "파일 다운로드에 실패했어요.").peek()
+                        alert.look(activity, PeekLevel.ERROR, activity.getString(R.string.app_update_download_failed)).peek()
                     }
                 }
             }
@@ -140,7 +140,7 @@ class AppUpdater(private val activity: ComponentActivity) {
     private suspend fun ensureInstallPermission(): Boolean {
         if (activity.packageManager.canRequestPackageInstalls())
             return true
-        Toast.makeText(activity, "먼저 앱 설치 권한을 허용해 주세요.", Toast.LENGTH_LONG).show()
+        Toast.makeText(activity, R.string.app_update_allow_install, Toast.LENGTH_LONG).show()
         return suspendCancellableCoroutine { cont ->
             onPermissionResult = { granted -> cont.resume(granted) }
             permissionLauncher.launch(

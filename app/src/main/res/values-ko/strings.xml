@@ -112,6 +112,14 @@
     <string name="project_create_failed">프로젝트 %s 생성 실패</string>
 
     <string name="aligned_by">정렬: %s</string>
+    <string name="align_name">가나다 순</string>
+    <string name="align_name_reversed">가나다 역순</string>
+    <string name="align_created">생성일 순</string>
+    <string name="align_created_reversed">생성일 역순</string>
+    <string name="align_compiled">컴파일 순</string>
+    <string name="align_compiled_reversed">미 컴파일 순</string>
+    <string name="align_file_size">파일 크기 순</string>
+    <string name="align_file_size_reversed">파일 크기 역순</string>
     <string name="default_placeholder">DEFAULT</string>
 
     <string name="no_projects">아직 프로젝트가 없는 것 같아요! (⊙_⊙;)</string>
@@ -137,6 +145,24 @@
     <string name="debugroom_copied">메시지를 복사했어요.</string>
     <string name="debugroom_file_missing">%1$s · 파일이 없어요</string>
     <string name="debugroom_chat_unreadable">저장된 대화를 읽을 수 없어 빈 방으로 시작했어요. 이전 파일은 %1$s(으)로 남겨 두었어요.</string>
+    <string name="debugroom_marked_as_read">읽음 처리 호출됨</string>
+    <string name="debugroom_no_project">프로젝트 \'%s\'을 찾을 수 없어요 :(</string>
+    <string name="debugroom_no_profile_image">프로필 사진 \'%s\'를 찾을 수 없어 기본 프로필로 대체했어요.</string>
+    <string name="debugroom_error_details">자세히 보기</string>
+    <string name="debugroom_error_title">%s 에러 로그</string>
+    <string name="debugroom_general">일반</string>
+    <string name="debugroom_room_name">방 이름</string>
+    <string name="debugroom_name">이름</string>
+    <string name="debugroom_name_required">이름을 입력해주세요.</string>
+    <string name="debugroom_package">앱 패키지</string>
+    <string name="debugroom_send_with_enter">엔터 키로 전송</string>
+    <string name="debugroom_bot">봇</string>
+    <string name="debugroom_sender">전송자</string>
+    <string name="debugroom_profile_image">프로필 이미지 설정</string>
+    <string name="debugroom_bubble_color">채팅 말풍선 색 설정</string>
+    <string name="debugroom_danger">위험</string>
+    <string name="debugroom_clear_chat">대화 기록 초기화</string>
+    <string name="debugroom_clear_chat_ask">이 디버그 룸의 대화 기록을 모두 지울까요?</string>
     <string name="color_picker_none">고른 색 없음</string>
     <string name="color_picker_shades">음영</string>
     <string name="color_picker_custom">직접 고르기</string>
@@ -173,6 +199,7 @@
     <string name="editor_unsaved_changes">저장하지 않은 변경사항</string>
     <string name="editor_replace">바꾸기</string>
     <string name="editor_goto_line">줄로 이동</string>
+    <string name="editor_no_main_script">메인 스크립트 파일 \'%s\'을 찾을 수 없어요.</string>
     <string name="open_in_editor">에디터에서 열기</string>
 
     <string name="action_previous_step">이전</string>
@@ -442,7 +469,24 @@
     <string name="safe_start_title">안전 모드로 실행 중</string>
     <string name="safe_start_text">플러그인을 불러오지 않았고 켜 둔 프로젝트도 실행하지 않았어요. 문제가 된 프로젝트나 플러그인을 끈 뒤 다시 시작하세요.</string>
     <string name="safe_start_restart">다시 시작</string>
+    <string name="service_title">StarLight 실행중</string>
+    <string name="service_text">당신만을 위한 봇들을 관리중이에요 :)</string>
+    <string name="service_channel">포그라운드 채널</string>
+    <string name="logs_channel">로그 알림 채널</string>
+    <string name="logs_copied">로그를 클립보드에 복사했어요.</string>
+    <string name="script_notification_channel">NotificationApi 채널</string>
+    <string name="permission_storage_needed">Android 12 이상 버전에서는 모든 파일 액세스 권한이 필요합니다.</string>
+    <string name="permission_overlay_needed">다른 앱 위에 그리기 권한이 필요합니다.</string>
+    <string name="app_updated">StarLight 업데이트 완료!</string>
+    <string name="app_update_title">새로운 버전 확인 (*˙˘˙*)!</string>
+    <string name="app_update_available">현재 설치된 버전보다 새로운 버전이 있어요:</string>
+    <string name="app_update_ask">새 버전을 다운로드 할까요?</string>
+    <string name="app_update_no_changelog">(변경사항을 불러오지 못했어요.)</string>
+    <string name="app_update_downloading">다운로드중...</string>
+    <string name="app_update_downloaded">파일을 성공적으로 다운로드 했어요! (뿌듯)</string>
     <string name="app_update_download_failed">파일 다운로드에 실패했어요.</string>
+    <string name="app_update_no_permission">앱 설치 권한이 없어 업데이트를 설치할 수 없어요.</string>
+    <string name="app_update_allow_install">먼저 앱 설치 권한을 허용해 주세요.</string>
     <string name="app_update_download_title">새 버전 다운로드</string>
     <string name="app_update_download_description">열심히 내려받는 중...</string>
     <string name="api_level_group_starlight">StarLight 오리지널</string>

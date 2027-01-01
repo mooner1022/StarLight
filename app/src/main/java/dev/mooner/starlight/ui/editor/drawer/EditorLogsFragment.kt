@@ -180,10 +180,7 @@ class EditorLogsFragment: Fragment() {
                 root.setOnLongClickListener {
                     context.getSystemService(ClipboardManager::class.java)
                         .setPrimaryClip(ClipData.newPlainText("log", log.message))
-                    Toast.makeText(context, translate {
-                        Locale.ENGLISH { "Copied the log to the clipboard." }
-                        Locale.KOREAN  { "로그를 클립보드에 복사했어요." }
-                    }, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.logs_copied, Toast.LENGTH_SHORT).show()
                     true
                 }
             }

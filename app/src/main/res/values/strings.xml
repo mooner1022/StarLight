@@ -118,6 +118,14 @@
     <string name="project_create_failed">Failed to create project %s</string>
 
     <string name="aligned_by">Align: %s</string>
+    <string name="align_name">Name (A–Z)</string>
+    <string name="align_name_reversed">Name (Z–A)</string>
+    <string name="align_created">Newest first</string>
+    <string name="align_created_reversed">Oldest first</string>
+    <string name="align_compiled">Compiled first</string>
+    <string name="align_compiled_reversed">Not compiled first</string>
+    <string name="align_file_size">Largest first</string>
+    <string name="align_file_size_reversed">Smallest first</string>
     <string name="default_placeholder" translatable="false">DEFAULT</string>
 
     <string name="no_projects">There are no projects yet! (⊙_⊙;)</string>
@@ -143,6 +151,24 @@
     <string name="debugroom_copied">Copied the message.</string>
     <string name="debugroom_file_missing">%1$s · File is gone</string>
     <string name="debugroom_chat_unreadable">The saved chat couldn\'t be read, so the room starts empty. The old file is kept as %1$s.</string>
+    <string name="debugroom_marked_as_read">Marked as read</string>
+    <string name="debugroom_no_project">Couldn\'t find the project \'%s\' :(</string>
+    <string name="debugroom_no_profile_image">Couldn\'t find the profile image \'%s\', so the default one is used.</string>
+    <string name="debugroom_error_details">Details</string>
+    <string name="debugroom_error_title">%s error log</string>
+    <string name="debugroom_general">General</string>
+    <string name="debugroom_room_name">Room name</string>
+    <string name="debugroom_name">Name</string>
+    <string name="debugroom_name_required">Enter a name.</string>
+    <string name="debugroom_package">App package</string>
+    <string name="debugroom_send_with_enter">Send with Enter</string>
+    <string name="debugroom_bot">Bot</string>
+    <string name="debugroom_sender">Sender</string>
+    <string name="debugroom_profile_image">Set profile image</string>
+    <string name="debugroom_bubble_color">Set chat bubble color</string>
+    <string name="debugroom_danger">Danger zone</string>
+    <string name="debugroom_clear_chat">Clear chat history</string>
+    <string name="debugroom_clear_chat_ask">Delete the whole chat history of this debug room?</string>
     <string name="color_picker_none">No color picked</string>
     <string name="color_picker_shades">Shades</string>
     <string name="color_picker_custom">Custom</string>
@@ -179,6 +205,7 @@
     <string name="editor_unsaved_changes">Unsaved changes</string>
     <string name="editor_replace">Replace</string>
     <string name="editor_goto_line">Go to line</string>
+    <string name="editor_no_main_script">Unable to locate main script file \'%s\'</string>
     <string name="open_in_editor">Open in editor</string>
 
     <string name="action_previous_step">Prev.</string>
@@ -449,7 +476,24 @@
     <string name="safe_start_title">Running in safe mode</string>
     <string name="safe_start_text">Plugins weren\'t loaded and enabled projects weren\'t started. Turn off the project or plugin that crashed, then restart.</string>
     <string name="safe_start_restart">Restart</string>
+    <string name="service_title">StarLight is running</string>
+    <string name="service_text">Taking care of your bots :)</string>
+    <string name="service_channel">Foreground service</string>
+    <string name="logs_channel">Log notifications</string>
+    <string name="logs_copied">Copied the log to the clipboard.</string>
+    <string name="script_notification_channel">NotificationApi</string>
+    <string name="permission_storage_needed">Android 12 and later need access to all files.</string>
+    <string name="permission_overlay_needed">Display over other apps must be allowed.</string>
+    <string name="app_updated">StarLight has been updated!</string>
+    <string name="app_update_title">New version found (*˙˘˙*)!</string>
+    <string name="app_update_available">A newer version is available:</string>
+    <string name="app_update_ask">Download it?</string>
+    <string name="app_update_no_changelog">(Couldn\'t load the changes.)</string>
+    <string name="app_update_downloading">Downloading...</string>
+    <string name="app_update_downloaded">Downloaded!</string>
     <string name="app_update_download_failed">The download failed.</string>
+    <string name="app_update_no_permission">Can\'t install the update without permission to install apps.</string>
+    <string name="app_update_allow_install">Allow installing apps first.</string>
     <string name="app_update_download_title">New version</string>
     <string name="app_update_download_description">Downloading...</string>
     <string name="api_level_group_starlight">StarLight original</string>

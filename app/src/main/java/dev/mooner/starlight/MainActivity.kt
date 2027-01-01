@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("general", 0)
         val lastVersionCode = prefs.getInt("lastVersionCode", 0)
         if (lastVersionCode < BuildConfig.VERSION_CODE) {
-            showChangelogDialog("StarLight 업데이트 완료!")
+            showChangelogDialog(getString(R.string.app_updated))
             prefs.edit {
                 putInt("lastVersionCode", BuildConfig.VERSION_CODE)
             }

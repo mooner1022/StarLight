@@ -103,14 +103,14 @@ class GlobalApplication: Application(), LifecycleEventObserver {
             return
 
         if (BuildConfig.SHARED_STORAGE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            Toast.makeText(this, "Android 12 이상 버전에서는 모든 파일 액세스 권한이 필요합니다.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.permission_storage_needed, Toast.LENGTH_LONG).show()
             Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 data = Uri.fromParts("package", packageName, null)
             }.also(::startActivity)
         }
         if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "다른 앱 위에 그리기 권한이 필요합니다.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.permission_overlay_needed, Toast.LENGTH_LONG).show()
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 data = Uri.fromParts("package", packageName, null)

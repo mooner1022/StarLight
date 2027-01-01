@@ -491,14 +491,23 @@ class JSNeon: Language() {
                 items {
                     toggle {
                         id = CONF_OPTIMIZE_CODE
-                        title = "코드 최적화"
-                        description = "코드를 컴파일 과정에서 최적화합니다. 컴파일 속도가 느려지지만 실행 속도가 빨라집니다."
+                        title = translate {
+                            Locale.ENGLISH { "Optimize code" }
+                            Locale.KOREAN  { "코드 최적화" }
+                        }
+                        description = translate {
+                            Locale.ENGLISH { "Optimizes the code when it is compiled. Compiling takes longer, but scripts run faster." }
+                            Locale.KOREAN  { "코드를 컴파일 과정에서 최적화합니다. 컴파일 속도가 느려지지만 실행 속도가 빨라집니다." }
+                        }
                         defaultValue = false
                         icon = Icon.CHECK
                     }
                     spinner {
                         id = CONF_OPTIMIZATION_LEVEL
-                        title = "최적화 레벨"
+                        title = translate {
+                            Locale.ENGLISH { "Optimization level" }
+                            Locale.KOREAN  { "최적화 레벨" }
+                        }
                         dependency = CONF_OPTIMIZE_CODE
                         icon = Icon.COMPRESS
                         iconTintColor = color { "#57837B" }
@@ -508,16 +517,28 @@ class JSNeon: Language() {
                     toggle {
                         id = CONF_ADVANCED_OPTIMIZATION
                         dependency = CONF_OPTIMIZE_CODE
-                        title = "고급 최적화"
-                        description = "(실험적) 컴파일된 코드를 실행 중 수집한 타입 정보를 바탕으로 한 번 더 최적화합니다. 실행 속도가 빨라지지만 불안정할 수 있습니다."
+                        title = translate {
+                            Locale.ENGLISH { "Advanced optimization" }
+                            Locale.KOREAN  { "고급 최적화" }
+                        }
+                        description = translate {
+                            Locale.ENGLISH { "(Experimental) Optimizes compiled code once more with the types seen while it runs. Scripts run faster, but may be unstable." }
+                            Locale.KOREAN  { "(실험적) 컴파일된 코드를 실행 중 수집한 타입 정보를 바탕으로 한 번 더 최적화합니다. 실행 속도가 빨라지지만 불안정할 수 있습니다." }
+                        }
                         defaultValue = false
                         icon = Icon.DEVELOPER_BOARD
                         iconTintColor = color { "#E5707E" }
                     }
                     toggle {
                         id = CONF_LOAD_EXT_MODULES
-                        title = "외부 모듈 로드"
-                        description = "컴파일 시 프로젝트 폴더 내의 모듈을 로드합니다."
+                        title = translate {
+                            Locale.ENGLISH { "Load external modules" }
+                            Locale.KOREAN  { "외부 모듈 로드" }
+                        }
+                        description = translate {
+                            Locale.ENGLISH { "Loads the modules in the project folder when it is compiled." }
+                            Locale.KOREAN  { "컴파일 시 프로젝트 폴더 내의 모듈을 로드합니다." }
+                        }
                         defaultValue = true
                         icon = Icon.FOLDER
                         iconTintColor = color { "#C7B198" }
@@ -525,8 +546,14 @@ class JSNeon: Language() {
                     toggle {
                         id = CONF_EXT_MODULE_SANDBOX
                         dependency = CONF_LOAD_EXT_MODULES
-                        title = "샌드박스 환경에서 로드"
-                        description = "/modules 폴더 내의 모듈을 샌드박스 환경에서 실행합니다."
+                        title = translate {
+                            Locale.ENGLISH { "Load in a sandbox" }
+                            Locale.KOREAN  { "샌드박스 환경에서 로드" }
+                        }
+                        description = translate {
+                            Locale.ENGLISH { "Runs the modules in /modules in a sandbox." }
+                            Locale.KOREAN  { "/modules 폴더 내의 모듈을 샌드박스 환경에서 실행합니다." }
+                        }
                         defaultValue = true
                         icon = Icon.LOCK
                         iconTintColor = color { "#F8B400" }

@@ -264,7 +264,7 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.align_title)
             icon = SlR.drawable.ic_sl_sort
-            grid(aligns.toGridItems(), selected = aligns.indexOf(alignState)) { sheet, index ->
+            grid(aligns.toGridItems(requireContext()), selected = aligns.indexOf(alignState)) { sheet, index ->
                 alignState = aligns[index]
                 isReversed = sheet.isChecked(0)
                 isActiveFirst = sheet.isChecked(1)
@@ -308,7 +308,7 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
 
     private fun updateAlignChip() {
         binding.alignProject.text = getString(R.string.aligned_by)
-            .format(if (isReversed) alignState.reversedName else alignState.name)
+            .format(getString(if (isReversed) alignState.reversedLabel else alignState.label))
         binding.alignProject.setStartIcon(alignState.icon)
     }
 
@@ -355,7 +355,8 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         @JvmStatic
         private val ALIGN_GANADA: Align<Project> = Align(
             name = "가나다 순",
-            reversedName = "가나다 역순",
+            label = R.string.align_name,
+            reversedLabel = R.string.align_name_reversed,
             icon = SlR.drawable.ic_sl_sort,
             comparator = compareBy(String.CASE_INSENSITIVE_ORDER) { it.info.name }
         )
@@ -363,7 +364,8 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         @JvmStatic
         private val ALIGN_DATE: Align<Project> = Align(
             name = "생성일 순",
-            reversedName = "생성일 역순",
+            label = R.string.align_created,
+            reversedLabel = R.string.align_created_reversed,
             icon = SlR.drawable.ic_sl_calendar,
             comparator = compareByDescending { it.info.createdMillis }
         )
@@ -371,7 +373,8 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
         @JvmStatic
         private val ALIGN_COMPILED: Align<Project> = Align(
             name = "컴파일 순",
-            reversedName = "미 컴파일 순",
+            label = R.string.align_compiled,
+            reversedLabel = R.string.align_compiled_reversed,
             icon = SlR.drawable.ic_sl_refresh,
             comparator = compareByDescending { it.isCompiled }
         )

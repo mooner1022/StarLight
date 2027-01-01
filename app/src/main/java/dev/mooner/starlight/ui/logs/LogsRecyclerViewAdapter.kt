@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import androidx.core.text.toSpannable
 import androidx.recyclerview.widget.RecyclerView
 import dev.mooner.configdsl.utils.PeekType
+import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.CardLogBinding
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.utils.TimeUtils
@@ -182,10 +183,10 @@ class LogsRecyclerViewAdapter
 
             if (copyOnLongClick) {
                 binding.root.setOnLongClickListener {
-                    val clip = ClipData.newPlainText("로그", data.toString())
+                    val clip = ClipData.newPlainText(context.getString(R.string.title_logs), data.toString())
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(clip)
-                    it.context.peek("로그를 클립보드에 복사했어요.", PeekType.SUCCESS)
+                    it.context.peek(context.getString(R.string.logs_copied), PeekType.SUCCESS)
                     true
                 }
             }
