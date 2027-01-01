@@ -22,20 +22,25 @@ import dev.mooner.starlight.ui.tree.TreeAdapter
 import dev.mooner.starlight.utils.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 typealias OnFileSelectedListener = (file: File) -> Unit
 
-class FileNode(file: File, val size: Long): Node<File>(file)
+class FileNode(file: File, val isDirectory: Boolean, val size: Long): Node<File>(file)
 
+/** The files under [root], none until [requestUpdate] has read them in [scope]. */
 class FileTreeAdapter(
     private val activity: Activity,
+    private val scope: CoroutineScope,
     val root: File,
     private val lockedFiles: Set<String>,
     val listener: OnFileSelectedListener
-): TreeAdapter<File>(walkAndMap(root)) {
+): TreeAdapter<File>(emptyList()) {
 
     private val editor: DefaultEditorActivity?
         get() = activity as? DefaultEditorActivity
@@ -44,11 +49,13 @@ class FileTreeAdapter(
 
     var onTreeChanged: (() -> Unit)? = null
 
+    private var update: Job? = null
+
     val fileCount: Int
-        get() = countNodes(rootNodes) { it.content.isFile }
+        get() = countNodes(rootNodes) { !it.isDirectory }
 
     val directoryCount: Int
-        get() = countNodes(rootNodes) { it.content.isDirectory }
+        get() = countNodes(rootNodes) { it.isDirectory }
 
     override fun onBindViewHolder(holder: TreeViewHolder, position: Int) {
         super.onBindViewHolder(holder, position)
@@ -58,7 +65,7 @@ class FileTreeAdapter(
 
         val language = getLanguageByExtension(file.extension)
         when {
-            file.isDirectory ->
+            node.isDirectory ->
                 holder.icon.setTintedIcon(SlR.drawable.ic_sl_folder, SlR.color.sl_text_gold)
             language == DefaultEditorActivity.Language.JAVASCRIPT || language == DefaultEditorActivity.Language.PYTHON ->
                 holder.icon.loadWithTint(language.icon!!, null) {
@@ -78,12 +85,12 @@ class FileTreeAdapter(
         val mono = getTypeface(context, R.font.maple_mono_nl_regular)
         holder.name.typeface = if (isCurrent) Typeface.create(mono, Typeface.BOLD) else mono
         holder.dirtyDot.isVisible = editor?.hasUnsavedChanges(file) == true
-        holder.meta.text = if (file.isDirectory)
+        holder.meta.text = if (node.isDirectory)
             context.resources.getQuantityString(R.plurals.editor_folder_items, node.children.size, node.children.size)
         else
             Formatter.formatShortFileSize(context, node.size)
 
-        if (file.isFile)
+        if (!node.isDirectory)
             holder.root.setOnClickListener {
                 listener(node.content)
             }
@@ -153,14 +160,18 @@ class FileTreeAdapter(
     }
 
     fun requestUpdate(moved: Pair<File, File>? = null) {
-        val expanded = displayedNodes
-            .filter { it.expanded }
-            .mapTo(hashSetOf()) { node ->
-                val (from, to) = moved ?: return@mapTo node.content
-                if (node.content.startsWith(from)) to.resolve(node.content.relativeTo(from)) else node.content
-            }
-        super.recreateWith(walkAndMap(root)) { it.content in expanded }
-        onTreeChanged?.invoke()
+        update?.cancel()
+        update = scope.launch {
+            val nodes = withContext(Dispatchers.IO) { walkAndMap(root) }
+            val expanded = displayedNodes
+                .filter { it.expanded }
+                .mapTo(hashSetOf()) { node ->
+                    val (from, to) = moved ?: return@mapTo node.content
+                    if (node.content.startsWith(from)) to.resolve(node.content.relativeTo(from)) else node.content
+                }
+            recreateWith(nodes) { it.content in expanded }
+            onTreeChanged?.invoke()
+        }
     }
 
     private fun android.widget.ImageView.setTintedIcon(res: Int, tint: Int) {
@@ -237,19 +248,20 @@ class FileTreeAdapter(
             DefaultEditorActivity.Language.JSON,
         )
 
-        private fun countNodes(nodes: List<Node<File>>, predicate: (Node<File>) -> Boolean): Int =
-            nodes.sumOf { (if (predicate(it)) 1 else 0) + countNodes(it.children, predicate) }
+        private fun countNodes(nodes: List<Node<File>>, predicate: (FileNode) -> Boolean): Int =
+            nodes.sumOf { (if (predicate(it as FileNode)) 1 else 0) + countNodes(it.children, predicate) }
 
         private fun walkAndMap(root: File): List<FileNode> {
             val result: MutableList<FileNode> = arrayListOf()
 
             root.walk().maxDepth(1).drop(1).forEach {
-                val node = FileNode(it, if (it.isFile) it.length() else 0L)
-                if (it.isDirectory)
+                val isDirectory = it.isDirectory
+                val node = FileNode(it, isDirectory, if (isDirectory) 0L else it.length())
+                if (isDirectory)
                     node.addChild(*walkAndMap(it).toTypedArray())
                 result += node
             }
-            result.sortWith(compareBy<FileNode> { !it.content.isDirectory }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.content.name })
+            result.sortWith(compareBy<FileNode> { !it.isDirectory }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.content.name })
             return result
         }
     }
