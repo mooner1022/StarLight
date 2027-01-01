@@ -819,6 +819,7 @@ public final class dev/mooner/starlight/plugincore/logger/LogData {
 	public final fun getFlags ()I
 	public final fun getMessage ()Ljava/lang/String;
 	public final fun getMillis ()J
+	public final fun getProjectId ()Ljava/util/UUID;
 	public final fun getTag ()Ljava/lang/String;
 	public final fun getThreadName ()Ljava/lang/String;
 	public final fun getType ()Ldev/mooner/starlight/plugincore/logger/LogType;

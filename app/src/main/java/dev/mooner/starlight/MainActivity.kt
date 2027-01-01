@@ -84,7 +84,7 @@ class MainActivity : AppCompatActivity() {
         fitBehindSystemBars()
 
         bindLogNotifier { log ->
-            !log.message.startsWith("ECOMF: ") && !(log.flags hasFlag LogData.FLAG_COMPILE_RESULT)
+            !(log.flags hasFlag LogData.FLAG_COMPILE_RESULT)
         }
 
         setUpNavigation()

@@ -18,6 +18,8 @@ import dev.mooner.starlight.plugincore.config.data.MutableConfig
 import dev.mooner.starlight.plugincore.event.EventHandler
 import dev.mooner.starlight.plugincore.event.Events
 import dev.mooner.starlight.plugincore.language.Language
+import dev.mooner.starlight.plugincore.logger.LogData
+import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.plugincore.logger.ProjectLogger
 import dev.mooner.starlight.plugincore.logger.internal.Logger
 import dev.mooner.starlight.plugincore.pipeline.SimplePipeline
@@ -111,7 +113,7 @@ class ProjectImpl private constructor(
             ?: throw IllegalArgumentException("Unable to find language ${info.languageId} for project '${info.name}'")
 
     override val logger: ProjectLogger =
-        ProjectLogger.of(folder)
+        ProjectLogger.of(folder, info.id)
 
     private val tag: String
         get() = "Project-${info.name}"
@@ -298,7 +300,8 @@ class ProjectImpl private constructor(
                     if (info.isEnabled) ProjectLifecycle.State.ENABLED else ProjectLifecycle.State.DISABLED)
             } catch (e: Throwable) {
                 e.printStackTrace()
-                logger.e(tag, "ECOMF: ${ScriptErrorText.of(e, directory)}")
+                val what = ScriptErrorText.of(e, directory)
+                logger.log(LogType.ERROR, tag, what, LogData.FLAG_COMPILE_RESULT)
                 if (tornDown)
                     unloadAfterFailedCompile()
                 else

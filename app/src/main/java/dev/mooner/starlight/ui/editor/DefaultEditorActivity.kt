@@ -47,6 +47,7 @@ import dev.mooner.starlight.plugincore.api.ApiObject
 import dev.mooner.starlight.plugincore.config.GlobalConfig
 import dev.mooner.starlight.plugincore.editor.CodeEditorActivity
 import dev.mooner.starlight.plugincore.event.EventHandler
+import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LoggerFactory
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.project.event.ProjectEventManager
@@ -54,6 +55,7 @@ import dev.mooner.starlight.plugincore.project.event.getInstance
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.color
+import dev.mooner.starlight.plugincore.utils.hasFlag
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.debugroom.DebugRoomActivity
 import dev.mooner.starlight.ui.debugroom.DebugRoomFragment
@@ -140,7 +142,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         setSupportActionBar(binding.toolbarEditor)
 
         bindLogNotifier { log ->
-            !log.message.startsWith("ECOMF: ")
+            !(log.flags hasFlag LogData.FLAG_COMPILE_RESULT)
         }
 
         val project = getProject()

@@ -8,6 +8,8 @@ package dev.mooner.starlight.plugincore.logger
 
 import dev.mooner.starlight.plugincore.Session.json
 import dev.mooner.starlight.plugincore.logger.internal.Logger
+import dev.mooner.starlight.plugincore.project.ProjectID
+import dev.mooner.starlight.plugincore.utils.Flags
 import dev.mooner.starlight.plugincore.utils.MovableFolder
 import kotlinx.coroutines.*
 import java.io.File
@@ -40,6 +42,7 @@ class ProjectLogger private constructor(
     private var _logs: MutableList<LogData>, // LinkedList
     private val folder: MovableFolder,
     private val fileName: String,
+    private val projectId: ProjectID?,
 ) {
 
     private val listenerId: AtomicInteger = AtomicInteger(0)
@@ -306,14 +309,12 @@ class ProjectLogger private constructor(
         listeners -= id
     }
 
-    private fun log(type: LogType, tag: String?, message: String) {
-        Logger.log(type, tag, message)
-
+    internal fun log(type: LogType, tag: String?, message: String, flags: Flags = 0) {
         val data = LogData(
             type = type,
             tag = tag,
             message = message
-        )
+        ).loggedBy(projectId)
         for ((_, listener) in listeners)
             listener(data)
         if (data.type != LogType.DEBUG) {
@@ -325,6 +326,8 @@ class ProjectLogger private constructor(
                 flush(delayMillis = if (type.priority >= LogType.ERROR.priority) 0 else FLUSH_DELAY_MILLIS)
             }
         }
+        // Told of last: who hears of an entry of the project finds it in the project's log.
+        Logger.log(type, tag, message, flags, projectId)
     }
 
     /** Writes the entries in [delayMillis], with a write that waits already unless this one is sooner. */
@@ -360,29 +363,29 @@ class ProjectLogger private constructor(
         private const val FILE_NAME = "logs.json"
 
         /** The log of the project in [folder]: the one its file has, or a new one. */
-        internal fun of(folder: MovableFolder): ProjectLogger {
+        internal fun of(folder: MovableFolder, projectId: ProjectID): ProjectLogger {
             val file = File(folder.directory, FILE_NAME)
-            return if (file.isFile) fromFile(file, folder) else create(folder)
+            return if (file.isFile) fromFile(file, folder, projectId) else create(folder, projectId)
         }
 
         fun create(directory: File): ProjectLogger =
             create(MovableFolder(directory))
 
-        private fun create(folder: MovableFolder): ProjectLogger {
+        private fun create(folder: MovableFolder, projectId: ProjectID? = null): ProjectLogger {
             folder.directory.mkdirs()
             File(folder.directory, FILE_NAME).createNewFile()
-            return ProjectLogger(LinkedList(), folder, FILE_NAME)
+            return ProjectLogger(LinkedList(), folder, FILE_NAME, projectId)
         }
 
         fun fromFile(file: File): ProjectLogger =
             fromFile(file, MovableFolder(file.absoluteFile.parentFile!!))
 
-        private fun fromFile(file: File, folder: MovableFolder): ProjectLogger {
+        private fun fromFile(file: File, folder: MovableFolder, projectId: ProjectID? = null): ProjectLogger {
             if (!file.isFile || !file.exists()) {
                 throw IllegalArgumentException("Unable to open file ${file.name}")
             }
             val raw = file.readText()
-            if (raw.isBlank()) return create(folder)
+            if (raw.isBlank()) return create(folder, projectId)
             var logs: MutableList<LogData> = try {
                 json.decodeFromString(raw) // No serializer for linked list
             } catch (e: Exception) {
@@ -393,7 +396,7 @@ class ProjectLogger private constructor(
             }
             if (logs.size > LOGS_MAX_SIZE)
                 logs = logs.drop(logs.size - LOGS_MAX_SIZE).toMutableList()
-            return ProjectLogger(LinkedList(logs), folder, file.name)
+            return ProjectLogger(logs.mapTo(LinkedList()) { it.loggedBy(projectId) }, folder, file.name, projectId)
         }
     }
 }

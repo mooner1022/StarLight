@@ -13,6 +13,7 @@ import dev.mooner.starlight.plugincore.event.EventHandler
 import dev.mooner.starlight.plugincore.event.Events
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
+import dev.mooner.starlight.plugincore.project.ProjectID
 import dev.mooner.starlight.plugincore.utils.Flags
 import dev.mooner.starlight.plugincore.utils.currentThread
 import kotlinx.coroutines.*
@@ -93,13 +94,17 @@ internal object Logger {
         log(LogType.CRITICAL, tag, message)
 
 
-    fun log(type: LogType, tag: String?, message: String, flags: Flags = 0) {
+    fun log(type: LogType, tag: String?, message: String, flags: Flags = 0) =
+        log(type, tag, message, flags, projectId = null)
+
+    /** Logs an entry of the project with [projectId]. */
+    internal fun log(type: LogType, tag: String?, message: String, flags: Flags, projectId: ProjectID?) {
         val data = LogData(
             type = type,
             tag = tag ?: type.name,
             message = message,
             flags = flags
-        )
+        ).loggedBy(projectId)
         Log.println(data.type.priority, data.tag?: data.type.name, data.message)
 
         if (data.type != LogType.VERBOSE || showInternalLogs) {
