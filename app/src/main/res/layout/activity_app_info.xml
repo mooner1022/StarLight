@@ -23,36 +23,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Where the emblem is: the sky draws it, behind this. -->
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="100dp"
-                android:layout_marginTop="24dp"/>
-
-            <TextView
-                android:id="@+id/title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/nanumsquare_neo_extrabold"
-                android:includeFontPadding="false"
-                android:text="Project StarLight"
-                android:textColor="@color/sl_text_1"
-                android:textSize="28sp"
-                tools:ignore="HardcodedText"/>
-
-            <TextView
-                android:id="@+id/subTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/maple_mono_nl_regular"
-                android:fontFeatureSettings="tnum"
-                android:includeFontPadding="false"
-                android:text="@string/app_version"
-                android:textColor="@color/sl_text_3"
-                android:textSize="12sp"/>
+            <include layout="@layout/view_app_mark"/>
 
             <!-- The links and version rows, as a group of settings. -->
             <androidx.recyclerview.widget.RecyclerView

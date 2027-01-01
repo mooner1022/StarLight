@@ -27,7 +27,7 @@ import dev.mooner.starlight.utils.fitSkyPage
 import dev.mooner.starlight.utils.getPackageInfo
 import dev.mooner.starlight.utils.openWebUrl
 import dev.mooner.starlight.utils.peek
-import dev.mooner.starlight.utils.showEmblemCentered
+import dev.mooner.starlight.utils.showAppMark
 
 class AppInfoActivity : AppCompatActivity() {
 
@@ -43,9 +43,7 @@ class AppInfoActivity : AppCompatActivity() {
         binding = ActivityAppInfoBinding.inflate(layoutInflater)
         setContentView(binding.root)
         fitSkyPage(binding.root, binding.skyHeader, binding.scroll, binding.leave)
-        // The page keeps its own composition: the emblem in the middle with the name under it. The emblem
-        // is the sky's, in the place the layout leaves for it above the name.
-        binding.skyHeader.showEmblemCentered(sizeDp = 100f, centerFromTopDp = 74f)
+        binding.skyHeader.showAppMark()
         bindPageHeader(binding.scroll, binding.skyHeader)
 
         val pInfo: PackageInfo = getPackageInfo()

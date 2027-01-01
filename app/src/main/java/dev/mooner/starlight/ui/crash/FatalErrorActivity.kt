@@ -3,15 +3,16 @@ package dev.mooner.starlight.ui.crash
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.text.method.ScrollingMovementMethod
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ShareCompat
 import androidx.core.view.isVisible
 import dev.mooner.starlight.R
 import dev.mooner.starlight.core.CrashGuard
 import dev.mooner.starlight.databinding.ActivityFatalErrorBinding
-import dev.mooner.starlight.utils.fitSystemBars
+import dev.mooner.starlight.utils.bindPageHeader
+import dev.mooner.starlight.utils.fitSkyPage
 import dev.mooner.starlight.utils.restartApplication
+import dev.mooner.starlight.utils.showAppMark
 
 /**
  * Shows a crash report. When the same crash kept coming back the app didn't start, and this is where the user chooses
@@ -25,16 +26,15 @@ class FatalErrorActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityFatalErrorBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        fitSystemBars(binding.root)
+        fitSkyPage(binding.root, binding.skyHeader, binding.scroll, binding.leave)
+        binding.skyHeader.showAppMark()
+        bindPageHeader(binding.scroll, binding.skyHeader)
 
         val errMsg: String = intent.getStringExtra(EXTRA_REPORT) ?: error("Failed to retrieve error data")
         val blocked = intent.getBooleanExtra(EXTRA_BLOCKED, true)
 
         binding.headline.setText(if (blocked) R.string.crash_blocked_title else R.string.crash_recovered_title)
-        binding.errorLog.apply {
-            text = errMsg
-            movementMethod = ScrollingMovementMethod()
-        }
+        binding.errorLog.text = errMsg
 
         binding.share.setOnClickListener {
             ShareCompat.IntentBuilder(this).apply {
@@ -44,19 +44,18 @@ class FatalErrorActivity : AppCompatActivity() {
             }.startChooser()
         }
 
-        // The app is running already; closing the report is all there is to do.
-        binding.exit.setText(if (blocked) R.string.crash_exit else R.string.close)
-        binding.exit.setOnClickListener {
-            finish()
-        }
+        // The app is running already when it wasn't blocked: the report is a page to go back from.
+        binding.leave.isVisible = !blocked
+        binding.leave.setOnClickListener { finish() }
+        binding.exit.isVisible = blocked
+        binding.exit.setOnClickListener { finish() }
 
-        binding.restart.isVisible = blocked
+        binding.startOptions.isVisible = blocked
         binding.restart.setOnClickListener {
             CrashGuard.dismiss()
             restartApplication()
         }
         // Once without plugins and without compiling the projects, so the user can turn off what crashes.
-        binding.safeStart.isVisible = blocked
         binding.safeStart.setOnClickListener {
             CrashGuard.dismiss(safeStart = true)
             restartApplication()

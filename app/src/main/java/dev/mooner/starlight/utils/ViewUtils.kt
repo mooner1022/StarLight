@@ -205,21 +205,20 @@ private fun ComponentActivity.showPageBehindSystemBars(rootView: View) {
 }
 
 /**
- * Makes the sky taller by [topInset], the status bar's height, so that it runs up behind the status bar
- * while everything in it that is placed against the title keeps its place below that line.
+ * Turns the sky into the backdrop of a page that shows the app's own mark: the emblem stands upright in the
+ * middle, in the place that `view_app_mark` leaves for it above the name, and the sky gathers around it there
+ * and not at the header's end.
  */
-/**
- * Turns the sky into the backdrop of a page whose own mark is the emblem: the emblem stands upright in the
- * middle, [sizeDp] across with its center [centerFromTopDp] below the status bar, and the sky gathers around
- * it there and not at the header's end.
- */
-fun ViewSkyHeaderBinding.showEmblemCentered(sizeDp: Float, centerFromTopDp: Float) {
-    val density = root.resources.displayMetrics.density
-    emblem.showCentered(sizeDp * density, centerFromTopDp * density, washSpread = 1.5f)
+fun ViewSkyHeaderBinding.showAppMark() {
+    emblem.showCentered(size = dpToPx(root.context, 100f), centerFromTop = dpToPx(root.context, 74f), washSpread = 1.5f)
     // The night's glow at the end of the header would sit to one side of a centered emblem.
     nightGlow?.isVisible = false
 }
 
+/**
+ * Makes the sky taller by [topInset], the status bar's height, so that it runs up behind the status bar
+ * while everything in it that is placed against the title keeps its place below that line.
+ */
 fun ViewSkyHeaderBinding.extendBehindStatusBar(topInset: Int) {
     root.updateLayoutParams {
         height = root.resources.getDimensionPixelSize(R.dimen.sky_header_height) + topInset
