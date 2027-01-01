@@ -5,7 +5,8 @@ import dev.mooner.neonjs.NeonContext
 import dev.mooner.neonjs.NeonEngine
 import dev.mooner.neonjs.NeonInterruptedException
 import dev.mooner.neonjs.NeonValue
-import dev.mooner.starlight.languages.neonjs.NeonEventGuard
+import dev.mooner.starlight.languages.neonjs.EventCallSink
+import dev.mooner.starlight.languages.neonjs.NeonEventCalls
 import dev.mooner.starlight.languages.neonjs.buildHostAccess
 import dev.mooner.starlight.languages.neonjs.buildSandboxPolicy
 import dev.mooner.starlight.languages.neonjs.neonUncaughtHandler
@@ -15,6 +16,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mozilla.javascript.Context
@@ -416,32 +418,75 @@ class UncaughtErrorsTest {
                 export async function fine(a) { await null; return a + 1; }
                 export function plain(a) { return a + 1; }
                 export function boom() { throw new Error("thrown"); }
+                export function self() { return this === undefined; }
+                export async function held(o, n) { await null; throw new TypeError("held"); }
+                export let swapped = function () { return 1; };
+                export function swap() { swapped = function () { return 2; }; }
+                export const value = 1;
             """.trimIndent(), "main.js")
             UncaughtErrors.install(owner, neonHandler(context, module))
             val described = CopyOnWriteArrayList<String>()
-            val guard = NeonEventGuard(context) { functionName, args, error ->
+            val rejected = CopyOnWriteArrayList<Array<out Any?>>()
+            val calls = NeonEventCalls(module, EventCallSink { functionName, args, error ->
                 described += "$error|${error.jsStack?.lineSequence()?.first()}"
+                rejected += args
                 UncaughtErrors.report(owner.id, error, UncaughtErrors.Origin.REJECTION, functionName, args)
-            }
-            fun call(name: String, vararg args: Any) = guard.call(module.getMember(name), name, args)
+            })
+            fun call(name: String, vararg args: Any) = calls.call(name, args)
 
             call("now", "x", 2)
             assertEquals(label, "unhandledRejection now x,2 true at once", context.read("calls.join('|')"))
             call("later", "y")
             assertEquals(label, "unhandledRejection later y true later", context.read("calls[1]"))
-            // What the function returns comes back as it does without the guard.
-            assertEquals(label, 3, call("plain", 2).asInt())
-            call("fine", 1)
-            // One it throws at once is thrown, as without the guard: the project's error path reports that one.
+            // What the function returns comes back as it does from a plain call, and its `this` is as there.
+            assertEquals(label, 3, call("plain", 2)!!.asInt())
+            assertTrue(label, call("self")!!.asBoolean())
+            assertTrue(label, call("fine", 1)!!.isObject)
+            // One it throws at once is thrown, as from a plain call: the project's error path reports that one.
             assertTrue(label, runCatching { call("boom") }.isFailure)
             assertEquals(label, "2", context.read("calls.length"))
             assertEquals(label, emptyList<String>(), unhandled.toList())
             // The log's text: the error as the script names it, and its stack.
             assertEquals(label, 2, described.size)
             assertTrue("$label: $described", described[0].startsWith("TypeError: at once|"))
-            // The wrapper leaves no global behind.
-            assertEquals(label, "undefined undefined", context.read("typeof sink + ' ' + typeof fn"))
+
+            // The arguments the handler is given are the call's: a Java object is the very one that was passed.
+            val room = Room("r")
+            call("held", room, 7L)
+            assertEquals(label, 3, rejected.size)
+            assertEquals(label, listOf<Any?>("x", 2), rejected[0].map { if (it is Number) it.toInt() else it })
+            assertSame(label, room, rejected[2][0])
+            assertEquals(label, 7L, (rejected[2][1] as Number).toLong())
+            assertTrue(label, context.read("calls[2]").let { it.startsWith("unhandledRejection held ") && it.endsWith(",7 true held") })
+
+            // A name the module exports no function by: nothing is called. An export is read at each call.
+            assertNull(label, call("nothing"))
+            assertNull(label, call("value"))
+            // No wrapper is kept for such a name, which another project's script chooses.
+            assertEquals(label, setOf("now", "later", "plain", "self", "fine", "boom", "held"), calls.wrapped.toSet())
+            assertEquals(label, 1, call("swapped")!!.asInt())
+            // One that returns nothing: undefined, which is null to the app without being converted.
+            val nothing = call("swap")!!
+            assertTrue(label, nothing.isUndefined)
+            assertNull(label, nothing.`as`(Any::class.java))
+            assertEquals(label, 2, call("swapped")!!.asInt())
+            // The wrappers leave no global behind.
+            assertEquals(label, "undefined undefined undefined", context.read("[typeof sink, typeof fn, typeof ns].join(' ')"))
         }
+    }
+
+    private class Room(val name: String) {
+        override fun toString(): String = "Room($name)"
+    }
+
+    @Test
+    fun `the handler's own rejection isn't told to the event calls' sink`() {
+        val context = neon()
+        val module = context.evalModule("export async function onUncaughtError(e) { throw new Error('own'); }", "main.js")
+        val rejected = CopyOnWriteArrayList<String>()
+        val calls = NeonEventCalls(module, EventCallSink { functionName, _, _ -> rejected += functionName })
+        assertTrue(calls.call(UncaughtErrors.FUNCTION, arrayOf("e"))!!.isObject)
+        assertEquals(emptyList<String>(), rejected.toList())
     }
 
     // ---- Rhino --------------------------------------------------------------------------------------------------

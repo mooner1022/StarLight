@@ -71,8 +71,8 @@ class JSNeon: Language() {
 
     private val eventLoops: MutableMap<NeonContext, EventLoop> = ConcurrentHashMap()
 
-    /** The guards of the versions that have an `onUncaughtError`, each by its context. */
-    private val eventGuards: MutableMap<NeonContext, NeonEventGuard> = ConcurrentHashMap()
+    /** The event calls of the versions that have an `onUncaughtError`, each by its context. */
+    private val eventCalls: MutableMap<NeonContext, NeonEventCalls> = ConcurrentHashMap()
 
     override fun compile(
         code: String,
@@ -95,6 +95,7 @@ class JSNeon: Language() {
             .sandbox(buildSandboxPolicy())
             .hostAccess(hostAccess)
             .webGlobals(true)
+            .directHostCalls(BuildConfig.SCRIPT_JIT)
             .extension(
                 NetExtension(
                     NetOptions.builder()
@@ -162,22 +163,23 @@ class JSNeon: Language() {
                     val handler = neonUncaughtHandler(context, module,
                         succeeded = { handler -> UncaughtErrors.handlerSucceededLater(projectId, handler) },
                         failed = { handler, error -> UncaughtErrors.handlerFailedLater(projectId, handler, error) })
-                    // Only a version with a handler has its event functions called through the guard, which gives the
-                    // handler the function and the arguments of an async one that rejects.
+                    // Only a version with a handler has its event functions called through the wrappers, which give
+                    // the handler the function and the arguments of an async one that rejects. Without one the plain
+                    // call is the faster.
                     if (handler != null)
-                        eventGuards[context] = NeonEventGuard(context) { functionName, args, error ->
+                        eventCalls[context] = NeonEventCalls(module, EventCallSink { functionName, args, error ->
                             // As the engine words one it reports itself, which this one no longer is.
                             project.logger.error("Unhandled promise rejection: ${ScriptErrors.describe(error, project.directory)}")
                             if (project.runs(context))
                                 UncaughtErrors.report(projectId, error, UncaughtErrors.Origin.REJECTION, functionName, args)
-                        }
+                        })
                     UncaughtErrors.watch(project, handler)
                 }
                 module
             }
         } catch (e: Throwable) {
             eventLoops -= context
-            eventGuards -= context
+            eventCalls -= context
             project?.let { UncaughtErrors.clear(it.info.id) }
             context.close()
             throw e
@@ -191,7 +193,7 @@ class JSNeon: Language() {
     override fun destroy(scope: Any) {
         val context = (scope as NeonValue).context
         eventLoops.remove(context)?.stop()
-        eventGuards -= context
+        eventCalls -= context
         context.interrupt()
         context.close()
         context.engine.close()
@@ -203,19 +205,23 @@ class JSNeon: Language() {
         args: Array<out Any>
     ): Any? {
         val module = scope as NeonValue
-        val function = module.getMember(functionName)
-        if (!function.isFunction) {
+        val calls = eventCalls[module.context]
+        val result = if (calls != null) {
+            withClassLoader(null) { calls.call(functionName, args) }
+        } else {
+            module.getMember(functionName)
+                .takeIf(NeonValue::isFunction)
+                ?.let { function -> withClassLoader(null) { function.call(*args) } }
+        }
+        if (result == null) {
             LOG.verboseTranslated {
                 Locale.ENGLISH { "WARN: Unable to locate function: $functionName" }
                 Locale.KOREAN  { "경고: 일치하는 함수를 찾을 수 없음: $functionName" }
             }
             return null
         }
-        val guard = eventGuards[module.context]
-            ?.takeIf { functionName != UncaughtErrors.FUNCTION }
-        return withClassLoader(null) {
-            guard?.call(function, functionName, args) ?: function.call(*args)
-        }.`as`(Any::class.java)
+        // Most event functions return nothing, which needs no conversion.
+        return if (result.isUndefined) null else result.`as`(Any::class.java)
     }
 
     override fun eval(code: String, options: Map<String, String>): Any {
@@ -228,6 +234,7 @@ class JSNeon: Language() {
             .sandbox(buildSandboxPolicy(javaAccess = allowJavaAccess))
             .hostAccess(if (allowJavaAccess) hostAccess else HostAccess.NONE)
             .webGlobals(true)
+            .directHostCalls(BuildConfig.SCRIPT_JIT)
             .build()
 
         return engine.newContext().use { context ->
@@ -315,9 +322,9 @@ class JSNeon: Language() {
                 return null
             val spread: Array<Any?> = args.getOrNull(2).let { extra ->
                 when {
-                    extra == null  -> if (args.size > 2) arrayOf<Any?>(null) else emptyArray<Any?>()
+                    extra == null  -> if (args.size > 2) arrayOf(null) else emptyArray<Any?>()
                     extra.isArray  -> Array(extra.arraySize.toInt()) { i -> extra.getElement(i.toLong()) }
-                    else           -> arrayOf<Any?>(extra)
+                    else           -> arrayOf(extra)
                 }
             }
             return try {
@@ -325,12 +332,12 @@ class JSNeon: Language() {
                 for (n in 0 until count) {
                     results += try {
                         withClassLoader(null) { function.call(*spread) }
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         null
                     }
                 }
                 arrayOfResults.call(*results.toTypedArray())
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 null
             }
         }
@@ -510,7 +517,6 @@ class JSNeon: Language() {
                         }
                         dependency = CONF_OPTIMIZE_CODE
                         icon = Icon.COMPRESS
-                        iconTintColor = color { "#57837B" }
                         items = listOf("Interpreter", "Compiled", "Adaptive")
                         defaultIndex = DEF_OPTIMIZATION_LEVEL
                     }
@@ -527,7 +533,6 @@ class JSNeon: Language() {
                         }
                         defaultValue = false
                         icon = Icon.DEVELOPER_BOARD
-                        iconTintColor = color { "#E5707E" }
                     }
                     toggle {
                         id = CONF_LOAD_EXT_MODULES
@@ -541,7 +546,6 @@ class JSNeon: Language() {
                         }
                         defaultValue = true
                         icon = Icon.FOLDER
-                        iconTintColor = color { "#C7B198" }
                     }
                     toggle {
                         id = CONF_EXT_MODULE_SANDBOX
@@ -556,7 +560,6 @@ class JSNeon: Language() {
                         }
                         defaultValue = true
                         icon = Icon.LOCK
-                        iconTintColor = color { "#F8B400" }
                     }
                 }
             }
@@ -573,12 +576,15 @@ private const val UNCAUGHT_GUARD = "(function (fn, sink) { return function () { 
     "return false; } return true; }; })"
 
 /**
- * Wraps an event function for one call, so that a Promise it returns is followed from inside the context: its rejection
- * goes to the sink, with the call it came from, instead of being reported as an unhandled one with no call to name.
- * What the function returns or throws is passed on as it is.
+ * Makes the function that calls the module's exported function `name`, read at each call as exports are live bindings;
+ * MISSING is what it returns when that isn't a function. A Promise the call returns is followed from inside the
+ * context: with a sink, its rejection goes there, with the call it came from, instead of being reported as an unhandled
+ * one with no call to name. What the function returns or throws is passed on as it is, and its `this` is undefined.
  */
-private const val EVENT_GUARD = "(function (fn, sink) { return function () { var r = fn.apply(undefined, arguments); " +
-    "if (r && typeof r.then === 'function') r.then(undefined, function (e) { sink.failed(e); }); return r; }; })"
+private const val EVENT_CALL = "(function (ns, name, sink, MISSING) { return function () { var fn = ns[name]; " +
+    "if (typeof fn !== 'function') return MISSING; var r = fn.apply(undefined, arguments); " +
+    "if (sink && r && typeof r.then === 'function') { var a = Array.prototype.slice.call(arguments); " +
+    "r.then(undefined, function (e) { sink.failed(name, a, e); }); } return r; }; })"
 
 /** What an event function's Promise was rejected with: the script's own value, which `onUncaughtError` is given. */
 internal class ScriptRejection(val value: NeonValue) : RuntimeException() {
@@ -597,28 +603,50 @@ internal class ScriptRejection(val value: NeonValue) : RuntimeException() {
         text
 }
 
-/** What the wrapper of one call of an event function tells of the Promise it returned; the script's engine calls it. */
+/**
+ * What the wrappers of a version's event functions tell of a Promise a call returned; the script's engine calls it, on
+ * the context's thread. The arguments are the call's as the script had them: a Java object is the one the app passed.
+ */
 internal class EventCallSink(
-    private val functionName: String,
-    private val args: Array<out Any>,
-    private val onRejected: (functionName: String, args: Array<out Any>, error: ScriptRejection) -> Unit,
+    private val onRejected: (functionName: String, args: Array<out Any?>, error: ScriptRejection) -> Unit,
 ) {
-    fun failed(error: NeonValue) =
+    fun failed(functionName: String, args: Array<Any?>, error: NeonValue) =
         onRejected(functionName, args, ScriptRejection(error))
 }
 
 /**
- * Calls the event functions of a version that has an `onUncaughtError`: an `async` one that rejects is told to
- * [onRejected] with its name and arguments, on the context's thread. Leaves no global behind.
+ * Calls the event functions [module] exports, of a version that has an `onUncaughtError`: an `async` one that rejects
+ * is told to [sink] with its name and arguments. A function's wrapper is made once and enters the context once a call,
+ * where reading the function, wrapping it and calling it entered three times. Leaves no global behind.
  */
-internal class NeonEventGuard(
-    context: NeonContext,
-    private val onRejected: (functionName: String, args: Array<out Any>, error: ScriptRejection) -> Unit,
-) {
-    private val wrap = context.eval(EVENT_GUARD, "event-guard.js")
+internal class NeonEventCalls(private val module: NeonValue, private val sink: EventCallSink) {
+    private val make = module.context.eval(EVENT_CALL, "event-call.js")
 
-    fun call(function: NeonValue, functionName: String, args: Array<out Any>): NeonValue =
-        wrap.call(function, EventCallSink(functionName, args, onRejected)).call(*args)
+    /** What a wrapper returns for a name the module exports no function by; no script can make it. */
+    private val missing = module.context.eval("Symbol('missing')", "event-call.js")
+
+    // Timers and the event loop call from other threads; a wrapper made twice is the same wrapper.
+    private val calls = ConcurrentHashMap<String, NeonValue>()
+
+    /** The names that have a wrapper: those of functions the module exports, among the ones called. */
+    internal val wrapped: Set<String>
+        get() = calls.keys
+
+    /** What the exported function [functionName] returned, or null when the module exports no such function. */
+    fun call(functionName: String, args: Array<out Any>): NeonValue? {
+        val call = calls.getOrPut(functionName) {
+            // The handler's own rejection is followed by its own wrapper (UNCAUGHT_GUARD), not reported to itself.
+            make.call(module, functionName, sink.takeIf { functionName != UncaughtErrors.FUNCTION }, missing)
+        }
+        val result = call.call(*args)
+        if (result == missing) {
+            // A script names the function another project is to call: wrappers kept for names that are no function
+            // would grow without end.
+            calls.remove(functionName, call)
+            return null
+        }
+        return result
+    }
 }
 
 /** Makes the handler's `detail`, with `args` as a JS array. */
@@ -667,9 +695,27 @@ internal fun neonUncaughtHandler(
     return handler
 }
 
+/** The loader the last call ran under, for the calls that follow: nearly all come from threads of one loader. */
+@Volatile
+private var lastRuntimeLoader: RuntimeClassLoader? = null
+
+/**
+ * The loader a script's call runs under on a thread whose own is [original]: one that also finds plugins' classes.
+ * It is kept rather than made for every call, with the classes it has found. Those are none the plugin loader doesn't
+ * keep as long itself: plugins are loaded once, as the app starts, and a class it has found it gives until the app
+ * shuts down.
+ */
+internal fun runtimeLoaderOver(original: ClassLoader?): ClassLoader {
+    // A call inside another, or a thread started during one: it already has such a loader.
+    if (original is RuntimeClassLoader)
+        return original
+    return lastRuntimeLoader?.takeIf { it.parent === original }
+        ?: RuntimeClassLoader(original).also { lastRuntimeLoader = it }
+}
+
 private inline fun <T> withClassLoader(classLoader: ClassLoader?, block: () -> T): T {
     val original = currentThread.contextClassLoader
-    currentThread.contextClassLoader = classLoader ?: RuntimeClassLoader(original)
+    currentThread.contextClassLoader = classLoader ?: runtimeLoaderOver(original)
     return try {
         block()
     } finally {
