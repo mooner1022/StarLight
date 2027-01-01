@@ -1,56 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One entry of a list option: its name and a line about it, with an icon in front when there is one. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/layout_simple_list_item"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:minHeight="44dp">
+    android:minHeight="@dimen/sl_row_min_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/sl_row_pad"
+    android:paddingTop="@dimen/sl_row_pad_v"
+    android:paddingEnd="@dimen/sl_row_pad"
+    android:paddingBottom="@dimen/sl_row_pad_v">
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_gravity="center_vertical"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="8dp"
-        android:contentDescription="icon"
-        android:scaleType="fitCenter"
-        tools:ignore="HardcodedText"/>
+        style="@style/SL.RowIcon"
+        android:layout_marginEnd="@dimen/sl_row_gap"
+        android:scaleType="fitCenter"/>
 
     <LinearLayout
-        android:orientation="vertical"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:paddingVertical="8dp">
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
-            tools:text="TEXT"
             android:id="@+id/title"
+            style="@style/SL.RowTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_round_bold"
-            android:maxLines="1"
-            android:textSize="15sp"/>
+            tools:text="TEXT"/>
 
         <TextView
-            tools:text="Description"
             android:id="@+id/description"
+            style="@style/SL.RowBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/nanumsquare_round_light"
-            android:visibility="visible"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/icon"
-            app:layout_constraintStart_toStartOf="parent"/>
+            android:layout_marginTop="2dp"
+            tools:text="Description"/>
 
     </LinearLayout>
 

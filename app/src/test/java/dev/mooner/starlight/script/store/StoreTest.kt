@@ -8,11 +8,14 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
+import kotlin.concurrent.thread
 
 class StoreTest {
 
@@ -139,6 +142,37 @@ class StoreTest {
         assertEquals("{ broken", File(project, "data/store/w.broken.json").readText())
         assertEquals("{\"a\":2}", Json.parseToJsonElement(file("w").readText()).toString())
         assertEquals(1, home.warnings.size)
+    }
+
+    @Test
+    fun `a save that fails leaves its changes to the next`() {
+        val data = dataOf("f")
+        data.open()
+        data.set("a", JsonPrimitive(1))
+        data.set("b", JsonPrimitive(1))
+        val inTheWay = File(file("f").path + ".tmp").apply { mkdirs() }
+        assertThrows(IOException::class.java) { data.save() }
+        data.open()
+        data.delete("a")
+        inTheWay.delete()
+        data.save()
+        assertEquals("{\"b\":1}", Json.parseToJsonElement(file("f").readText()).toString())
+    }
+
+    @Test
+    fun `changes made while the file is written are saved after it`() {
+        val data = dataOf("p")
+        data.open()
+        val writers = List(4) { writer ->
+            thread {
+                repeat(200) { data.set("$writer", JsonPrimitive(it)) }
+                data.save()
+            }
+        }
+        while (writers.any(Thread::isAlive))
+            data.save()
+        assertEquals(List(4) { "199" }, List(4) { "${data.get("$it")}" })
+        assertEquals(data.all(), Json.parseToJsonElement(file("p").readText()))
     }
 
     @Test

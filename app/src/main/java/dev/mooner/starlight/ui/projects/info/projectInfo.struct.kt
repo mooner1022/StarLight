@@ -8,7 +8,9 @@ package dev.mooner.starlight.ui.projects.info
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import dev.mooner.configdsl.ConfigAction
 import dev.mooner.configdsl.Icon
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.InfoState
 import dev.mooner.configdsl.options.OptionStatus
@@ -25,7 +27,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlin.time.Duration.Companion.seconds
 
-fun Context.getProjectInfoItems(project: Project) = config {
+fun Context.getProjectInfoItems(project: Project) = getProjectInfoItems(project) {
+    (context.findActivity() as? ComponentActivity)?.exportProject(project)
+}
+
+internal fun Context.getProjectInfoItems(project: Project, onExport: ConfigAction) = config {
     val defaultColor = getColor(R.color.text_gold)
     val info = project.info
     val lang = project.getLanguage()
@@ -40,7 +46,6 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 value = info.name
                 copyable = true
                 icon = Icon.PROJECTS
-                iconTintColor = color { "#316B83" }
             }
             info {
                 id = "mainScript"
@@ -48,14 +53,12 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 value = info.mainScript
                 copyable = true
                 icon = Icon.EXIT_TO_APP
-                iconTintColor = color { "#F4D19B" }
             }
             info {
                 id = "birth"
                 title = getString(R.string.project_info_birth_title)
                 value = TimeUtils.formatMillis(info.createdMillis, "yyyy/MM/dd HH:mm:ss")
                 icon = Icon.ADD
-                iconTintColor = color { "#BEAEE2" }
             }
             textList {
                 id = "listeners"
@@ -65,7 +68,6 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 copyable = true
                 emptyText = getString(R.string.project_info_listeners_empty)
                 icon = Icon.ARROW_LEFT
-                iconTintColor = color { "#98DDCA" }
             }
             textList {
                 id = "packages"
@@ -75,7 +77,6 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 copyable = true
                 emptyText = getString(R.string.project_info_packages_empty)
                 icon = Icon.DEVELOPER_BOARD
-                iconTintColor = color { "#ff9966" }
             }
         }
     }
@@ -90,21 +91,18 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 description = lang.id
                 value = lang.name
                 icon = Icon.DEVELOPER_MODE
-                iconTintColor = color { "#4568DC" }
             }
             info {
                 id = "fileExt"
                 title = getString(R.string.project_info_file_ext_title)
                 value = lang.fileExtension
                 icon = Icon.FOLDER
-                iconTintColor = color { "#7A69C7" }
             }
             info {
                 id = "reqRelease"
                 title = getString(R.string.project_info_req_release_title)
                 value = getString(if (lang.requireRelease) R.string.project_info_req_release_yes else R.string.project_info_req_release_no)
                 icon = Icon.DELETE_SWEEP
-                iconTintColor = color { "#B06AB3" }
             }
         }
     }
@@ -118,20 +116,17 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 title = getString(R.string.project_info_thread_name_title)
                 value = project.threadPoolName ?: getString(R.string.project_info_thread_name_none)
                 icon = Icon.LAYERS
-                iconTintColor = color { "#3A1C71" }
             }
             info {
                 id = "jobs"
                 title = getString(R.string.project_info_jobs_title)
                 icon = Icon.TIMER
-                iconTintColor = color { "#57837B" }
                 bindValue(every = 1.seconds) { getString(R.string.project_info_jobs_value, project.activeJobs(), project.queuedEvents()) }
             }
             info {
                 id = "isCompiled"
                 title = getString(R.string.project_info_is_compiled_title)
                 icon = Icon.REFRESH
-                iconTintColor = color { "#D76D77" }
                 bind(flow {
                     while (true) {
                         emit(if (project.isCompiled) InfoState(getString(R.string.project_info_is_compiled_done), OptionStatus.OK) else InfoState(getString(R.string.project_info_is_compiled_needed), OptionStatus.WARNING))
@@ -143,7 +138,7 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 id = "isEnabled"
                 title = getString(R.string.project_info_is_enabled_title)
                 icon = Icon.EDIT_ATTRIBUTES
-                iconTintColor = color { "#FFAF7B" }
+                iconTintColor = getColor(SlR.color.sl_ok)
                 bind(flow {
                     while (true) {
                         emit(if (info.isEnabled) InfoState(getString(R.string.project_info_is_enabled_on), OptionStatus.OK) else InfoState(getString(R.string.project_info_is_enabled_off), null))
@@ -163,10 +158,8 @@ fun Context.getProjectInfoItems(project: Project) = config {
                 title = getString(R.string.project_info_export_title)
                 description = getString(R.string.project_info_export_desc)
                 icon = Icon.ARCHIVE
-                iconTintColor = color { "#4568DC" }
-                action {
-                    (context.findActivity() as? ComponentActivity)?.exportProject(project)
-                }
+                iconTintColor = getColor(SlR.color.sl_info)
+                action(onExport)
             }
         }
     }

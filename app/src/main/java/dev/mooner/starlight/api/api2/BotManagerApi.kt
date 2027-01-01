@@ -598,7 +598,7 @@ class BotManagerApi: Api<BotManagerApi.BotManager>() {
         internal fun deliverCommand(message: Message) {
             if (message.room.isDebugRoom)
                 debugRoom = message.room
-            val (command, args) = Api2Command.parse(message.message, prefix) ?: return
+            val (command, args) = Api2Command.parse(message.rawMessage, prefix) ?: return
             val author = lastMessage?.takeIf { it.source === message }?.author
             deliver(Api2Events.COMMAND, Api2Command(message, command, args, author))
         }

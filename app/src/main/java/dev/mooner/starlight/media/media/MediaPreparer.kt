@@ -88,21 +88,14 @@ class MediaPreparer(
             val key = MediaCache.keyForUrl(url)
             val hit = cache.lookup(key) ?: run {
                 val temp = cache.newTempFile()
-                val result = try {
-                    downloader.download(url, temp, options.timeoutMillis, options.headers, options.maxBytes)
-                } catch (e: Throwable) {
-                    temp.delete()
-                    throw e
-                }
-                val ext = remoteExtension(url, result)
+                val (_, ext) = download(url, temp, options)
                 cache.store(key, temp, ext, FileTypes.mimeOf(ext), source = url)
             }
             return fromCache(hit, name, work)
         }
 
         val temp = work.newTempFile()
-        val result = downloader.download(url, temp, options.timeoutMillis, options.headers, options.maxBytes)
-        val ext = remoteExtension(url, result)
+        val (result, ext) = download(url, temp, options)
         val fileName = name
             ?: FileTypes.fileNameOfContentDisposition(result.contentDisposition)
             ?: FileTypes.fileNameOfUrl(result.url)
@@ -148,15 +141,57 @@ class MediaPreparer(
         return Prepared(target, hit.entry.mime)
     }
 
+    /**
+     * Downloads [url] into [temp] and picks its extension. [temp] is deleted if either fails, also when the download is
+     * refused as not the file [url] names, so nothing refused is kept or cached.
+     */
+    private fun download(url: String, temp: File, options: Options): Pair<Downloader.Result, String> =
+        try {
+            val result = downloader.download(url, temp, options.timeoutMillis, options.headers, options.maxBytes)
+            result to remoteExtension(url, result)
+        } catch (e: Throwable) {
+            temp.delete()
+            throw e
+        }
+
+    /**
+     * The extension of a download: what its data is, narrowed by what the URL, the server's file name and its type say.
+     *
+     * Servers answer some requests for a file with something else and status 200: an error, login or hotlink
+     * protection page, or nothing at all. Sent under the URL's extension, that would be reported as sent. So data no
+     * signature recognizes is refused when it is empty, a web page (unless the URL or the server's file name names a
+     * text file such as `.html` or `.txt`), or text named as an image, a video or a sound.
+     */
     private fun remoteExtension(url: String, result: Downloader.Result): String {
         val header = FileTypes.readHeader(result.file)
-        val hints = listOf(
-            FileTypes.extensionOfUrl(url),
-            FileTypes.extensionOfUrl(result.url),
-            FileTypes.extensionOfName(FileTypes.fileNameOfContentDisposition(result.contentDisposition)),
-            FileTypes.extensionOfMime(result.contentType),
-        )
-        return FileTypes.resolveExtension(FileTypes.sniff(header), hints, header)
+        if (header.isEmpty())
+            throw PrepareException("Got no data (0 bytes): ${result.url}")
+        val ofUrl = FileTypes.extensionOfUrl(url)
+        val ofServerName = FileTypes.extensionOfName(FileTypes.fileNameOfContentDisposition(result.contentDisposition))
+        // What the file is named as, also where a redirect led; the server's type of what it sent comes last.
+        val named = listOf(ofUrl, FileTypes.extensionOfUrl(result.url), ofServerName)
+        val match = FileTypes.sniff(header)
+        if (match == null)
+            refuseOtherContent(header, named.filterNotNull(), listOfNotNull(ofUrl, ofServerName), result)
+        return FileTypes.resolveExtension(match, named + FileTypes.extensionOfMime(result.contentType), header)
+    }
+
+    /**
+     * Refuses data with no known signature that can't be the file it is [named] as; see [remoteExtension]. [requested]
+     * leaves out where a redirect led, which for a login or error page is often a `.html` page.
+     */
+    private fun refuseOtherContent(header: ByteArray, named: List<String>, requested: List<String>, result: Downloader.Result) {
+        val type = result.contentType?.let { " ($it)" }.orEmpty()
+        // A text file asked for as one, as .html or .txt, may hold markup.
+        if (FileTypes.looksLikeHtml(header, result.contentType) && requested.none { FileTypes.mimeOf(it).startsWith("text/") })
+            throw PrepareException(
+                "Got a web page$type instead of a file, such as an error, login or hotlink protection page " +
+                    "(the headers option can send a Referer or cookies): ${result.url}"
+            )
+        // The extension it would be sent under.
+        val claimed = named.firstOrNull()
+        if (claimed != null && FileTypes.namesMedia(claimed) && FileTypes.looksLikeText(header))
+            throw PrepareException("Got text$type instead of a $claimed file: ${result.url}")
     }
 
     private fun generatedName(ordinal: Int): String =

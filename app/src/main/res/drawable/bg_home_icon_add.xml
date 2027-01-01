@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The add icon at the 18dp a button's leading icon takes; tint it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/sl_btn_icon"
+        android:height="@dimen/sl_btn_icon"
+        android:drawable="@drawable/ic_sl_add"
+        android:gravity="center"/>
+</layer-list>

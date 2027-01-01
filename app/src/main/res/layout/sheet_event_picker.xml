@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the event picker sheet holds: how many events are chosen, the sources with their events (groups on an L2 fill,
+  as the sheet itself is L1), and the text editor for the entries. The sheet's own frame, title and buttons are the
+  shared sheet's.
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,13 +13,12 @@
 
     <TextView
         android:id="@+id/summary"
+        style="@style/SL.Text.Body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
         android:layout_marginBottom="4dp"
         android:fontFamily="@font/wantedsans_medium"
-        android:textColor="@color/text"
-        android:textSize="14sp"
         tools:text="이벤트 3개를 받아요"/>
 
     <LinearLayout
@@ -31,31 +35,29 @@
         android:visibility="gone">
 
         <TextView
+            style="@style/SL.SectionNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="8dp"
-            android:fontFamily="@font/wantedsans_regular"
-            android:text="@string/event_picker_raw_hint"
-            android:textColor="@color/text_sub"
-            android:textSize="13sp"/>
+            android:text="@string/event_picker_raw_hint"/>
 
         <MultiAutoCompleteTextView
             android:id="@+id/editor"
-            android:layout_width="match_parent"
+            style="@style/SL.Input"
             android:layout_height="wrap_content"
-            android:background="@drawable/configdsl_field_background"
             android:completionThreshold="1"
             android:dropDownHeight="wrap_content"
-            android:fontFamily="@font/jbmono_nl_regular"
+            android:fontFamily="@font/maple_mono_nl_regular"
             android:gravity="top|start"
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textNoSuggestions|textVisiblePassword"
+            android:maxLines="1000"
             android:minLines="6"
-            android:padding="12dp"
-            android:popupBackground="@drawable/configdsl_field_background"
-            android:textColor="@color/text"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:popupBackground="@drawable/bg_sl_popup"
             android:textSize="13sp"
             tools:ignore="LabelFor"
             tools:text="starlight.*\n!starlight.message.legacy"/>
@@ -64,8 +66,8 @@
             android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             android:layout_marginStart="4dp"
+            android:layout_marginTop="8dp"
             android:orientation="vertical"/>
     </LinearLayout>
 </LinearLayout>

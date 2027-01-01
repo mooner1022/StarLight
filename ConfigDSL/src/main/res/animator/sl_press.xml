@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A button gives a little under the finger: 0.97 of its size, in sl_dur_quick. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:state_enabled="true">
+        <set>
+            <objectAnimator android:duration="@integer/sl_dur_quick" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleX" android:valueTo="0.97" android:valueType="floatType"/>
+            <objectAnimator android:duration="@integer/sl_dur_quick" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueTo="0.97" android:valueType="floatType"/>
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator android:duration="@integer/sl_dur_quick" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleX" android:valueTo="1" android:valueType="floatType"/>
+            <objectAnimator android:duration="@integer/sl_dur_quick" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueTo="1" android:valueType="floatType"/>
+        </set>
+    </item>
+</selector>

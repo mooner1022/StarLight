@@ -14,8 +14,10 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.view.isVisible
 import dev.mooner.configdsl.*
+import dev.mooner.configdsl.adapters.FormRecyclerView
 import dev.mooner.configdsl.utils.hasFlag
 import dev.mooner.configdsl.utils.legibleOnPage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,6 +44,13 @@ class CategoryConfigOption(
 
     val isDevModeOnly get() = flags hasFlag FLAG_DEV_MODE_ONLY
 
+    /** Whether the category belongs on the status face, see [FLAG_STATUS]. */
+    val isStatus get() = flags hasFlag FLAG_STATUS
+
+    /** This category with [items] of it only: they are handed to the copy, which is used in place of this one. */
+    internal fun withItems(items: List<ConfigOption<*, *>>): CategoryConfigOption =
+        CategoryConfigOption(id, title, flags, textColor, items)
+
     override val icon        : IconInfo = IconInfo.none()
     override val default     : MutableMap<String, JsonElement> = hashMapOf()
     override val description : String? = null
@@ -63,8 +72,12 @@ class CategoryConfigOption(
         val view = LayoutInflater
             .from(parent.context)
             .inflate(R.layout.config_category, parent, false)
-        return CategoryViewHolder(view)
+        return CategoryViewHolder(view).apply { inSheet = parent is FormRecyclerView || parent.isOnSheet() }
     }
+
+    /** Whether the list is laid out inside a sheet, which its host marks with the [R.id.sl_sheet_surface] tag. */
+    private fun View.isOnSheet(): Boolean =
+        generateSequence(this) { it.parent as? View }.any { it.getTag(R.id.sl_sheet_surface) != null }
 
     override fun dataFromJson(jsonElement: JsonElement): MutableMap<String, JsonElement> =
         jsonElement.jsonObject.toMutableMap()
@@ -87,7 +100,7 @@ class CategoryConfigOption(
                 text = it
                 visibility = View.VISIBLE
                 // Whatever colour the title was given, it has to be readable on the light theme too.
-                setTextColor(context.legibleOnPage(textColor ?: context.getColor(R.color.text)))
+                setTextColor(context.legibleOnPage(textColor ?: context.getColor(R.color.sl_text_2)))
             }
         } ?: let {
             holder.title.visibility = View.GONE
@@ -120,8 +133,19 @@ class CategoryConfigOption(
             childEvents.onEach(::onChildEvent).launchIn(scope)
             for (option in childOptions) {
                 option.scope = scope
+                // Each on its own: one that fails stops, and the others of the option and of the category go on.
                 for (binding in option.bindings)
-                    scope.launch { option.binding() }
+                    scope.launch {
+                        try {
+                            option.binding()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            option.reportError(ConfigDSL.CALL_BINDING, e)
+                        } catch (e: LinkageError) {
+                            option.reportError(ConfigDSL.CALL_BINDING, e)
+                        }
+                    }
             }
         }
 
@@ -188,7 +212,11 @@ class CategoryConfigOption(
         var hasVisibleAbove = false
         childOptions.forEachIndexed { index, option ->
             val rule = option.visibleRule
-            val visible = rule == null || rule.predicate(currentJson(rule.id))
+            // A rule that fails leaves its row shown. It runs inside the loop that passes on each changed value to
+            // be saved, which what it throws would end.
+            val visible = rule == null || option.guarded(ConfigDSL.CALL_VISIBLE_WHEN, fallback = true, once = true) {
+                rule.predicate(currentJson(rule.id))
+            }
             holder.rows[index].itemView.isVisible = visible
             holder.dividers[index]?.isVisible = visible && hasVisibleAbove
             if (visible)
@@ -216,12 +244,42 @@ class CategoryConfigOption(
         const val FLAG_NONE: Int = 0x0
 
         const val FLAG_DEV_MODE_ONLY: Int = 0x1
+
+        /**
+         * Puts the category on the status face of a screen that has one, as a plugin's settings screen does: the
+         * face for what the plugin shows and does now, apart from the settings that are saved.
+         *
+         * Only the items that keep no value go there: info, progress, text list and button. The others, and an
+         * option a plugin makes itself unless it says otherwise ([ConfigOption.storesValue]), stay with the
+         * settings under the same title, as nothing is saved on the status face. A category split this way is two
+         * groups: a `dependency` or `visibleWhen` in one that names an item of the other sees the value there was
+         * when its group was drawn, not a change made since.
+         *
+         * A host that doesn't know this flag, as StarLight before 1.3.0, shows the category among the settings as
+         * it always did. The value is compiled into the plugin, so using it doesn't need a newer host.
+         *
+         * @since 1.3.0
+         */
+        const val FLAG_STATUS: Int = 0x2
     }
 
     class CategoryViewHolder(itemView: View): BaseViewHolder(itemView) {
 
         val title    : TextView     = itemView.findViewById(R.id.title)
         val container: LinearLayout = itemView.findViewById(R.id.itemContainer)
+
+        init {
+            // The group is a card; its rows' presses stop at the card's rounded corners.
+            container.clipToOutline = true
+        }
+
+        /** Whether the group sits on a sheet. A sheet is the L1 surface itself, so a group on it steps down to L2. */
+        internal var inSheet: Boolean = false
+            set(value) {
+                field = value
+                if (value)
+                    container.setBackgroundResource(R.drawable.bg_sl_fill_md)
+            }
 
         internal var boundOption: CategoryConfigOption? = null
         internal val rows: MutableList<BaseViewHolder> = arrayListOf()
@@ -231,13 +289,15 @@ class CategoryConfigOption(
             container.removeAllViews()
             rows.clear()
             dividers.clear()
-            val dividerInset = container.resources.getDimensionPixelSize(R.dimen.configdsl_divider_inset)
-            val dividerEndInset = container.resources.getDimensionPixelSize(R.dimen.card_radius)
+            // The hairline between two rows runs from where their text starts to the row's padding at the end.
+            val dividerInset = container.resources.getDimensionPixelSize(R.dimen.sl_divider_inset)
+            val dividerEndInset = container.resources.getDimensionPixelSize(R.dimen.sl_row_pad)
+            val dividerHeight = container.resources.getDimensionPixelSize(R.dimen.sl_stroke)
             options.forEachIndexed { index, option ->
                 dividers += if (index > 0)
                     View(container.context).apply {
-                        setBackgroundResource(R.color.configdsl_divider)
-                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply {
+                        setBackgroundResource(R.color.sl_line)
+                        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dividerHeight).apply {
                             marginStart = dividerInset
                             marginEnd = dividerEndInset
                         }
@@ -245,9 +305,21 @@ class CategoryConfigOption(
                 else
                     null
                 val row = option.onCreateViewHolder(container)
+                if (inSheet)
+                    row.stepDownForSheet()
                 container.addView(row.itemView)
                 rows += row
             }
+        }
+
+        /** A group on a sheet is L2 itself, so what a row of it draws on L2 moves one step further on. */
+        private fun BaseViewHolder.stepDownForSheet() {
+            if (this is StringConfigOption.StringViewHolder)
+                editTextString.setBackgroundResource(R.drawable.configdsl_input_in_sheet)
+            itemView.findViewById<View>(R.id.spinner)?.setBackgroundResource(R.drawable.configdsl_spinner_in_sheet)
+            itemView.findViewById<View>(R.id.index)?.setBackgroundResource(R.drawable.bg_sl_fill_2_xs)
+            itemView.findViewById<View>(R.id.listBlock)?.setBackgroundResource(R.drawable.bg_sl_fill_2)
+            itemView.findViewById<View>(R.id.lines)?.setBackgroundResource(R.drawable.bg_sl_fill_2)
         }
 
         override fun setEnabled(enabled: Boolean) {}

@@ -7,10 +7,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
-import androidx.constraintlayout.widget.ConstraintLayout
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.MutableDataMap
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.adapters.ConfigAdapter
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.list
@@ -190,14 +190,13 @@ class NotificationRulesActivity : AppCompatActivity() {
                     description = getString(R.string.rules_auto_desc)
                     defaultValue = true
                     icon = Icon.LAUNCH
-                    iconTintColor = color { "#7EAA92" }
+                    iconTintColor = getColor(SlR.color.sl_ok)
                 }
                 list {
                     id = "rules"
                     title = getString(R.string.rules_list_title)
                     description = getString(R.string.rules_list_desc)
                     icon = Icon.DEVELOPER_BOARD
-                    iconTintColor = color { "#7EAA92" }
                     dependency = "!auto_rule"
                     structure {
                         string {
@@ -205,7 +204,6 @@ class NotificationRulesActivity : AppCompatActivity() {
                             title = getString(R.string.rules_package_title)
                             description = getString(R.string.rules_package_desc, PACKAGE_KAKAO_TALK)
                             icon = Icon.MARK_CHAT_READ
-                            iconTintColor = color { "#82A284" }
                             require = { str ->
                                 if (str.isBlank())
                                     getString(R.string.rules_package_empty)
@@ -218,7 +216,6 @@ class NotificationRulesActivity : AppCompatActivity() {
                             title = getString(R.string.rules_spec_title)
                             //description = ""
                             icon = Icon.BRANCH
-                            iconTintColor = color { "#ACBCFF" }
                             defaultIndex = 0
                             items = specs.mapIndexed { index, messageParserSpec -> "$index: ${messageParserSpec.name}" }
                         }
@@ -227,7 +224,6 @@ class NotificationRulesActivity : AppCompatActivity() {
                             title = getString(R.string.rules_user_id_title)
                             description = getString(R.string.rules_user_id_desc)
                             icon = Icon.ACCOUNT_BOX
-                            iconTintColor = color { "#DEB6AB" }
                             defaultValue = "0"
                             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
                             require = { str ->
@@ -245,7 +241,7 @@ class NotificationRulesActivity : AppCompatActivity() {
                     }
                     onDraw { view, data ->
                         val binding = view
-                            .findViewById<ConstraintLayout>(R.id.layout_simple_list_item)
+                            .findViewById<View>(R.id.layout_simple_list_item)
                             .let(CardSimpleListItemBinding::bind)
 
                         binding.title.text = data["package_name"]!!.jsonPrimitive.content

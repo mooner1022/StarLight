@@ -11,9 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.ColorInt
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.view.setMargins
-import androidx.core.view.updateLayoutParams
-import androidx.recyclerview.widget.RecyclerView
 import dev.mooner.configdsl.*
 import dev.mooner.configdsl.adapters.OnValueUpdatedListener
 import dev.mooner.configdsl.options.CategoryConfigOption
@@ -59,14 +56,23 @@ class PageConfigOption(
 
     override fun onDraw(holder: PageViewHolder, data: MutableDataMapEntry) {
         val preprocessed = preprocessData(data)
-        if (!isRootOption)
-            holder.layout.updateLayoutParams<RecyclerView.LayoutParams> {
-                setMargins(0)
-            }
+        if (isRootOption) {
+            // On the page: a card of its own.
+            holder.layout.setBackgroundResource(R.drawable.bg_sl_card_press)
+        } else {
+            // In a group: a row of the group's card, with no card of its own.
+            holder.layout.setBackgroundResource(R.drawable.bg_sl_row)
+            (holder.layout.layoutParams as? ViewGroup.MarginLayoutParams)
+                ?.takeIf { it.topMargin != 0 }
+                ?.let { params ->
+                    params.setMargins(0, 0, 0, 0)
+                    holder.layout.layoutParams = params
+                }
+        }
 
         holder.title.apply {
             text = title
-            setTextColor(textColor ?: context.getColor(R.color.text))
+            setTextColor(textColor ?: context.getColor(R.color.sl_text_1))
         }
 
         require(title.isNotBlank()) { "Title is required for page option." }

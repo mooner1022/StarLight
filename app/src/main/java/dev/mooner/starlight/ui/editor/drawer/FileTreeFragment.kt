@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentFileTreeBinding
 import dev.mooner.starlight.plugincore.utils.getStarLightDirectory
@@ -44,14 +45,14 @@ class FileTreeFragment : Fragment() {
             ?.let { LOCKED_FILE_NAMES + it }
             ?: LOCKED_FILE_NAMES
         treeAdapter = if (isEditor)
-            FileTreeAdapter(activity, parent, lockedFiles) { file ->
+            FileTreeAdapter(activity, lifecycleScope, parent, lockedFiles) { file ->
                 activity.apply {
                     openFile(file)
                     closeDrawer(GravityCompat.START, true)
                 }
             }
         else
-            FileTreeAdapter(activity, parent, lockedFiles) {}
+            FileTreeAdapter(activity, lifecycleScope, parent, lockedFiles) {}
         treeAdapter.currentFile = (activity as? DefaultEditorActivity)?.currentFile
     }
 
@@ -67,6 +68,8 @@ class FileTreeFragment : Fragment() {
         binding.rvFileTree.apply {
             adapter = treeAdapter
             itemAnimator = null
+            // The tree scrolls inside its rounded panel and is cut at the panel's edge.
+            (this.parent as View).clipToOutline = true
         }
 
         binding.buttonNewFile.setOnClickListener {
@@ -82,7 +85,7 @@ class FileTreeFragment : Fragment() {
             TooltipCompat.setTooltipText(button, button.contentDescription)
 
         treeAdapter.onTreeChanged = ::updateSummary
-        updateSummary()
+        treeAdapter.requestUpdate()
 
         return binding.root
     }
@@ -104,6 +107,8 @@ class FileTreeFragment : Fragment() {
 
     fun refresh(currentFile: File?) {
         treeAdapter.currentFile = currentFile
+        // What is shown at once, as the folder may take a while to read.
+        treeAdapter.notifyItemRangeChanged(0, treeAdapter.itemCount)
         treeAdapter.requestUpdate()
     }
 

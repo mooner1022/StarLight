@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pin star, filled: shown on what is pinned. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12 4.2l2.35 4.8 5.25.75-3.8 3.7.9 5.25L12 16.2l-4.7 2.5.9-5.25-3.8-3.7 5.25-.75z"
+        android:fillColor="@color/sl_attn_dot"
+        android:strokeColor="@color/sl_attn_dot"
+        android:strokeWidth="1.75"
+        android:strokeLineJoin="round"/>
+</vector>

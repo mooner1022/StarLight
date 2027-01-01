@@ -12,24 +12,24 @@ import dev.mooner.configdsl.DataMap
 import dev.mooner.configdsl.MutableDataMap
 import dev.mooner.starlight.plugincore.Session.json
 import dev.mooner.starlight.plugincore.config.data.category.MutableConfigCategory
+import dev.mooner.starlight.plugincore.utils.MovableFolder
 import dev.mooner.starlight.plugincore.utils.readConfigData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
-class FileConfig(
-    file: File
+class FileConfig internal constructor(
+    private val folder: MovableFolder,
+    private val fileName: String,
 ): MutableConfig {
 
-    private val file = AtomicFile(file)
+    constructor(file: File): this(MovableFolder(file.absoluteFile.parentFile!!), file.name)
 
-    private val mutex: Mutex by lazy { Mutex(locked = false) }
-
-    private val mData: MutableDataMap by lazy { this.file.readConfigData() }
+    private val mData: MutableDataMap by lazy {
+        folder.read { AtomicFile(File(it, fileName)).readConfigData() }
+    }
 
     override fun getData(): DataMap =
         mData
@@ -59,9 +59,9 @@ class FileConfig(
 
     override fun push() {
         CoroutineScope(Dispatchers.IO).launch {
-            mutex.withLock {
-                file.writeText(json.encodeToString(mData))
-            }
+            // Read before the folder is held, which its first read waits for.
+            val data = mData
+            folder.write { AtomicFile(File(it, fileName)).writeText(json.encodeToString(data)) }
         }
     }
 

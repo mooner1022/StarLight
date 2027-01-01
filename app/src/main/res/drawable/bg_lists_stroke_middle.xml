@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card hairline over a row between the first and the last: its two sides only. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:top="-2dp"
+        android:bottom="-2dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
+        </shape>
+    </item>
+</layer-list>

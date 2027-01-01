@@ -17,6 +17,7 @@ import java.io.FileOutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.locks.ReentrantLock
 
 /**
  * One store of a project: the values in `data/store/<name>.json`, kept in memory as JSON, and written back a moment
@@ -39,21 +40,61 @@ internal class StoreData(val name: String, home: StoreHome) {
 
     private data class Stamp(val modified: Long, val length: Long)
 
+    /** Changes to a store's values, one on top of the other. */
+    private class Changes {
+        /** The value a key was set to, or null for one deleted. */
+        private val values = LinkedHashMap<String, JsonElement?>()
+
+        /** Whether everything was deleted before [values]. */
+        private var cleared = false
+
+        val isEmpty: Boolean
+            get() = values.isEmpty() && !cleared
+
+        fun put(key: String, value: JsonElement?) {
+            values[key] = value
+        }
+
+        fun clear() {
+            values.clear()
+            cleared = true
+        }
+
+        fun putAll(later: Changes) {
+            if (later.cleared)
+                clear()
+            values += later.values
+        }
+
+        fun applyTo(entries: LinkedHashMap<String, JsonElement>) {
+            if (cleared)
+                entries.clear()
+            for ((key, value) in values)
+                if (value == null) entries.remove(key) else entries[key] = value
+        }
+    }
+
     @Volatile
     var home: StoreHome = home
 
+    /** Guards the values. Never waited for by whoever holds [fileLock]. */
     private val lock = Any()
+
+    /** Held while the file is written, which [lock] isn't: scripts go on with the store meanwhile. */
+    private val fileLock = ReentrantLock()
 
     /** The values as the script sees them. */
     private var entries = LinkedHashMap<String, JsonElement>()
 
-    /** What changed since the file was last read or written: a value, or null for one deleted. */
-    private val pending = LinkedHashMap<String, JsonElement?>()
+    /** What changed since the file was last read, or a save took the changes. */
+    private var changes = Changes()
 
-    /** Whether everything was deleted since the file was last read or written; [pending] holds what came after. */
-    private var cleared = false
+    /** The changes a save took until the file has them; one that fails leaves them to the next. Set under [fileLock]. */
+    @Volatile
+    private var unwritten: Changes? = null
 
     /** The file as it was last read or written; null when there was none. */
+    @Volatile
     private var stamp: Stamp? = null
 
     private var loaded = false
@@ -61,7 +102,7 @@ internal class StoreData(val name: String, home: StoreHome) {
     private var saveScheduled = false
 
     private val hasChanges: Boolean
-        get() = pending.isNotEmpty() || cleared
+        get() = !changes.isEmpty || unwritten != null
 
     val file: File
         get() = home.directory.resolve(FOLDER).resolve("$name.json")
@@ -93,7 +134,7 @@ internal class StoreData(val name: String, home: StoreHome) {
 
     fun set(key: String, value: JsonElement) = synchronized(lock) {
         entries[key] = value
-        pending[key] = value
+        changes.put(key, value)
         scheduleSave()
     }
 
@@ -108,7 +149,7 @@ internal class StoreData(val name: String, home: StoreHome) {
     fun delete(key: String): Boolean = synchronized(lock) {
         if (entries.remove(key) == null)
             return false
-        pending[key] = null
+        changes.put(key, null)
         scheduleSave()
         true
     }
@@ -117,8 +158,7 @@ internal class StoreData(val name: String, home: StoreHome) {
         if (entries.isEmpty() && !hasChanges)
             return
         entries.clear()
-        pending.clear()
-        cleared = true
+        changes.clear()
         scheduleSave()
     }
 
@@ -128,19 +168,33 @@ internal class StoreData(val name: String, home: StoreHome) {
      *
      * Nothing is written for a project whose folder is gone, as after it was deleted.
      */
-    fun save() = synchronized(lock) {
-        if (!hasChanges)
-            return
-        if (!home.directory.isDirectory) {
-            pending.clear()
-            cleared = false
-            return
-        }
+    fun save() {
         val file = file
-        val disk = stampOf(file)
-        if (disk != stamp) {
-            val base = try {
-                read(file)
+        val values = synchronized(lock) {
+            // Along with the values, so that a save with later ones writes later too.
+            fileLock.lock()
+            runCatching { takeChanges(file) }
+        }
+        try {
+            write(file, JSON.encodeToString(JsonObject.serializer(), values.getOrThrow() ?: return))
+            stamp = stampOf(file)
+            unwritten = null
+        } finally {
+            fileLock.unlock()
+        }
+    }
+
+    /** The values for [file], with [changes] on top of what others changed there; null when there is nothing to write. */
+    private fun takeChanges(file: File): JsonObject? {
+        val taken = (unwritten ?: Changes()).apply { putAll(changes) }
+        changes = Changes()
+        unwritten = null
+        if (taken.isEmpty || !home.directory.isDirectory)
+            return null
+        unwritten = taken
+        if (stampOf(file) != stamp)
+            try {
+                entries = read(file).also(taken::applyTo)
             } catch (e: IllegalStateException) {
                 val broken = File(file.parentFile, "$name.broken.json")
                 file.renameTo(broken)
@@ -150,20 +204,8 @@ internal class StoreData(val name: String, home: StoreHome) {
                     Locale.KOREAN  { "스크립트 밖에서 바뀐 저장소 '$name'을(를) 읽을 수 없어 ${broken.name}(으)로 남기고, " +
                         "스크립트의 값으로 다시 저장했어요: ${e.message}" }
                 })
-                null
             }
-            if (base != null) {
-                if (!cleared)
-                    entries = base.also { merged -> pending.forEach { (key, value) -> if (value == null) merged.remove(key) else merged[key] = value } }
-                else
-                    entries = LinkedHashMap<String, JsonElement>().also { merged -> pending.forEach { (key, value) -> if (value != null) merged[key] = value } }
-            }
-        }
-        file.parentFile?.mkdirs()
-        write(file, JSON.encodeToString(JsonObject.serializer(), JsonObject(entries)))
-        stamp = stampOf(file)
-        pending.clear()
-        cleared = false
+        return JsonObject(LinkedHashMap(entries))
     }
 
     /** [save], with a failure told to the project's log rather than thrown. */
@@ -209,6 +251,7 @@ internal class StoreData(val name: String, home: StoreHome) {
 
     /** Writes [text] to a file beside [file] and puts it in its place, so the file is whole whenever it is read. */
     private fun write(file: File, text: String) {
+        file.parentFile?.mkdirs()
         val temp = File(file.parentFile, "${file.name}.tmp")
         FileOutputStream(temp).use { out ->
             out.write(text.toByteArray(Charsets.UTF_8))

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A file or photo attached to a message: a small box for its icon or thumbnail, its name, and a way to take it away. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
-    android:layout_height="40dp"
+    android:layout_height="36dp"
     android:layout_marginEnd="6dp"
-    android:background="@drawable/bg_agent_chip_outline"
+    android:background="@drawable/bg_sl_chip_secondary"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="4dp"
@@ -14,36 +15,35 @@
 
     <ImageView
         android:id="@+id/thumb"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:background="@drawable/bg_agent_code"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:importantForAccessibility="no"
-        android:padding="7dp"
+        android:padding="6dp"
         android:scaleType="centerCrop"
-        android:src="@drawable/ic_agent_attach"
-        app:tint="@color/agent_text_muted"/>
+        android:src="@drawable/ic_sl_attach"
+        app:tint="@color/sl_text_2"/>
 
     <TextView
         android:id="@+id/name"
+        style="@style/SL.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
         android:ellipsize="middle"
         android:fontFamily="@font/wantedsans_medium"
-        android:maxWidth="140dp"
         android:maxLines="1"
-        android:textColor="@color/agent_text"
+        android:maxWidth="140dp"
         android:textSize="12.5sp"
         tools:text="screenshot.png"/>
 
     <ImageButton
         android:id="@+id/remove"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/agent_remove_attachment"
         android:padding="8dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_agent_close"
-        app:tint="@color/agent_text_faint"/>
+        android:src="@drawable/ic_sl_close"
+        app:tint="@color/sl_text_3"/>
 </LinearLayout>

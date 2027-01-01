@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A step of the plan: its state as an icon, and what it is. The code picks the icon, its color and the text's. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,22 +10,22 @@
 
     <ImageView
         android:id="@+id/mark"
-        android:layout_width="16dp"
-        android:layout_height="16dp"
+        android:layout_width="@dimen/sl_icon_16"
+        android:layout_height="@dimen/sl_icon_16"
         android:layout_marginTop="1dp"
         android:importantForAccessibility="no"
         tools:src="@drawable/ic_agent_step_doing"
-        tools:tint="@color/agent_gold"/>
+        tools:tint="@color/sl_text_gold"/>
 
     <TextView
         android:id="@+id/text"
+        style="@style/SL.Text"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="9dp"
         android:layout_weight="1"
         android:fontFamily="@font/wantedsans_medium"
-        android:lineSpacingExtra="1dp"
-        android:textColor="@color/agent_text"
+        android:lineSpacingExtra="2dp"
         android:textSize="13sp"
         tools:text="명령어 모듈 작성"/>
 </LinearLayout>

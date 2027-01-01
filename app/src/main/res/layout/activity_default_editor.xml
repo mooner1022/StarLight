@@ -73,8 +73,10 @@
         <HorizontalScrollView
             android:id="@+id/scrollViewHotKeys"
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:background="@color/background"
+            android:layout_height="@dimen/sl_editor_hotkey_height"
+            android:background="@color/sl_canvas"
+            android:clipToPadding="false"
+            android:paddingHorizontal="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -84,7 +86,8 @@
                 android:id="@+id/layoutHotKeys"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:divider="@drawable/card_plugin_divider"
+                android:divider="@drawable/bg_editor_hotkey_gap"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:showDividers="middle"/>
 

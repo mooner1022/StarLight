@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sheet docked under a page (the editor's, the debug room's): L1 with the large radius at its top and no ring,
+     since its own top card covers that edge and the editor tints the whole of it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_surface"/>
+    <corners android:topLeftRadius="@dimen/sl_radius_lg" android:topRightRadius="@dimen/sl_radius_lg"/>
+</shape>

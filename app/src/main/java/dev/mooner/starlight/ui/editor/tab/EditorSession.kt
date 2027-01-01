@@ -16,7 +16,6 @@ data class EditorSession(
      * The file's size and time as they were when the tab last read or wrote it, to tell when something else changed
      * it since: StarLight AI, a script, another app. [NO_STAMP] before the tab has read it.
      */
-    @kotlinx.serialization.Transient
     var diskStamp: Long = NO_STAMP,
 ) {
 

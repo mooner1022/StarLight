@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <corners android:radius="20dp"/>
-    <solid android:color="@color/store_gold_soft"/>
-    <stroke
-        android:width="1dp"
-        android:color="@color/store_chip_stroke"/>
+<!-- The banner that says updates are waiting: a card of the page. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_surface"/>
+    <corners android:radius="@dimen/sl_radius_md"/>
+    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
 </shape>

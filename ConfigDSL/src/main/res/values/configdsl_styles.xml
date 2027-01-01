@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What ConfigDSL's rows need beyond the shared row styles. -->
+<resources>
+    <!-- A row with a field under its title has a title row at least this tall, and the field starts at the title:
+         the icon (sl_row_icon) and its gap (sl_row_gap) further in. -->
+    <dimen name="configdsl_row_top_min_height">36dp</dimen>
+    <dimen name="configdsl_row_body_inset">38dp</dimen>
+
+    <!-- A slider: a 5dp track, and an 18dp thumb with the gold halo of a press around it. -->
+    <style name="ConfigDSL.Slider" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressDrawable">@drawable/configdsl_slider_track</item>
+        <item name="android:thumb">@drawable/configdsl_slider_thumb</item>
+        <item name="android:background">@drawable/configdsl_slider_halo</item>
+        <item name="android:minHeight">5dp</item>
+        <item name="android:maxHeight">5dp</item>
+        <item name="android:thumbOffset">0dp</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingBottom">9dp</item>
+    </style>
+
+    <!-- A figure in a box at a row's end: a slider's value. -->
+    <style name="ConfigDSL.ValueBadge" parent="SL.Text">
+        <item name="android:background">@drawable/bg_sl_fill_xs</item>
+        <item name="android:fontFamily">@font/maple_mono_nl_regular</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">44dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>

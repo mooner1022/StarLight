@@ -18,6 +18,8 @@ import dev.mooner.starlight.plugincore.config.data.MutableConfig
 import dev.mooner.starlight.plugincore.event.EventHandler
 import dev.mooner.starlight.plugincore.event.Events
 import dev.mooner.starlight.plugincore.language.Language
+import dev.mooner.starlight.plugincore.logger.LogData
+import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.plugincore.logger.ProjectLogger
 import dev.mooner.starlight.plugincore.logger.internal.Logger
 import dev.mooner.starlight.plugincore.pipeline.SimplePipeline
@@ -29,8 +31,8 @@ import dev.mooner.starlight.plugincore.project.lifecycle.ProjectLifecycle
 import dev.mooner.starlight.plugincore.project.lifecycle.ProjectLifecycleRegistry
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
+import dev.mooner.starlight.plugincore.utils.MovableFolder
 import dev.mooner.starlight.plugincore.utils.currentThread
-import dev.mooner.starlight.plugincore.utils.hasFile
 import dev.mooner.starlight.plugincore.utils.require
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
@@ -39,6 +41,9 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.IOException
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -46,15 +51,21 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.CoroutineContext
 
 class ProjectImpl private constructor(
-    override val directory: File,
+    directory: File,
     private var mInfo: ProjectInfo
 ): Project() {
+
+    /** What StarLight itself writes in the project's folder goes through this, as [rename] moves it. */
+    private val folder = MovableFolder(directory)
+
+    override val directory: File
+        get() = folder.directory
 
     override val info: ProjectInfo
         get() = mInfo
 
     override val config: MutableConfig =
-        FileConfig(File(directory, CONFIG_FILE_NAME))
+        FileConfig(folder, CONFIG_FILE_NAME)
 
     override var threadPoolName: String? = null
 
@@ -71,6 +82,7 @@ class ProjectImpl private constructor(
         thresholdMillis = {
             config.category(GENERAL_CATEGORY).getInt(SLOW_RUN_SECONDS, DEFAULT_SLOW_RUN_SECONDS) * 1_000L
         },
+        clock = ThreadClock.System,
         report = ::reportRun,
     )
 
@@ -86,8 +98,10 @@ class ProjectImpl private constructor(
     private val lifecycleRegistry: ProjectLifecycleRegistry
         get() = lifecycle
 
-    private val _allowedEventIDs: MutableSet<String> = hashSetOf()
-    val allowedEventIDs: Set<String> get() = _allowedEventIDs
+    /** Read by the threads that deliver events, so it is replaced as a whole. */
+    @Volatile
+    var allowedEventIDs: Set<String> = emptySet()
+        private set
 
     override val isCompiled: Boolean
         get() = langScope != null
@@ -101,11 +115,8 @@ class ProjectImpl private constructor(
             .getLanguage(info.languageId, newInstance = true)
             ?: throw IllegalArgumentException("Unable to find language ${info.languageId} for project '${info.name}'")
 
-    override val logger: ProjectLogger = if (directory.hasFile(LOGS_FILE_NAME)) {
-        ProjectLogger.fromFile(File(directory, LOGS_FILE_NAME))
-    } else {
-        ProjectLogger.create(directory)
-    }
+    override val logger: ProjectLogger =
+        ProjectLogger.of(folder, info.id)
 
     private val tag: String
         get() = "Project-${info.name}"
@@ -181,8 +192,11 @@ class ProjectImpl private constructor(
             // After the log, which keeps the error whatever the listener does; before the setting unloads the version.
             if (scope != null)
                 tellErrorListener(e, scope)
-            if (shutdownOnError)
+            if (shutdownOnError) {
+                if (info.isEnabled)
+                    info.shutdown = Shutdown(what)
                 destroy(requestUpdate = true)
+            }
             e.printStackTrace()
             onException(e)
         }
@@ -266,16 +280,7 @@ class ProjectImpl private constructor(
                 lifecycleRegistry.setCurrentState(ProjectLifecycle.State.COMPILING)
                 val previousScope = langScope
                 if (previousScope != null) {
-                    if ("starlight.project.compile" in allowedEventIDs)
-                        runCatching { lang.callFunction(previousScope, "onStartCompile", emptyArray()) }
-                            // Logged and no more: a script that fails to save its state must still be replaceable.
-                            .onFailure {
-                                val what = ScriptErrorText.of(it, directory)
-                                logger.e(tag, translate {
-                                    Locale.ENGLISH { "onStartCompile failed; the compile goes on: $what" }
-                                    Locale.KOREAN  { "onStartCompile에서 오류가 났어요. 컴파일은 계속해요: $what" }
-                                })
-                            }
+                    callOnStartCompile(previousScope)
                     if (lang.requireRelease) {
                         lang.release(previousScope)
                         logger.v(tag, "engine released")
@@ -293,17 +298,28 @@ class ProjectImpl private constructor(
                     runCatching { lang.destroy(scope) }
                         .onFailure { logger.w(tag, "Failed to destroy the previous scope: $it") }
                 }
+                // One that is off goes on telling why until it is turned on: that it compiles doesn't make it run.
+                if (info.isEnabled && info.shutdown != null) {
+                    info.shutdown = null
+                    saveInfo()
+                }
                 EventHandler.fireEvent(Events.Project.Compile(project = this@ProjectImpl))
                 // A project that is on runs from here; observers hear of it as they do when it is switched on.
                 lifecycleRegistry.setCurrentState(
                     if (info.isEnabled) ProjectLifecycle.State.ENABLED else ProjectLifecycle.State.DISABLED)
             } catch (e: Throwable) {
                 e.printStackTrace()
-                logger.e(tag, "ECOMF: ${ScriptErrorText.of(e, directory)}")
+                val what = ScriptErrorText.of(e, directory)
+                logger.log(LogType.ERROR, tag, what, LogData.FLAG_COMPILE_RESULT)
                 if (tornDown)
                     unloadAfterFailedCompile()
                 else
                     lifecycleRegistry.setCurrentState(orgLifecycleState)
+                // This is what keeps the project from running now, unless it still runs or the user has it off.
+                if (!isCompiled && (info.isEnabled || info.shutdown != null)) {
+                    info.shutdown = Shutdown(what)
+                    saveInfo()
+                }
                 throw e
             } finally {
                 compilePermit.release()
@@ -312,6 +328,21 @@ class ProjectImpl private constructor(
             }
             awaitClose()
         }.flowOn(Dispatchers.IO)
+
+    /** Lets the version in [scope], which a compile is about to replace, save its state. */
+    private fun callOnStartCompile(scope: Any) {
+        if ("starlight.project.compile" !in allowedEventIDs)
+            return
+        runCatching { lang.callFunction(scope, "onStartCompile", emptyArray()) }
+            // Logged and no more: a script that fails to save its state must still be replaceable.
+            .onFailure {
+                val what = ScriptErrorText.of(it, directory)
+                logger.e(tag, translate {
+                    Locale.ENGLISH { "onStartCompile failed; the compile goes on: $what" }
+                    Locale.KOREAN  { "onStartCompile에서 오류가 났어요. 컴파일은 계속해요: $what" }
+                })
+            }
+    }
 
     /**
      * A compile failed after the running version was taken down for it: its listeners and timers were ended before
@@ -337,7 +368,10 @@ class ProjectImpl private constructor(
             })
     }
 
-    /** Held while the project compiles; a semaphore, as the compile may go on on another thread than it started. */
+    /**
+     * Held while the project compiles or its folder moves; a semaphore, as the compile may go on on another thread than
+     * it started.
+     */
     private val compilePermit = Semaphore(1)
 
     override fun setEnabled(enabled: Boolean): Boolean {
@@ -345,6 +379,7 @@ class ProjectImpl private constructor(
             return false
         if (info.isEnabled != enabled) {
             info.isEnabled = enabled
+            info.shutdown = null
             saveInfo()
             val state = if (enabled)
                 ProjectLifecycle.State.ENABLED
@@ -363,15 +398,15 @@ class ProjectImpl private constructor(
     override fun saveInfo() {
         val encoded = infoJson.encodeToString(info)
         infoWriteScope.launch {
-            AtomicFile(File(directory.path, INFO_FILE_NAME)).writeText(encoded)
+            folder.write { AtomicFile(File(it, INFO_FILE_NAME)).writeText(encoded) }
         }
 
         reloadAllowedEventIDs()
     }
 
     override fun loadInfo() {
-        this.mInfo = AtomicFile(File(directory.path, INFO_FILE_NAME))
-            .readText()
+        this.mInfo = folder
+            .read { AtomicFile(File(it, INFO_FILE_NAME)).readText() }
             .let(json::decodeFromString)
     }
 
@@ -390,6 +425,12 @@ class ProjectImpl private constructor(
 
     override fun queuedEvents(): Int =
         executor?.queuedEvents ?: 0
+
+    override fun cpuMillis(): Long =
+        runs.cpuMillis()
+
+    override fun recentRuns(): List<ProjectRun> =
+        runs.recent()
 
     override fun stopAllJobs() {
         val current = synchronized(this) {
@@ -432,30 +473,63 @@ class ProjectImpl private constructor(
         }
     }
 
+    /**
+     * Moves the folder along with the name. A compiled project is ended for it, as a compile ends it, and compiles again
+     * from the new folder: a script keeps paths into its folder, and what it writes by one would make the old one again.
+     */
     override fun rename(name: String, preserveMainScript: Boolean) {
-        val mainScript = if (preserveMainScript)
-            info.mainScript
-        else {
-            val nName = name + "." + lang.fileExtension
-            File(directory, info.mainScript)
-                .renameTo(File(directory, nName))
-            nName
-        }
-        val orgName = info.name
-        val nInfo = info.copy(
-            name       = name,
-            mainScript = mainScript
-        )
-        mInfo = nInfo
+        val orgInfo = info
+        val target = directory.resolveSibling(name)
+        require(target.parentFile == directory.parentFile) { "'$name' can't be the name of a folder" }
+        if (folder.isTaken(target) || projectManager.projects[name].let { it != null && it !== this })
+            throw FileAlreadyExistsException(target.path)
 
-        projectManager.projects.let {
-            it -= orgName
-            it[info.name] = this
+        check(compilePermit.tryAcquire()) { "${orgInfo.name} is being compiled" }
+        val wasCompiled = isCompiled
+        try {
+            val mainScript = if (preserveMainScript)
+                orgInfo.mainScript
+            else
+                renameMainScript(directory, orgInfo.mainScript, "$name.${lang.fileExtension}")
+            if (wasCompiled && target != directory)
+                endVersion()
+            try {
+                folder.moveTo(target)
+            } catch (e: IOException) {
+                renameMainScript(directory, mainScript, orgInfo.mainScript)
+                throw e
+            }
+            lang.setConfigFile(File(directory, CONFIG_FILE_NAME))
+            mInfo = info.copy(
+                name       = name,
+                mainScript = mainScript
+            )
+            // Before it compiles again, as its script may look itself up.
+            projectManager.projects.let {
+                it -= orgInfo.name
+                it[info.name] = this
+            }
+        } finally {
+            compilePermit.release()
+            // Also when the folder stayed where it was: the version was ended all the same.
+            if (wasCompiled && !isCompiled)
+                CoroutineScope(Dispatchers.IO).launch { compile() }
         }
 
         saveInfo()
         requestUpdate()
     }
+
+    /** Ends the running version as a compile does, its script told first. The project stays on, as in [shutdown]. */
+    private fun endVersion() {
+        lifecycleRegistry.setCurrentState(ProjectLifecycle.State.COMPILING)
+        langScope?.let(::callOnStartCompile)
+        shutdown()
+    }
+
+    /** Deletes the project's folder; nothing StarLight still has to write brings it back. */
+    internal fun deleteFiles(): Boolean =
+        folder.delete()
 
     override fun getDataDirectory(): File = with(directory.resolve("data")) {
         if (!exists() || !isDirectory) mkdirs()
@@ -547,15 +621,12 @@ class ProjectImpl private constructor(
      */
 
     private fun reloadAllowedEventIDs() {
-        if (_allowedEventIDs.isNotEmpty())
-            _allowedEventIDs.clear()
-        receivedEventIds(info).forEach(_allowedEventIDs::add)
+        allowedEventIDs = receivedEventIds(info).toHashSet()
     }
 
     companion object {
         private const val CONFIG_FILE_NAME  = "config.json"
         private const val INFO_FILE_NAME    = "project.json"
-        private const val LOGS_FILE_NAME    = "logs.json"
 
         private const val DROP_WARNING_INTERVAL_MILLIS = 5_000L
         private const val GENERAL_CATEGORY = "general"
@@ -572,10 +643,31 @@ class ProjectImpl private constructor(
             prettyPrint = true
         }
 
+        /** Renames the current main script without replacing an existing file. */
+        internal fun renameMainScript(directory: File, currentName: String, newName: String): String {
+            val source = File(directory, currentName).toPath()
+            val target = File(directory, newName).toPath()
+            Files.move(source, target)
+            return newName
+        }
+
+        /**
+         * Makes a project in a folder of its name in [dir].
+         *
+         * @throws FileAlreadyExistsException if that folder is there already, as it may hold another project.
+         */
         fun create(dir: File, info: ProjectInfo, events: Map<String, ProjectEvent>): Project {
             val folder = File(dir.path, info.name)
-                .also(File::mkdirs)
+            if (folder.exists())
+                throw FileAlreadyExistsException(folder.path)
+            folder.mkdirs()
+            return runCatching { createIn(folder, info, events) }
+                // Left behind, it would refuse the name to the next try.
+                .onFailure { folder.deleteRecursively() }
+                .getOrThrow()
+        }
 
+        private fun createIn(folder: File, info: ProjectInfo, events: Map<String, ProjectEvent>): Project {
             for ((eventId, _) in events)
                 info.allowedEventIds += eventId
 

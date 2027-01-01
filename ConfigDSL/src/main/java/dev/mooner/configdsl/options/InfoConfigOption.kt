@@ -18,10 +18,11 @@ import kotlinx.serialization.json.JsonNull
 import kotlin.time.Duration
 
 enum class OptionStatus(@ColorRes val colorRes: Int) {
-    OK(R.color.configdsl_status_ok),
-    WARNING(R.color.configdsl_status_warning),
-    ERROR(R.color.configdsl_status_error),
-    LOADING(R.color.text_sub);
+    // The inks of the statuses: they are drawn as an icon and as text, not as a dot or a fill.
+    OK(R.color.sl_ok),
+    WARNING(R.color.sl_attn),
+    ERROR(R.color.sl_danger),
+    LOADING(R.color.sl_text_2);
 
     val isAlert: Boolean
         get() = this == WARNING || this == ERROR
@@ -42,6 +43,8 @@ class InfoConfigOption(
 
     override val default: Unit = Unit
     override val hasError: Boolean = false
+    override val storesValue: Boolean
+        get() = false
 
     @Volatile
     var state: InfoState = initialState
@@ -75,12 +78,14 @@ class InfoConfigOption(
 
         holder.value.text = value
         holder.value.isVisible = !value.isNullOrEmpty() && !isLoading
-        holder.value.setTextColor(context.getColor(status?.takeIf(OptionStatus::isAlert)?.colorRes ?: R.color.text_sub))
+        holder.value.setTextColor(context.getColor(status?.takeIf(OptionStatus::isAlert)?.colorRes ?: R.color.sl_text_2))
         holder.progress.isVisible = isLoading
         if (status != null && !isLoading)
             holder.icon.imageTintList = ColorStateList.valueOf(context.getColor(status.colorRes))
 
-        holder.itemView.setOnClickListener(onClick?.let { listener -> View.OnClickListener { listener(it) } })
+        holder.itemView.setOnClickListener(onClick?.let { listener ->
+            View.OnClickListener { view -> guardedTap(view, ConfigDSL.CALL_LISTENER) { listener(view) } }
+        })
         holder.itemView.setOnLongClickListener(
             if (copyable) View.OnLongClickListener { copyValue(context) } else null
         )
@@ -123,7 +128,7 @@ class InfoConfigBuilder: ConfigBuilderBase<InfoConfigOption.InfoViewHolder, Unit
         addBinding { flow.collect { (this as InfoConfigOption).updateValue(it) } }
 
     fun bindValue(every: Duration, block: suspend () -> String?) =
-        bindValue(tickerFlow(every, block))
+        addBinding { everyTick(every, block) { (this as InfoConfigOption).updateValue(it) } }
 
     override fun build(): InfoConfigOption {
         requiredField("title", title)

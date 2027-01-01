@@ -27,6 +27,7 @@
     <string name="solver_drop_other_user">The rule for this app is for another user of the device. A dual app or a work profile needs a rule of its own.</string>
     <string name="solver_drop_unknown_spec">The rule names a parser spec that isn\'t registered.</string>
     <string name="solver_drop_not_a_message">The parser spec didn\'t take the notification as a message.</string>
+    <string name="solver_drop_content_hidden">KakaoTalk hides messages from its notifications, so they can\'t be read or answered. In KakaoTalk\'s notification settings, set \'Content\' to \'Sender + Message\'.</string>
     <string name="solver_drop_failed">Handling the notification failed. The first failure is in the logs.</string>
     <plurals name="solver_drop_times">
         <item quantity="one">%d time</item>
@@ -52,11 +53,9 @@
     <string name="update_last_check">Last checked: %1$s</string>
     <string name="update_last_check_never">Never</string>
     <string name="update_last_check_pattern">MMM d, yyyy HH:mm</string>
-    <string name="logs_view_mode">View</string>
     <string name="logs_filter">Filter</string>
     <string name="logs_auto_scroll">Auto-scroll</string>
     <string name="logs_filter_reset">Reset filter</string>
     <string name="logs_filter_invalid_tag">Not a valid tag</string>
     <string name="logs_filter_invalid_regex">Not a valid regular expression</string>
-    <string name="logs_view_mode_title">Log view</string>
 </resources>

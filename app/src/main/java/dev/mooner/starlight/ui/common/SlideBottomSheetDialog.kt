@@ -6,19 +6,26 @@ import android.content.Context
 import android.graphics.Color
 import android.view.View
 import android.view.animation.AccelerateInterpolator
+import android.view.animation.AlphaAnimation
 import android.view.animation.DecelerateInterpolator
 import androidx.core.animation.doOnEnd
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.doOnLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import dev.mooner.starlight.R
 import kotlin.math.roundToInt
+import dev.mooner.configdsl.R as SlR
 
 open class SlideBottomSheetDialog(context: Context) : BottomSheetDialog(context, R.style.ThemeOverlay_StarLight_SlideBottomSheet) {
 
     private var sheetAnimator: ValueAnimator? = null
     private var isDismissing = false
     private var isTracking = false
+
+    /** The scrim behind the sheet, which gets darker as the sheet comes in. */
+    private val scrimColor = ContextCompat.getColor(context, SlR.color.sl_scrim)
 
     private val sheet: View?
         get() = findViewById(com.google.android.material.R.id.design_bottom_sheet)
@@ -52,11 +59,29 @@ open class SlideBottomSheetDialog(context: Context) : BottomSheetDialog(context,
         sheet.visibility = View.INVISIBLE
         setScrim(0f)
         sheet.doOnLayout {
-            sheet.translationY = sheet.height.toFloat()
             sheet.visibility = View.VISIBLE
             isTracking = true
-            animateSheet(sheet, 0f, ENTER_DURATION, DecelerateInterpolator(2f))
+            playEnter(sheet)
         }
+    }
+
+    /**
+     * The sheet slides up from under the screen's bottom edge, and the scrim darkens with it. With animations
+     * turned off in the system nothing moves: the sheet only fades in, quickly.
+     */
+    private fun playEnter(sheet: View) {
+        sheetAnimator?.cancel()
+        sheet.alpha = 1f
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            sheet.translationY = 0f
+            setScrim(1f)
+            sheet.startAnimation(AlphaAnimation(0f, 1f).apply {
+                duration = context.resources.getInteger(SlR.integer.sl_dur_reduced).toLong()
+            })
+            return
+        }
+        sheet.translationY = sheet.height.toFloat()
+        animateSheet(sheet, 0f, ENTER_DURATION, DecelerateInterpolator(2f))
     }
 
     override fun dismiss() {
@@ -127,12 +152,11 @@ open class SlideBottomSheetDialog(context: Context) : BottomSheetDialog(context,
     }
 
     private fun setScrim(visible: Float) {
-        val alpha = (SCRIM_ALPHA * visible.coerceIn(0f, 1f)).roundToInt()
-        scrim?.setBackgroundColor(Color.argb(alpha, 0, 0, 0))
+        val alpha = (Color.alpha(scrimColor) * visible.coerceIn(0f, 1f)).roundToInt()
+        scrim?.setBackgroundColor(ColorUtils.setAlphaComponent(scrimColor, alpha))
     }
 
     companion object {
-        private const val SCRIM_ALPHA = 128f
         private const val MAX_HEIGHT_RATIO = 0.85f
         private const val ENTER_DURATION = 300L
         private const val EXIT_DURATION = 220L

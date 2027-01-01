@@ -66,6 +66,8 @@
     <string name="agent_thinking">생각 과정</string>
     <string name="agent_tool_arguments">입력</string>
     <string name="agent_tool_output">결과</string>
+    <string name="agent_step_show_all">전체 보기</string>
+    <string name="agent_step_cut">내용이 길어 앞부분만 보여요.</string>
     <string name="agent_approval_title">진행할까요?</string>
     <string name="agent_allow">허용</string>
     <string name="agent_deny">거부</string>
@@ -215,6 +217,7 @@
     <string name="agent_tool_delete_file">파일 삭제</string>
     <string name="agent_tool_compile">컴파일</string>
     <string name="agent_tool_set_events">이벤트 변경</string>
+    <string name="agent_tool_set_icon">아이콘 변경</string>
     <string name="agent_tool_create_project">프로젝트 생성</string>
     <string name="agent_tool_set_enabled">프로젝트 켜기/끄기</string>
     <string name="agent_tool_delete_project">프로젝트 삭제</string>
@@ -343,4 +346,8 @@
     <string name="agent_docs_no_docs">문서 없음</string>
     <string name="agent_docs_copy">복사</string>
     <string name="agent_docs_source_plugin">%1$s (%2$s)</string>
+
+    <!-- 채팅의 작업 중 줄 끝에 붙는, 지금 단계에 걸린 시간 -->
+    <string name="agent_elapsed_seconds">· %d초</string>
+    <string name="agent_elapsed_minutes">· %1$d분 %2$d초</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of a group: nothing until it is pressed. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item android:id="@android:id/mask"><color android:color="#FFFFFFFF"/></item>
+</ripple>

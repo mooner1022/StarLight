@@ -18,6 +18,8 @@ import androidx.core.app.NotificationCompat
  * only the sender. Nothing in the notification names the room. The name is left on the conversation shortcut
  * KakaoTalk publishes for the room, which the system keeps in the notification's ranking: see
  * [ConversationShortcuts] for how it is read.
+ *
+ * It reads KakaoTalk 26.10.0 or later too, whose tag also names the account: see [ParserSpecPolicy.roomIdOf].
  */
 class ConversationShortcutParserSpec: AndroidRParserSpec() {
 

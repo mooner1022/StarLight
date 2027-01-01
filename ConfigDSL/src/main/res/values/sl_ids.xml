@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Set as a tag on a sheet's root: what is laid out inside it sits on L1, so its groups step down to L2. -->
+    <item name="sl_sheet_surface" type="id"/>
+</resources>

@@ -1,5 +1,6 @@
 package dev.mooner.starlight.plugincore.logger
 
+import dev.mooner.starlight.plugincore.project.ProjectID
 import dev.mooner.starlight.plugincore.utils.TimeUtils.Companion.formatMillis
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
@@ -48,6 +49,19 @@ data class LogData(
     @Transient
     val flags: Int = 0,
 ) {
+
+    /**
+     * The project that logged the entry, or `null` when a project didn't. It isn't saved with the log.
+     *
+     * @since 1.3.0
+     */
+    @Transient
+    var projectId: ProjectID? = null
+        private set
+
+    /** Says which project logged the entry. */
+    internal fun loggedBy(projectId: ProjectID?): LogData =
+        apply { this.projectId = projectId }
 
     companion object {
         private const val MAX_THREAD_INDENT = 27

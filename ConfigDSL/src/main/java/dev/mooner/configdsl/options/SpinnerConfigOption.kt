@@ -62,7 +62,9 @@ data class SpinnerConfigOption(
                 if (position == holder.selection)
                     return
                 holder.selection = position
-                onItemSelectedListener?.invoke(spinner, position)
+                onItemSelectedListener?.let { listener ->
+                    guardedTap(spinner, ConfigDSL.CALL_LISTENER) { listener(spinner, position) }
+                }
                 notifyUpdated(position)
             }
 

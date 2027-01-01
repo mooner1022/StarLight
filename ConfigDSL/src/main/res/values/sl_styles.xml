@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  StarLight design language v2.2 (docs/design-language.html): text, buttons, pills and rows, shared by the app and
+  ConfigDSL. Wanted Sans is the one UI face; NanumSquare Neo is for a page's title only, Maple Mono for code and
+  figures. NanumSquare Round is retired.
+-->
+<resources>
+    <style name="SL"/>
+
+    <style name="SL.Text">
+        <item name="android:fontFamily">@font/wantedsans_regular</item>
+        <item name="android:textColor">@color/sl_text_1</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- A sheet's or a card's title. -->
+    <style name="SL.Text.Title">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="SL.Text.Body">
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <!-- Under a title: what it is about. -->
+    <style name="SL.Text.Sub">
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <!-- A time, a version, a size. -->
+    <style name="SL.Text.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/sl_text_3</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- Code, logs and figures. -->
+    <style name="SL.Text.Code">
+        <item name="android:fontFamily">@font/maple_mono_nl_regular</item>
+        <item name="android:textSize">@dimen/sl_text_code</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- A small gold label over a title: "FEATURED PLUGIN". -->
+    <style name="SL.Text.Eyebrow">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/sl_text_gold</item>
+    </style>
+
+    <!-- Over a group: its name, with nothing in front of it. -->
+    <style name="SL.SectionLabel" parent="SL.Text">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+    </style>
+
+    <style name="SL.SectionNote" parent="SL.Text">
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <!-- The name of an entity's row: a project, a plugin, a conversation. -->
+    <style name="SL.RowTitle" parent="SL.Text">
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- The name of a setting's row: regular, so that its value and its switch lead. -->
+    <style name="SL.RowTitle.Plain">
+        <item name="android:fontFamily">@font/wantedsans_regular</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="SL.RowBody" parent="SL.Text">
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <!-- A row's current value, at its end. -->
+    <style name="SL.RowValue" parent="SL.Text">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- An icon at the start of a row, and the chevron at its end. Icons are line icons in text_2. -->
+    <style name="SL.RowIcon">
+        <item name="android:layout_width">@dimen/sl_row_icon</item>
+        <item name="android:layout_height">@dimen/sl_row_icon</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/sl_text_2</item>
+    </style>
+
+    <style name="SL.RowChevron">
+        <item name="android:layout_width">@dimen/sl_row_chevron</item>
+        <item name="android:layout_height">@dimen/sl_row_chevron</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:src">@drawable/ic_sl_chevron</item>
+        <item name="tint">@color/sl_text_3</item>
+    </style>
+
+    <!--
+      Buttons, on a TextView (or an AppCompatTextView with a drawableStartCompat): a rounded rectangle 38dp tall.
+        Primary    gold fill          the screen's main action, one a screen
+        Tonal      soft gold          a gold action beside it
+        Secondary  L2 fill            a neutral action
+        Ghost      no surface         the weakest
+        Danger     soft red           destructive
+      A button that starts with an icon takes SL.Btn.*.Icon's narrower start padding. .Sm is 34dp tall.
+    -->
+    <style name="SL.Btn" parent="SL.Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/sl_btn_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">@dimen/sl_btn_pad_h</item>
+        <item name="android:paddingEnd">@dimen/sl_btn_pad_h</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:stateListAnimator">@animator/sl_press</item>
+    </style>
+
+    <style name="SL.Btn.Primary">
+        <item name="android:background">@drawable/bg_sl_btn_primary</item>
+        <item name="android:textColor">@color/sl_btn_on_gold</item>
+        <item name="drawableTint">@color/sl_btn_on_gold</item>
+    </style>
+
+    <style name="SL.Btn.Tonal">
+        <item name="android:background">@drawable/bg_sl_btn_tonal</item>
+        <item name="android:textColor">@color/sl_btn_gold</item>
+        <item name="drawableTint">@color/sl_btn_gold</item>
+    </style>
+
+    <style name="SL.Btn.Secondary">
+        <item name="android:background">@drawable/bg_sl_btn_secondary</item>
+        <item name="android:textColor">@color/sl_btn_ink</item>
+        <item name="drawableTint">@color/sl_text_2</item>
+    </style>
+
+    <!-- SL.Btn.Secondary for a button on the canvas itself rather than in a card or a sheet. -->
+    <style name="SL.Btn.Secondary.OnCanvas">
+        <item name="android:background">@drawable/bg_sl_btn_canvas</item>
+    </style>
+
+    <style name="SL.Btn.Ghost">
+        <item name="android:background">@drawable/bg_sl_btn_ghost</item>
+        <item name="android:paddingStart">11dp</item>
+        <item name="android:paddingEnd">11dp</item>
+        <item name="android:textColor">@color/sl_btn_gold</item>
+        <item name="drawableTint">@color/sl_btn_gold</item>
+    </style>
+
+    <!-- The lesser of two answers, such as refusing beside approving: plain ink, no surface. -->
+    <style name="SL.Btn.Ghost.Muted">
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="drawableTint">@color/sl_text_2</item>
+    </style>
+
+    <style name="SL.Btn.Danger">
+        <item name="android:background">@drawable/bg_sl_btn_danger</item>
+        <item name="android:textColor">@color/sl_danger</item>
+        <item name="drawableTint">@color/sl_danger</item>
+    </style>
+
+    <style name="SL.Btn.Primary.Sm">
+        <item name="android:layout_height">@dimen/sl_btn_height_sm</item>
+        <item name="android:background">@drawable/bg_sl_btn_primary_sm</item>
+        <item name="android:paddingStart">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:paddingEnd">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="SL.Btn.Tonal.Sm">
+        <item name="android:layout_height">@dimen/sl_btn_height_sm</item>
+        <item name="android:background">@drawable/bg_sl_btn_tonal_sm</item>
+        <item name="android:paddingStart">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:paddingEnd">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="SL.Btn.Secondary.Sm">
+        <item name="android:layout_height">@dimen/sl_btn_height_sm</item>
+        <item name="android:background">@drawable/bg_sl_btn_secondary_sm</item>
+        <item name="android:paddingStart">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:paddingEnd">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="SL.Btn.Ghost.Sm">
+        <item name="android:layout_height">@dimen/sl_btn_height_sm</item>
+        <item name="android:background">@drawable/bg_sl_btn_ghost_sm</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="SL.Btn.Ghost.Muted.Sm">
+        <item name="android:layout_height">@dimen/sl_btn_height_sm</item>
+        <item name="android:background">@drawable/bg_sl_btn_ghost_sm</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="SL.Btn.Danger.Sm">
+        <item name="android:layout_height">@dimen/sl_btn_height_sm</item>
+        <item name="android:background">@drawable/bg_sl_btn_danger_sm</item>
+        <item name="android:paddingStart">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:paddingEnd">@dimen/sl_btn_pad_h_sm</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <!-- A prompt suggestion: a button 34dp tall with a 10dp corner. -->
+    <style name="SL.AiChip" parent="SL.Btn">
+        <item name="android:layout_height">@dimen/sl_ai_chip_height</item>
+        <item name="android:background">@drawable/bg_sl_chip_secondary</item>
+        <item name="android:paddingStart">11dp</item>
+        <item name="android:paddingEnd">11dp</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">@color/sl_text_1</item>
+    </style>
+
+    <style name="SL.AiChip.Tonal">
+        <item name="android:background">@drawable/bg_sl_chip_tonal</item>
+        <item name="android:textColor">@color/sl_text_gold</item>
+    </style>
+
+    <!-- A square icon button: an ImageView 38dp wide around a 22dp line icon. -->
+    <style name="SL.IconBtn">
+        <item name="android:layout_width">@dimen/sl_btn_height</item>
+        <item name="android:layout_height">@dimen/sl_btn_height</item>
+        <item name="android:background">@drawable/bg_sl_icon_btn</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">@color/sl_text_2</item>
+        <item name="android:stateListAnimator">@animator/sl_press</item>
+    </style>
+
+    <!-- SL.IconBtn for a button on the canvas itself rather than in a card or a sheet. -->
+    <style name="SL.IconBtn.OnCanvas">
+        <item name="android:background">@drawable/bg_sl_icon_btn_canvas</item>
+    </style>
+
+    <style name="SL.IconBtn.Ghost">
+        <item name="android:background">@drawable/bg_sl_icon_btn_ghost</item>
+    </style>
+
+    <!-- A status pill: "작동 중". Pick the kind for its surface and ink. -->
+    <style name="SL.Pill" parent="SL.Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">11.5sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="SL.Pill.Ok">
+        <item name="android:background">@drawable/bg_sl_pill_ok</item>
+        <item name="android:textColor">@color/sl_ok</item>
+    </style>
+
+    <style name="SL.Pill.Warn">
+        <item name="android:background">@drawable/bg_sl_pill_warn</item>
+        <item name="android:textColor">@color/sl_attn</item>
+    </style>
+
+    <style name="SL.Pill.Err">
+        <item name="android:background">@drawable/bg_sl_pill_err</item>
+        <item name="android:textColor">@color/sl_danger</item>
+    </style>
+
+    <style name="SL.Pill.Info">
+        <item name="android:background">@drawable/bg_sl_pill_info</item>
+        <item name="android:textColor">@color/sl_info</item>
+    </style>
+
+    <style name="SL.Pill.Gold">
+        <item name="android:background">@drawable/bg_sl_pill_gold</item>
+        <item name="android:textColor">@color/sl_text_gold</item>
+    </style>
+
+    <style name="SL.Pill.Neutral">
+        <item name="android:background">@drawable/bg_sl_pill_neutral</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+    </style>
+
+    <!-- SL.Pill.Neutral for a pill on the canvas itself rather than in a card or a sheet. -->
+    <style name="SL.Pill.Neutral.OnCanvas">
+        <item name="android:background">@drawable/bg_sl_pill_canvas</item>
+    </style>
+
+    <!-- An input: 40dp tall, L2, with a gold ring on focus. -->
+    <style name="SL.Input" parent="SL.Text">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/sl_input_height</item>
+        <item name="android:background">@drawable/bg_sl_input</item>
+        <item name="android:paddingStart">13dp</item>
+        <item name="android:paddingEnd">13dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColorHint">@color/sl_text_3</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Under an input: a hint, or why its value is refused. -->
+    <style name="SL.FieldNote" parent="SL.Text">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+    </style>
+
+    <style name="SL.FieldNote.Error">
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textColor">@color/sl_danger</item>
+    </style>
+
+    <!-- The slim pill switch, on a SwitchCompat. -->
+    <style name="SL.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/sl_switch_thumb</item>
+        <item name="track">@drawable/sl_switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="switchMinWidth">@dimen/sl_switch_width</item>
+        <item name="android:background">@null</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="showText">false</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <!-- SL.Switch where the switch itself is what is pressed, and not the row it is in: the same pill, in a box
+         48dp tall and 8dp wider at its start, so that it is as easy to hit as the pill is slim. -->
+    <style name="SL.Switch.Touch">
+        <item name="android:minHeight">@dimen/sl_touch_target</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+
+    <!-- The 1dp line between two rows; set its start margin to sl_divider_inset. -->
+    <style name="SL.Hairline">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/sl_stroke</item>
+        <item name="android:background">@color/sl_line</item>
+    </style>
+</resources>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Parts of the AI agent's settings, docs and sheets that more than one layout of them repeats. -->
+<resources>
+    <!-- A card of rows: one L1 surface. Its code sets clipToOutline, so that the rows' ripples keep to its corners. -->
+    <style name="AgentXGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_sl_card</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- A row of a card: an icon, a column of text and what ends it, with a ripple that fills the row. -->
+    <style name="AgentXRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_sl_row</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/sl_row_pad</item>
+        <item name="android:paddingEnd">@dimen/sl_row_pad</item>
+        <item name="android:paddingTop">@dimen/sl_row_pad_v</item>
+        <item name="android:paddingBottom">@dimen/sl_row_pad_v</item>
+    </style>
+
+    <style name="AgentXRowIcon" parent="SL.RowIcon">
+        <item name="android:layout_marginEnd">@dimen/sl_row_gap</item>
+    </style>
+
+    <!-- The column of a row that holds its title and what it says under it. -->
+    <style name="AgentXRowText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="AgentXRowChevron" parent="SL.RowChevron">
+        <item name="android:layout_marginStart">6dp</item>
+    </style>
+
+    <style name="AgentXSwitch" parent="SL.Switch">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">12dp</item>
+    </style>
+
+    <!-- The hairline between two rows that start with a 22dp icon: it begins under the text. -->
+    <style name="AgentXDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/sl_stroke</item>
+        <item name="android:layout_marginStart">@dimen/sl_divider_inset</item>
+        <item name="android:layout_marginEnd">@dimen/sl_row_pad</item>
+        <item name="android:background">@color/sl_line</item>
+    </style>
+
+    <!-- A page's bar, on the canvas: back, the title and what ends it. -->
+    <style name="AgentXBack">
+        <item name="android:layout_width">@dimen/sl_touch_target</item>
+        <item name="android:layout_height">@dimen/sl_touch_target</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:contentDescription">@string/back</item>
+        <item name="android:padding">13dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:src">@drawable/ic_sl_arrow_left</item>
+        <item name="tint">@color/sl_text_1</item>
+    </style>
+
+    <!-- The handle at the top of a sheet. -->
+    <style name="AgentXSheetHandle">
+        <item name="android:layout_width">@dimen/sl_sheet_handle_width</item>
+        <item name="android:layout_height">@dimen/sl_sheet_handle_height</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:background">@drawable/bg_sl_sheet_handle</item>
+    </style>
+
+    <!-- The gold box at the start of a sheet's header, around a 20dp icon. -->
+    <style name="AgentXSheetIconBox">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:background">@drawable/bg_sl_sheet_icon</item>
+    </style>
+
+    <style name="AgentXSheetTitle" parent="SL.Text.Title">
+        <item name="android:textSize">18sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- A tile of a sheet: an icon over a label. -->
+    <style name="AgentXTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">80dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_agent_sheet_tile</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="AgentXTileLabel" parent="SL.Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <!-- The text of a chip in a row of choices. -->
+    <style name="AgentXChipText" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- A file's name or a path: Maple Mono, small and quiet. -->
+    <style name="AgentXPath" parent="SL.Text.Code">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/sl_text_3</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+</resources>

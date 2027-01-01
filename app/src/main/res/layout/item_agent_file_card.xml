@@ -21,7 +21,7 @@
             android:id="@+id/main"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/bg_agent_x_card_head"
             android:baselineAligned="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -30,31 +30,18 @@
             android:paddingBottom="8dp">
 
             <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_agent_tile">
+                android:layout_width="@dimen/sl_entity_icon"
+                android:layout_height="@dimen/sl_entity_icon"
+                android:background="@drawable/bg_sl_entity_icon">
 
                 <ImageView
                     android:id="@+id/icon"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="@dimen/sl_icon_20"
+                    android:layout_height="@dimen/sl_icon_20"
                     android:layout_gravity="center"
-                    android:layout_marginBottom="6dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_round_article_24"
-                    app:tint="@color/agent_accent"/>
-
-                <TextView
-                    android:id="@+id/extension"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="4dp"
-                    android:fontFamily="@font/jbmono_nl_regular"
-                    android:maxLines="1"
-                    android:textColor="@color/agent_accent"
-                    android:textSize="8.5sp"
-                    tools:text="JS"/>
+                    android:src="@drawable/ic_sl_file_text"
+                    app:tint="@color/sl_text_gold"/>
 
                 <ImageView
                     android:id="@+id/thumb"
@@ -68,44 +55,52 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="@dimen/sl_row_gap"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/name"
-                    android:layout_width="wrap_content"
+                    style="@style/SL.RowTitle"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="middle"
-                    android:fontFamily="@font/wantedsans_bold"
-                    android:maxLines="1"
-                    android:textColor="@color/agent_text"
-                    android:textSize="14.5sp"
                     tools:text="weather-bot.zip"/>
 
                 <TextView
                     android:id="@+id/meta"
-                    android:layout_width="wrap_content"
+                    style="@style/AgentXPath"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
-                    android:fontFamily="@font/jbmono_nl_regular"
                     android:maxLines="1"
-                    android:textColor="@color/agent_text_faint"
-                    android:textSize="11.5sp"
                     tools:text="hello-bot · lib/util.js · 2.1 kB"/>
             </LinearLayout>
+
+            <!-- The file's kind, a few letters, at the end of its row. -->
+            <TextView
+                android:id="@+id/extension"
+                style="@style/SL.Text.Code"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_sl_fill_xs"
+                android:maxLines="1"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="3dp"
+                android:textColor="@color/sl_text_2"
+                android:textSize="11sp"
+                tools:text="JS"/>
         </LinearLayout>
 
         <TextView
             android:id="@+id/caption"
+            style="@style/SL.Text.Sub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:fontFamily="@font/wantedsans_regular"
-            android:lineSpacingExtra="2dp"
             android:paddingHorizontal="14dp"
-            android:textColor="@color/agent_text_muted"
             android:textSize="13sp"
             android:visibility="gone"
             tools:text="메시지 형식을 정리한 설정 파일이에요."
@@ -122,19 +117,19 @@
                 android:id="@+id/open"
                 style="@style/AgentCardAction"
                 android:text="@string/agent_card_open"
-                app:drawableStartCompat="@drawable/ic_agent_open"/>
+                app:drawableStartCompat="@drawable/ic_sl_open_in"/>
 
             <TextView
                 android:id="@+id/share"
                 style="@style/AgentCardAction"
                 android:text="@string/agent_card_share"
-                app:drawableStartCompat="@drawable/ic_round_ios_share_24"/>
+                app:drawableStartCompat="@drawable/ic_sl_share"/>
 
             <TextView
                 android:id="@+id/save"
                 style="@style/AgentCardAction"
                 android:text="@string/agent_card_save"
-                app:drawableStartCompat="@drawable/ic_agent_download"/>
+                app:drawableStartCompat="@drawable/ic_sl_download"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

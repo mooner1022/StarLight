@@ -1,100 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The tray that opens under a project: its actions as equal-width icons over their names, on L2 under a hairline. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="8dp"
-    android:paddingBottom="6dp">
+    android:background="@drawable/bg_sl_tray"
+    android:orientation="vertical">
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+    <View style="@style/SL.Hairline"/>
 
-        <LinearLayout
-            android:id="@+id/actionRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/buttonEditCode"
-                style="@style/ProjectAction"
-                android:text="@string/project_edit"
-                app:drawableTopCompat="@drawable/ic_round_edit_24"/>
-
-            <TextView
-                android:id="@+id/buttonRecompile"
-                style="@style/ProjectAction"
-                android:text="@string/project_compile"
-                app:drawableTopCompat="@drawable/ic_round_refresh_24"/>
-
-            <TextView
-                android:id="@+id/buttonDebugRoom"
-                style="@style/ProjectAction"
-                android:text="@string/project_debugroom"
-                app:drawableTopCompat="@drawable/ic_round_insert_comment_24"/>
-
-            <TextView
-                android:id="@+id/buttonAgent"
-                style="@style/ProjectAction"
-                android:text="@string/agent_project_action"
-                app:drawableTopCompat="@drawable/ic_agent_sparkle"/>
-
-            <TextView
-                android:id="@+id/buttonProjectConfig"
-                style="@style/ProjectAction"
-                android:text="@string/project_settings"
-                app:drawableTopCompat="@drawable/ic_round_settings_24"/>
-
-            <TextView
-                android:id="@+id/buttonProjectInfo"
-                style="@style/ProjectAction"
-                android:text="@string/project_info"
-                app:drawableTopCompat="@drawable/ic_round_info_24"/>
-
-            <TextView
-                android:id="@+id/buttonProjectPin"
-                style="@style/ProjectAction"
-                android:text="@string/project_favorite"
-                app:drawableTopCompat="@drawable/ic_round_star_24"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/progressWrapper"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <ProgressBar
-                android:id="@+id/progressBar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="20dp"
-                android:layout_marginHorizontal="16dp"
-                android:progressDrawable="@drawable/round_progressbar"/>
-
-            <TextView
-                android:id="@+id/progressState"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/nanumsquare_neo_bold"
-                android:textAlignment="textEnd"
-                android:textColor="@color/text_sub"
-                android:textSize="12sp"/>
-        </LinearLayout>
-    </FrameLayout>
-
-    <com.google.android.flexbox.FlexboxLayout
-        android:id="@+id/customButtons"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:flexWrap="wrap"
-        app:justifyContent="flex_start"/>
+        android:orientation="vertical"
+        android:paddingStart="6dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="5dp">
+
+        <FrameLayout
+            android:id="@+id/actionFrame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/actionRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/buttonEditCode"
+                    style="@style/SL.Lists.TrayAction">
+
+                    <ImageView
+                        style="@style/SL.Lists.TrayIcon"
+                        android:src="@drawable/ic_sl_edit"/>
+
+                    <TextView
+                        style="@style/SL.Lists.TrayLabel"
+                        android:text="@string/project_edit"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/buttonRecompile"
+                    style="@style/SL.Lists.TrayAction">
+
+                    <ImageView
+                        style="@style/SL.Lists.TrayIcon"
+                        android:src="@drawable/ic_sl_refresh"/>
+
+                    <TextView
+                        style="@style/SL.Lists.TrayLabel"
+                        android:text="@string/project_compile"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/buttonDebugRoom"
+                    style="@style/SL.Lists.TrayAction">
+
+                    <ImageView
+                        style="@style/SL.Lists.TrayIcon"
+                        android:src="@drawable/ic_sl_chat"/>
+
+                    <TextView
+                        style="@style/SL.Lists.TrayLabel"
+                        android:text="@string/project_debugroom"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/buttonAgent"
+                    style="@style/SL.Lists.TrayAction">
+
+                    <ImageView
+                        style="@style/SL.Lists.TrayIcon"
+                        android:src="@drawable/ic_sl_sparkle"/>
+
+                    <TextView
+                        style="@style/SL.Lists.TrayLabel"
+                        android:text="@string/agent_project_action"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/buttonProjectConfig"
+                    style="@style/SL.Lists.TrayAction">
+
+                    <ImageView
+                        style="@style/SL.Lists.TrayIcon"
+                        android:src="@drawable/ic_sl_settings"/>
+
+                    <TextView
+                        style="@style/SL.Lists.TrayLabel"
+                        android:text="@string/project_settings"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/buttonProjectInfo"
+                    style="@style/SL.Lists.TrayAction">
+
+                    <ImageView
+                        style="@style/SL.Lists.TrayIcon"
+                        android:src="@drawable/ic_sl_info"/>
+
+                    <TextView
+                        style="@style/SL.Lists.TrayLabel"
+                        android:text="@string/project_info"/>
+                </LinearLayout>
+
+                <!-- Pinned, its star is filled and its name amber; the code swaps both. -->
+                <LinearLayout
+                    android:id="@+id/buttonProjectPin"
+                    style="@style/SL.Lists.TrayAction">
+
+                    <ImageView
+                        android:id="@+id/buttonProjectPinIcon"
+                        style="@style/SL.Lists.TrayIcon"
+                        android:src="@drawable/ic_sl_star"/>
+
+                    <TextView
+                        android:id="@+id/buttonProjectPinLabel"
+                        style="@style/SL.Lists.TrayLabel"
+                        android:text="@string/project_favorite"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- While the project compiles, in place of its actions: the stage and the percentage over a gold track. The
+                 actions keep their place unseen, so the tray is as tall as it was. -->
+            <LinearLayout
+                android:id="@+id/progressWrapper"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingHorizontal="12dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/progressState"
+                        style="@style/SL.Lists.RowSub"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textSize="12sp"
+                        tools:text="NeonJS 번들링 중…"/>
+
+                    <TextView
+                        android:id="@+id/progressPercent"
+                        style="@style/SL.Text.Code"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/sl_text_gold"
+                        android:textSize="11.5sp"
+                        tools:text="68%"/>
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="7dp"
+                    android:max="100"
+                    android:maxHeight="6dp"
+                    android:minHeight="6dp"
+                    android:progressDrawable="@drawable/sl_progress_tray"
+                    tools:progress="68"/>
+            </LinearLayout>
+        </FrameLayout>
+
+        <com.google.android.flexbox.FlexboxLayout
+            android:id="@+id/customButtons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:flexWrap="wrap"
+            app:justifyContent="flex_start"/>
+    </LinearLayout>
 </LinearLayout>

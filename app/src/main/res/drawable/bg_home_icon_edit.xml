@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The edit icon at the 14dp of an inline hint; tint it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/sl_icon_14"
+        android:height="@dimen/sl_icon_14"
+        android:drawable="@drawable/ic_sl_edit"
+        android:gravity="center"/>
+</layer-list>

@@ -1,179 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One step the agent took: a dot on the timeline's rail and what it did, with no box. Opens to the first lines of
+     what it was given and what came back; a longer one has all of it a tap away. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="14dp"
-    android:paddingVertical="3dp">
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp">
 
     <LinearLayout
-        android:id="@+id/card"
+        android:id="@+id/row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_agent_tool"
-        android:orientation="vertical">
+        android:background="@drawable/bg_agent_step"
+        android:gravity="center_vertical"
+        android:minHeight="36dp"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="8dp">
 
-        <LinearLayout
-            android:id="@+id/row"
-            android:layout_width="match_parent"
+        <FrameLayout
+            android:layout_width="16dp"
+            android:layout_height="16dp">
+
+            <View
+                android:id="@+id/dot"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_sl_dot"
+                android:backgroundTint="@color/sl_fill_3"/>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/label"
+            style="@style/SL.Text"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="44dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="12dp">
+            android:layout_marginStart="7dp"
+            android:maxLines="1"
+            android:textColor="@color/sl_text_2"
+            android:textSize="12.5sp"
+            tools:text="파일 수정"/>
 
-            <FrameLayout
-                android:layout_width="26dp"
-                android:layout_height="26dp">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_agent_chip"
-                    android:backgroundTint="@color/agent_meteor_soft"/>
-
-                <ImageView
-                    android:id="@+id/icon"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    app:tint="@color/agent_meteor"
-                    tools:src="@drawable/ic_round_edit_24"/>
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingVertical="6dp">
-
-                <TextView
-                    android:id="@+id/label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/wantedsans_medium"
-                    android:textColor="@color/agent_text"
-                    android:textSize="13.5sp"
-                    tools:text="파일 수정"/>
-
-                <TextView
-                    android:id="@+id/detail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFamily="@font/jbmono_nl_regular"
-                    android:maxLines="1"
-                    android:textColor="@color/agent_text_faint"
-                    android:textSize="11.5sp"
-                    tools:text="hello-bot.js"/>
-            </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/progress"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:indeterminateTint="@color/agent_meteor"
-                android:visibility="gone"/>
-
-            <ImageView
-                android:id="@+id/status"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_agent_check"
-                app:tint="@color/agent_ok"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/details"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/detail"
+            style="@style/SL.Text.Code"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingBottom="10dp"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:layout_marginStart="7dp"
+            android:layout_weight="1"
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:textColor="@color/sl_text_3"
+            android:textSize="11sp"
+            tools:text="hello-bot.js"/>
 
-            <TextView
-                android:id="@+id/diffLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:fontFamily="@font/wantedsans_bold"
-                android:text="@string/agent_tool_diff"
-                android:textColor="@color/agent_text_faint"
-                android:textSize="11sp"
-                android:visibility="gone"/>
+        <dev.mooner.starlight.ui.agent.StarPulseView
+            android:id="@+id/progress"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="6dp"
+            android:visibility="gone"/>
 
-            <HorizontalScrollView
-                android:id="@+id/diffScroll"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_agent_code"
-                android:scrollbars="none"
-                android:visibility="gone">
+        <ImageView
+            android:id="@+id/status"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_sl_check"
+            app:tint="@color/sl_text_3"/>
+    </LinearLayout>
 
-                <TextView
-                    android:id="@+id/diff"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/jbmono_nl_regular"
-                    android:padding="10dp"
-                    android:textColor="@color/agent_text_muted"
-                    android:textIsSelectable="true"
-                    android:textSize="11.5sp"/>
-            </HorizontalScrollView>
+    <LinearLayout
+        android:id="@+id/details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="29dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
 
-            <TextView
-                android:id="@+id/argumentsLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/wantedsans_bold"
-                android:text="@string/agent_tool_arguments"
-                android:textColor="@color/agent_text_faint"
-                android:textSize="11sp"/>
+        <include
+            android:id="@+id/blocks"
+            layout="@layout/view_agent_step_blocks"/>
 
-            <TextView
-                android:id="@+id/arguments"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/bg_agent_code"
-                android:fontFamily="@font/jbmono_nl_regular"
-                android:padding="10dp"
-                android:textColor="@color/agent_text_muted"
-                android:textIsSelectable="true"
-                android:textSize="11.5sp"/>
-
-            <TextView
-                android:id="@+id/outputLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:fontFamily="@font/wantedsans_bold"
-                android:text="@string/agent_tool_output"
-                android:textColor="@color/agent_text_faint"
-                android:textSize="11sp"/>
-
-            <TextView
-                android:id="@+id/output"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/bg_agent_code"
-                android:fontFamily="@font/jbmono_nl_regular"
-                android:padding="10dp"
-                android:textColor="@color/agent_text_muted"
-                android:textIsSelectable="true"
-                android:textSize="11.5sp"/>
-        </LinearLayout>
+        <include
+            android:id="@+id/more"
+            layout="@layout/view_agent_step_more"/>
     </LinearLayout>
 </LinearLayout>

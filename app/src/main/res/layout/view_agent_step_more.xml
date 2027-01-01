@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under an opened step that holds more than the chat shows: opens all of it in a sheet. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="30dp"
+    android:layout_marginStart="-6dp"
+    android:layout_marginTop="4dp"
+    android:background="@drawable/bg_agent_step"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="6dp"
+    android:paddingEnd="4dp"
+    android:visibility="gone">
+
+    <TextView
+        style="@style/SL.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/wantedsans_medium"
+        android:text="@string/agent_step_show_all"
+        android:textColor="@color/sl_text_2"
+        android:textSize="12.5sp"/>
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="2dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_sl_chevron"
+        app:tint="@color/sl_text_3"/>
+</LinearLayout>

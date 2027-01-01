@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  StarLight design language v2.2 by night: obsidian and champagne gold. See values/sl_colors.xml.
+  The layers above the canvas are a step lighter than the document's (#15161A, #1D1E23, #25272D, #383B42, elevated
+  #22242A, line #282A30): near black the document's steps were too small to tell a card from the page.
+-->
+<resources>
+    <color name="sl_canvas">#090A0C</color>
+    <color name="sl_surface">#191A1F</color>
+    <color name="sl_fill_1">#23252B</color>
+    <color name="sl_fill_2">#2D2F36</color>
+    <color name="sl_control">@color/sl_fill_1</color>
+    <color name="sl_fill_3">#40434B</color>
+    <color name="sl_elevated">#272930</color>
+    <color name="sl_nav">#E00F1012</color>
+    <color name="sl_scrim">#80000000</color>
+
+    <color name="sl_line">#2E3037</color>
+    <color name="sl_ring">#14FFFFFF</color>
+    <color name="sl_on_canvas_fill">@color/sl_fill_1</color>
+    <color name="sl_on_canvas_stroke">@color/sl_ring</color>
+    <color name="sl_border_gold">#24DFC199</color>
+    <color name="sl_card_stroke">#00000000</color>
+
+    <color name="sl_text_1">#EDEEF0</color>
+    <color name="sl_text_2">#A4A8AF</color>
+    <color name="sl_text_3">#93979F</color>
+    <color name="sl_text_gold">#DFC199</color>
+    <color name="sl_on_gold">#221B11</color>
+
+    <color name="sl_gold_soft">#27221B</color>
+    <color name="sl_gold_soft_hover">#332B21</color>
+
+    <color name="sl_ok">#4CC38A</color>
+    <color name="sl_ok_dot">#4CC38A</color>
+    <color name="sl_ok_soft">#244CC38A</color>
+    <color name="sl_attn">#F2B84B</color>
+    <color name="sl_attn_dot">#F2B84B</color>
+    <color name="sl_attn_soft">#2C220D</color>
+    <color name="sl_attn_line">#47F2B84B</color>
+    <color name="sl_danger">#FF8A8E</color>
+    <color name="sl_danger_dot">#FF787D</color>
+    <color name="sl_danger_soft">#24FF8A8E</color>
+    <color name="sl_info">#78D4F5</color>
+    <color name="sl_info_dot">#78D4F5</color>
+    <color name="sl_info_soft">#2478D4F5</color>
+
+    <color name="sl_log_info">#4CC38A</color>
+    <color name="sl_log_debug">#C8A2C6</color>
+    <color name="sl_log_warn">#F2B84B</color>
+    <color name="sl_log_error">#FF8A8E</color>
+    <color name="sl_log_verbose">#78DCE8</color>
+
+    <color name="sl_switch_off">#383B42</color>
+    <color name="sl_switch_on">#DFC199</color>
+
+    <color name="sl_ripple_gold">#29DFC199</color>
+    <color name="sl_ripple_surface">#14FFFFFF</color>
+
+    <color name="sl_celestial_start">#1B1C21</color>
+    <color name="sl_celestial_end">#15161A</color>
+    <color name="sl_celestial_glow">#33DFC199</color>
+    <color name="sl_celestial_glow_mid">#0FAD977A</color>
+
+    <!-- The brand sparkle in front of a title. -->
+    <color name="sl_sparkle">@color/sl_gold_primary</color>
+</resources>

@@ -1,10 +1,12 @@
 package dev.mooner.starlight.ui.logs
 
+import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class LogFilterTest {
 
@@ -41,6 +43,15 @@ class LogFilterTest {
         assertTrue(filter.matches(LogType.INFO, "NotificationListener", "x"))
         assertFalse(filter.matches(LogType.INFO, "System", "x"))
         assertFalse(filter.matches(LogType.INFO, null, "x"))
+    }
+
+    @Test
+    fun aProjectKeepsToItsOwnLogs() {
+        val filter = LogFilter(projectId = UUID.randomUUID())
+
+        assertTrue(filter.isActive)
+        assertEquals("The project isn't a condition of the filter that the user sets.", 0, filter.conditions)
+        assertFalse(filter.matches(LogData(LogType.ERROR, message = "not a project's")))
     }
 
     @Test

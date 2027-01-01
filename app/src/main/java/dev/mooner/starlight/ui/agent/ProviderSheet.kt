@@ -4,10 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.text.Html
 import android.view.LayoutInflater
+import android.widget.TextView
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.auth.ChatGptAuth
@@ -27,6 +29,7 @@ internal object ProviderSheet {
         val hub = AgentHub.get(host)
         val binding = SheetAgentProviderBinding.inflate(LayoutInflater.from(host))
         val isChatGpt = kind == ProviderKind.CHATGPT
+        shrinkEndIcon(host, binding.getKey, binding.manageUsage)
         binding.keyGroup.isVisible = !isChatGpt
         binding.chatGptGroup.isVisible = isChatGpt
         var signIn: Job? = null
@@ -168,9 +171,20 @@ internal object ProviderSheet {
         binding.chatGptStatus.text = hub.chatGpt.email?.let { context.getString(R.string.agent_chatgpt_signed_in, it) }
             ?: context.getString(R.string.agent_chatgpt_signed_in_plain)
         binding.chatGptSignIn.setText(if (signedIn) R.string.agent_chatgpt_sign_out else R.string.agent_chatgpt_continue)
-        binding.chatGptSignIn.setBackgroundResource(if (signedIn) R.drawable.bg_agent_button_plain else R.drawable.bg_agent_button_gold)
-        binding.chatGptSignIn.setTextColor(context.getColor(if (signedIn) R.color.agent_text else R.color.agent_on_gold))
+        // Signing in is the one main action; signing out is a plain one.
+        binding.chatGptSignIn.setBackgroundResource(if (signedIn) SlR.drawable.bg_sl_btn_secondary else SlR.drawable.bg_sl_btn_primary)
+        binding.chatGptSignIn.setTextColor(context.getColorStateList(if (signedIn) SlR.color.sl_btn_ink else SlR.color.sl_btn_on_gold))
         binding.manageUsage.isVisible = signedIn
+    }
+
+    /** Links end with a 24dp icon; at the size of their small text it would be too big. */
+    private fun shrinkEndIcon(context: Context, vararg views: TextView) {
+        val size = AgentUi.dp(context, 16)
+        for (view in views) {
+            val icon = view.compoundDrawablesRelative[2] ?: continue
+            icon.setBounds(0, 0, size, size)
+            view.setCompoundDrawablesRelative(null, null, icon, null)
+        }
     }
 
     /** OpenAI asks apps to say once that requests use the ChatGPT plan, with a way to manage usage. */
@@ -180,7 +194,7 @@ internal object ProviderSheet {
         hub.settings.chatGptPlanNoticeShown = true
         context.showSheet {
             title = context.getString(R.string.agent_chatgpt_plan_title)
-            icon = R.drawable.ic_agent_sparkle
+            icon = SlR.drawable.ic_sl_sparkle
             message = context.getString(R.string.agent_chatgpt_plan_body)
             neutral(context.getString(R.string.agent_chatgpt_manage_usage)) { open(context, ChatGptAuth.MANAGE_USAGE_URL) }
             positive(R.string.agent_chatgpt_ok)

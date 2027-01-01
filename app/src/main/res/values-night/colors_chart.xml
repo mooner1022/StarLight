@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="chart_line_rest">#6F737C</color>
+
+    <color name="chart_fill_accent">#6E5D46</color>
+
+    <color name="chart_series_1">#BF9048</color>
+    <color name="chart_series_2">#3F8FD0</color>
+    <color name="chart_series_3">#C25E98</color>
+
+    <color name="chart_heat_1">#3F3628</color>
+    <color name="chart_heat_2">#6E5D46</color>
+    <color name="chart_heat_3">#A48B69</color>
+    <color name="chart_heat_4">#DFC199</color>
+</resources>

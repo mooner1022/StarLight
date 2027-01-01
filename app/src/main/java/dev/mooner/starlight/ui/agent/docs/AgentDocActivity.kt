@@ -91,7 +91,7 @@ class AgentDocActivity : AppCompatActivity() {
             val markwon = AgentUi.markdown(this, LinkResolver { view, link ->
                 if (link.startsWith(GuideLibrary.PREFIX)) openGuide(link) else LinkResolverDef().resolve(view, link)
             })
-            MarkdownRenderer(this, markwon).render(binding.markdown, content.text)
+            MarkdownRenderer(this, markwon, textSizeSp = 14f).render(binding.markdown, content.text)
         } else {
             binding.code.text = withGuideLinks(content.text.trimEnd())
             binding.code.movementMethod = LinkMovementMethod.getInstance()

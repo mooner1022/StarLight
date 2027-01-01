@@ -2,9 +2,6 @@ package dev.mooner.starlight.ui.agent
 
 import android.app.NotificationManager
 import android.content.Intent
-import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -13,17 +10,12 @@ import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.ColorUtils
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.BuildConfig
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.AgentHub
@@ -34,6 +26,7 @@ import dev.mooner.starlight.agent.store.ConversationArchive
 import dev.mooner.starlight.databinding.ActivityAgentSettingsBinding
 import dev.mooner.starlight.databinding.ItemAgentOptionBinding
 import dev.mooner.starlight.databinding.ItemAgentProviderBinding
+import dev.mooner.starlight.utils.fitPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,7 +34,6 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /** Providers to connect, and how the agent behaves. */
 class AgentSettingsActivity : AppCompatActivity() {
@@ -74,24 +66,10 @@ class AgentSettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAgentSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        fitPage(binding.root)
+        // The rows' ripples stay inside the cards' rounded corners.
+        listOf(binding.providers, binding.behaviorGroup, binding.historyGroup).forEach { it.clipToOutline = true }
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        // The night header runs under the status bar, whose icons stay light on it.
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = getColor(R.color.agent_bg)
-        WindowCompat.getInsetsController(window, binding.root).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) !=
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            binding.headerContent.updatePadding(top = bars.top, left = bars.left, right = bars.right)
-            binding.content.updatePadding(bottom = maxOf(bars.bottom, ime.bottom) + AgentUi.dp(this, 28))
-            insets
-        }
-        binding.stars.brightness = 0.8f
         binding.back.setOnClickListener { finish() }
 
         setUpBehavior()
@@ -138,51 +116,38 @@ class AgentSettingsActivity : AppCompatActivity() {
             val configured = hub.settings.isConfigured(kind)
             styleProvider(row, kind, configured)
             row.name.text = kind.displayName
-            row.method.setText(ProviderBrand.method(kind))
-            // A sign-in is what sets ChatGPT apart from an OpenAI key, so it gets the filled chip.
-            if (!kind.usesApiKey)
-                row.method.setBackgroundResource(R.drawable.bg_agent_chip)
             row.description.setText(ProviderBrand.description(kind))
-            row.statusRow.isVisible = configured
-            row.status.text = when {
+            val inUse = configured && kind == active
+            val status = when {
                 !configured -> null
                 kind == ProviderKind.CHATGPT && hub.chatGpt.email != null ->
                     getString(R.string.agent_chatgpt_signed_in, hub.chatGpt.email)
-                else -> {
-                    val model = hub.settings.model(kind)
-                    listOfNotNull(getString(R.string.agent_provider_connected), model?.let { AgentUi.modelName(hub, kind, it) }).joinToString(" · ")
-                }
+                else -> hub.settings.model(kind)?.let { AgentUi.modelName(hub, kind, it) }
             }
-            row.inUse.isVisible = configured && kind == active
+            row.status.text = status
+            row.statusRow.isVisible = !status.isNullOrEmpty() || inUse
+            row.inUse.isVisible = inUse
             row.root.setOnClickListener { ProviderSheet.show(this, kind) }
         }
     }
 
     /**
-     * The provider's logo, and its color around the row: full strength once it's connected, faded until then. A
-     * connected one also gets a line saying so, led by a green dot.
+     * The provider's logo in a box of its color, faded until it is connected, and a pill that says so: green once it
+     * is, the way it connects until then.
      */
     private fun styleProvider(row: ItemAgentProviderBinding, kind: ProviderKind, configured: Boolean) {
-        val brand = ProviderBrand.color(this, kind)
-        val density = resources.displayMetrics.density
         row.logo.setImageResource(ProviderBrand.logo(kind))
         row.logo.background = ProviderBrand.badge(this, kind)
-        val card = GradientDrawable().apply {
-            cornerRadius = 20 * density
-            setColor(ContextCompat.getColor(this@AgentSettingsActivity, R.color.agent_surface))
-            setStroke(((if (configured) 1.5f else 1f) * density).roundToInt(),
-                if (configured) brand else ColorUtils.setAlphaComponent(brand, 0x70))
+        row.logo.alpha = if (configured) 1f else UNCONNECTED_ALPHA
+        if (configured) {
+            row.method.setText(R.string.agent_provider_connected)
+            row.method.setBackgroundResource(SlR.drawable.bg_sl_pill_ok)
+            row.method.setTextColor(getColor(SlR.color.sl_ok))
+        } else {
+            row.method.setText(ProviderBrand.method(kind))
+            row.method.setBackgroundResource(SlR.drawable.bg_sl_pill_neutral)
+            row.method.setTextColor(getColor(SlR.color.sl_text_2))
         }
-        row.root.background = RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(brand, 0x29)), card, null)
-
-        val dot = if (configured) GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(ContextCompat.getColor(this@AgentSettingsActivity, R.color.agent_ok))
-            val size = (7 * density).roundToInt()
-            setSize(size, size)
-            setBounds(0, 0, size, size)
-        } else null
-        row.status.setCompoundDrawablesRelative(dot, null, null, null)
     }
 
     private fun setUpBehavior() {
@@ -201,7 +166,11 @@ class AgentSettingsActivity : AppCompatActivity() {
                 }
             }
         }
-        fun render(policy: ApprovalPolicy) = rows.forEachIndexed { i, row -> row.check.isVisible = options[i].first == policy }
+        fun render(policy: ApprovalPolicy) = rows.forEachIndexed { i, row ->
+            val picked = options[i].first == policy
+            row.check.isVisible = picked
+            row.root.isSelected = picked
+        }
         approvalRenderer = ::render
         render(hub.settings.approvalPolicy)
 
@@ -279,5 +248,7 @@ class AgentSettingsActivity : AppCompatActivity() {
         /** Where an imported zip is unpacked before its conversations are added. */
         const val IMPORT_STAGING = ".import"
         const val STEP_UNIT = 10
+        /** How faint a provider's logo is until the provider is connected. */
+        const val UNCONNECTED_ALPHA = 0.6f
     }
 }

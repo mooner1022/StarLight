@@ -4,12 +4,14 @@ import android.content.Context
 import android.graphics.PointF
 import android.os.SystemClock
 import android.util.AttributeSet
+import android.util.Size
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
 import androidx.core.widget.NestedScrollView
 import dev.mooner.starlight.R
@@ -19,6 +21,7 @@ import dev.mooner.starlight.plugincore.widget.WidgetSpan
 import dev.mooner.starlight.plugincore.widget.WidgetSpanSpec
 import dev.mooner.starlight.ui.home.WidgetEditDecoration.Handle
 import dev.mooner.starlight.utils.getColorCompat
+import dev.mooner.configdsl.R as SlR
 import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -49,12 +52,13 @@ class WidgetGridLayout @JvmOverloads constructor(
     }
 
     private sealed interface Gesture
-    private class Pending(val view: View, val downX: Float, val downY: Float) : Gesture
+    /** A touch on [view], or between the widgets, that is a tap unless it scrolls or is held until it drags. */
+    private class Tap(val view: View?) : Gesture
     private class Dragging(val view: View, val offsetX: Float, val offsetY: Float) : Gesture {
         var lastTarget: View? = null
+        var hasMoved = false
     }
     private class Resizing(val view: View, val handle: Handle) : Gesture
-    private class EmptyTap(val downX: Float, val downY: Float) : Gesture
 
     private val density = resources.displayMetrics.density
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -100,18 +104,19 @@ class WidgetGridLayout @JvmOverloads constructor(
     private var lastTouchY = 0f
     private var isParentInterceptDisallowed = false
     private var longPressTarget: View? = null
-    private var longPressDown: PointF? = null
+
+    private val touchDown = PointF()
 
     private val longPressRunnable = Runnable {
         val target = longPressTarget ?: return@Runnable
-        val down = longPressDown ?: return@Runnable
         disallowParentIntercept()
-        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        setEditing(true)
-        cancelChildTouches()
+        if (!isEditing) {
+            setEditing(true)
+            cancelChildTouches()
+            listener?.onEditModeRequested(target)
+        }
         select(target)
-        gesture = Pending(target, down.x, down.y)
-        listener?.onEditModeRequested(target)
+        startDrag(target)
     }
 
     private val autoScrollRunnable = object : Runnable {
@@ -121,9 +126,12 @@ class WidgetGridLayout @JvmOverloads constructor(
             val dy = autoScrollDelta(scroll)
             if (dy == 0)
                 return
-            val before = scroll.scrollY
-            scroll.scrollBy(0, dy)
-            val moved = scroll.scrollY - before
+            val before = windowTop
+            // As when a finger scrolls, the header folds before the widgets move.
+            val folded = IntArray(2)
+            scroll.dispatchNestedPreScroll(0, dy, folded, null, ViewCompat.TYPE_TOUCH)
+            scroll.scrollBy(0, dy - folded[1])
+            val moved = before - windowTop
             if (moved == 0)
                 return
             lastTouchY += moved
@@ -137,12 +145,15 @@ class WidgetGridLayout @JvmOverloads constructor(
             .filterIsInstance<NestedScrollView>()
             .firstOrNull()
 
+    private val View.windowTop: Int
+        get() = IntArray(2).also(::getLocationInWindow)[1]
+
     private val View.gridParams: LayoutParams
         get() = layoutParams as LayoutParams
 
-    fun addWidget(view: View, spec: WidgetSpanSpec, span: WidgetSpan?, isAutoHeight: Boolean) {
+    fun addWidget(view: View, spec: WidgetSpanSpec, span: WidgetSpan?, isAutoHeight: Boolean, index: Int = order.size) {
         view.layoutParams = LayoutParams(spec, span, isAutoHeight)
-        order += view
+        order.add(index.coerceAtMost(order.size), view)
         addView(view)
         applyDecoration(view)
     }
@@ -188,9 +199,9 @@ class WidgetGridLayout @JvmOverloads constructor(
             ?: WidgetEditDecoration(
                 density = density,
                 cornerRadius = resources.getDimension(R.dimen.card_radius),
-                accentColor = context.getColorCompat(R.color.main_dark),
-                outlineColor = context.getColorCompat(R.color.text_sub),
-                handleStrokeColor = context.getColorCompat(R.color.cardview),
+                accentColor = context.getColorCompat(SlR.color.sl_gold_deep),
+                outlineColor = context.getColorCompat(SlR.color.sl_text_3),
+                handleStrokeColor = context.getColorCompat(SlR.color.sl_surface),
             ).also { view.foreground = it }
         decoration.isSelected = view === selected
         decoration.handles = handlesOf(view)
@@ -268,6 +279,10 @@ class WidgetGridLayout @JvmOverloads constructor(
         }
     }
 
+    /** How large a widget of [span] is here. */
+    fun sizeOf(span: WidgetSpan): Size =
+        Size(spanWidth(span.x), spanHeight(span.y))
+
     private fun spanWidth(x: Int): Int =
         (cellWidth * x + gap * (x - 1)).roundToInt()
 
@@ -278,8 +293,9 @@ class WidgetGridLayout @JvmOverloads constructor(
         MeasureSpec.makeMeasureSpec(size.coerceAtLeast(0), MeasureSpec.EXACTLY)
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (!isEditing)
-            trackLongPress(ev)
+        lastTouchX = ev.x
+        lastTouchY = ev.y
+        trackLongPress(ev)
         val handled = super.dispatchTouchEvent(ev)
         val action = ev.actionMasked
         if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && isParentInterceptDisallowed) {
@@ -301,42 +317,36 @@ class WidgetGridLayout @JvmOverloads constructor(
         if (!isEditing)
             return ev.actionMasked == MotionEvent.ACTION_DOWN && findChildAt(ev.x, ev.y) != null
 
-        lastTouchX = ev.x
-        lastTouchY = ev.y
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val selected = selected
                 val handle = selected?.let { hitHandle(it, ev.x, ev.y) }
-                gesture = if (selected != null && handle != null) {
-                    Resizing(selected, handle)
-                } else {
-                    findChildAt(ev.x, ev.y)
-                        ?.let { child ->
-                            select(child)
-                            Pending(child, ev.x, ev.y)
-                        }
-                        ?: EmptyTap(ev.x, ev.y)
-                }
-                if (gesture !is EmptyTap)
+                if (selected != null && handle != null) {
+                    cancelLongPressTracking()
                     disallowParentIntercept()
+                    gesture = Resizing(selected, handle)
+                } else {
+                    // The widgets may scroll under the finger, but not be swiped away to the next tab.
+                    scrollParent?.parent?.requestDisallowInterceptTouchEvent(true)
+                    gesture = Tap(findChildAt(ev.x, ev.y))
+                }
             }
             MotionEvent.ACTION_MOVE -> when (val current = gesture) {
-                is Pending -> if (hypot(ev.x - current.downX, ev.y - current.downY) > touchSlop)
-                    startDrag(current.view)
+                is Tap -> if (isBeyondSlop(ev))
+                    gesture = null
                 is Dragging -> {
+                    current.hasMoved = current.hasMoved || isBeyondSlop(ev)
                     updateDrag(current)
-                    updateAutoScroll()
+                    updateAutoScroll(current)
                 }
                 is Resizing -> updateResize(current)
-                is EmptyTap -> if (hypot(ev.x - current.downX, ev.y - current.downY) > touchSlop)
-                    gesture = null
                 null -> {}
             }
             MotionEvent.ACTION_UP -> {
                 val current = gesture
                 cancelGesture()
-                if (current is EmptyTap)
-                    listener?.onEmptyAreaTapped()
+                if (current is Tap)
+                    current.view?.let(::select) ?: listener?.onEmptyAreaTapped()
             }
             MotionEvent.ACTION_CANCEL ->
                 cancelGesture()
@@ -348,22 +358,22 @@ class WidgetGridLayout @JvmOverloads constructor(
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 cancelLongPressTracking()
-                val target = findChildAt(ev.x, ev.y) ?: return
-                longPressTarget = target
-                longPressDown = PointF(ev.x, ev.y)
+                touchDown.set(ev.x, ev.y)
+                longPressTarget = findChildAt(ev.x, ev.y) ?: return
                 postDelayed(longPressRunnable, (ViewConfiguration.getLongPressTimeout() * LONG_PRESS_RATIO).toLong())
             }
-            MotionEvent.ACTION_MOVE -> {
-                val down = longPressDown ?: return
-                if (hypot(ev.x - down.x, ev.y - down.y) > touchSlop)
+            MotionEvent.ACTION_MOVE ->
+                if (isBeyondSlop(ev))
                     cancelLongPressTracking()
-            }
             MotionEvent.ACTION_UP,
             MotionEvent.ACTION_CANCEL,
             MotionEvent.ACTION_POINTER_DOWN ->
                 cancelLongPressTracking()
         }
     }
+
+    private fun isBeyondSlop(ev: MotionEvent): Boolean =
+        hypot(ev.x - touchDown.x, ev.y - touchDown.y) > touchSlop
 
     private fun cancelChildTouches() {
         val now = SystemClock.uptimeMillis()
@@ -375,7 +385,6 @@ class WidgetGridLayout @JvmOverloads constructor(
     private fun cancelLongPressTracking() {
         removeCallbacks(longPressRunnable)
         longPressTarget = null
-        longPressDown = null
     }
 
     private fun cancelGesture() {
@@ -404,7 +413,6 @@ class WidgetGridLayout @JvmOverloads constructor(
         val view = dragging.view
         view.translationX = lastTouchX - dragging.offsetX - view.left
         view.translationY = lastTouchY - dragging.offsetY - view.top
-
         val target = order.firstOrNull { it !== view && it.containsLaidOut(lastTouchX, lastTouchY) }
         if (target == null || target === dragging.lastTarget) {
             dragging.lastTarget = target
@@ -451,22 +459,31 @@ class WidgetGridLayout @JvmOverloads constructor(
         listener?.onSpanChanged(view, next)
     }
 
-    private fun updateAutoScroll() {
+    private fun updateAutoScroll(dragging: Dragging) {
         removeCallbacks(autoScrollRunnable)
+        if (!dragging.hasMoved)
+            return
         val scroll = scrollParent ?: return
         if (autoScrollDelta(scroll) != 0)
             postOnAnimation(autoScrollRunnable)
     }
 
     private fun autoScrollDelta(scroll: NestedScrollView): Int {
-        val gridLocation = IntArray(2).also(::getLocationInWindow)
-        val scrollLocation = IntArray(2).also(scroll::getLocationInWindow)
-        val y = gridLocation[1] + lastTouchY - scrollLocation[1]
+        val y = windowTop + lastTouchY - scroll.windowTop
         return when {
-            y < autoScrollEdge                 -> -autoScrollStep
-            y > scroll.height - autoScrollEdge -> autoScrollStep
-            else                               -> 0
+            y < autoScrollEdge                           -> -autoScrollStep
+            y > visibleBottomOf(scroll) - autoScrollEdge -> autoScrollStep
+            else                                         -> 0
         }
+    }
+
+    /** Where [scroll] ends for a finger: an unfolded header pushes the real end of it off the screen. */
+    private fun visibleBottomOf(scroll: NestedScrollView): Int {
+        val page = generateSequence(scroll.parent) { it.parent }
+            .firstOrNull { it.parent is CoordinatorLayout } as? View
+            ?: return scroll.height
+        val screen = page.parent as View
+        return screen.windowTop + screen.height - page.paddingBottom - scroll.windowTop
     }
 
     private fun hitHandle(view: View, x: Float, y: Float): Handle? {

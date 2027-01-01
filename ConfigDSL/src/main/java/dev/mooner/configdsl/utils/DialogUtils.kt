@@ -183,7 +183,7 @@ internal object MaterialDialogProvider : ConfigDialogProvider {
 }
 
 fun MaterialDialog.setCommonAttrs() {
-    cornerRadius(res = R.dimen.card_radius)
+    cornerRadius(res = R.dimen.sl_radius_lg)
 }
 
 fun showConfirmDialog(context: Context, title: String, message: String, onDismiss: ConfirmCallback? = null) =

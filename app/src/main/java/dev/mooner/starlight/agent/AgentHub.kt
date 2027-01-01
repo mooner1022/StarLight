@@ -16,6 +16,9 @@ import dev.mooner.starlight.agent.store.AttachmentStore
 import dev.mooner.starlight.agent.store.CheckpointStore
 import dev.mooner.starlight.agent.store.ConversationStore
 import dev.mooner.starlight.agent.tools.StarLightTools
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
 /** The agent's parts, made once per process from the application context. */
@@ -53,12 +56,13 @@ class AgentHub private constructor(val context: Context) {
     companion object {
 
         @SuppressLint("StaticFieldLeak") // Holds the application context only.
-        @Volatile
-        private var instance: AgentHub? = null
+        private val mInstance = MutableStateFlow<AgentHub?>(null)
+        /** The hub, or `null` as long as nothing needed it: making it reads the conversations. */
+        val instance: StateFlow<AgentHub?> = mInstance.asStateFlow()
 
         fun get(context: Context): AgentHub =
-            instance ?: synchronized(this) {
-                instance ?: AgentHub(context.applicationContext).also { instance = it }
+            mInstance.value ?: synchronized(this) {
+                mInstance.value ?: AgentHub(context.applicationContext).also { mInstance.value = it }
             }
     }
 }

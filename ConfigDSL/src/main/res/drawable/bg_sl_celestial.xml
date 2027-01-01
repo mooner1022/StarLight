@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The warm celestial card: the surface with a faint glow in its top end corner, in a gold hairline. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="@color/sl_celestial_start" android:endColor="@color/sl_celestial_end"/>
+            <corners android:radius="@dimen/sl_radius_md"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.94" android:centerY="0.1" android:gradientRadius="200dp" android:startColor="@color/sl_celestial_glow" android:centerColor="@color/sl_celestial_glow_mid" android:endColor="#00000000"/>
+            <corners android:radius="@dimen/sl_radius_md"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000"/>
+            <corners android:radius="@dimen/sl_radius_md"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_border_gold"/>
+        </shape>
+    </item>
+</layer-list>

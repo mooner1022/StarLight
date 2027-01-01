@@ -1,25 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android" >
-
-<item>
-    <shape android:shape="rectangle" >
-        <solid android:color="@color/transparent" />
-    </shape>
-</item>
-<item>
-    <shape android:shape="rectangle">
-        <gradient
-            android:type="linear"
-            android:angle="135"
-            android:endColor="#877FE3"
-            android:startColor="#A4D9FF" />
-        <corners
-            android:topRightRadius="30dp"
-            android:topLeftRadius="30dp"
-            android:bottomLeftRadius="0dp"
-            android:bottomRightRadius="0dp"
-            />
-    </shape>
-</item>
-
-</layer-list>
+<!-- A sheet's surface: the first layer, rounded at its top. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_surface"/>
+    <corners
+        android:topLeftRadius="@dimen/sl_radius_lg"
+        android:topRightRadius="@dimen/sl_radius_lg"/>
+</shape>

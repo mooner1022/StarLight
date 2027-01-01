@@ -77,6 +77,30 @@ class FileTypesTest {
     }
 
     @Test
+    fun recognizesWebPages() {
+        assertTrue(FileTypes.looksLikeHtml(ascii("<!DOCTYPE html><html>"), null))
+        assertTrue(FileTypes.looksLikeHtml(bytes(0xEF, 0xBB, 0xBF) + ascii("\n  <HTML lang=\"ko\">"), "application/octet-stream"))
+        // Other markup counts when the server calls it HTML.
+        assertTrue(FileTypes.looksLikeHtml(ascii("<script>location.href = '/login'</script>"), "text/html; charset=utf-8"))
+        assertFalse(FileTypes.looksLikeHtml(ascii("<?xml version=\"1.0\"?><feed/>"), "application/xml"))
+        // Text that isn't markup doesn't, whatever the server calls it.
+        assertFalse(FileTypes.looksLikeHtml(ascii("{\"error\":\"forbidden\"}"), "text/html"))
+        assertFalse(FileTypes.looksLikeHtml(ByteArray(0), "text/html"))
+    }
+
+    @Test
+    fun mediaExtensions() {
+        assertTrue(FileTypes.namesMedia("JPG"))
+        assertTrue(FileTypes.namesMedia("mp4"))
+        assertTrue(FileTypes.namesMedia("mp3"))
+        assertFalse(FileTypes.namesMedia("pdf"))
+        assertFalse(FileTypes.namesMedia("txt"))
+        assertFalse(FileTypes.namesMedia("exe"))
+        // .ts names TypeScript as well as video.
+        assertFalse(FileTypes.namesMedia("ts"))
+    }
+
+    @Test
     fun extensionsFromUrls() {
         assertEquals("png", FileTypes.extensionOfUrl("https://example.com/a/b/image.PNG?x=1"))
         assertEquals("jpg", FileTypes.extensionOfUrl("https://pbs.twimg.com/media/abc?format=jpg&name=large"))

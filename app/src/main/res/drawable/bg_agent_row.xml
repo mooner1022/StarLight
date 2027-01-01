@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/agent_accent_soft">
-    <item android:drawable="@drawable/bg_agent_surface"/>
+<!-- A conversation in the list: a card that is pressed as a whole. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_surface"/>
+            <corners android:radius="@dimen/sl_radius_md"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
+        </shape>
+    </item>
 </ripple>

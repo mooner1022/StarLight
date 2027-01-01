@@ -22,6 +22,7 @@ import dev.mooner.starlight.listener.chat.ChatSessions
 import dev.mooner.starlight.listener.chat.OwnReads
 import dev.mooner.starlight.listener.chat.RoomKey
 import dev.mooner.starlight.listener.chat.SessionManager
+import dev.mooner.starlight.listener.chat.threadId
 import dev.mooner.starlight.listener.event.Api2CommandEvent
 import dev.mooner.starlight.listener.event.Api2MessageEvent
 import dev.mooner.starlight.listener.event.Api2NotificationPostedEvent
@@ -30,14 +31,18 @@ import dev.mooner.starlight.listener.event.LegacyEvent
 import dev.mooner.starlight.listener.event.OnNotificationPostedEvent
 import dev.mooner.starlight.listener.event.OnNotificationRemovedEvent
 import dev.mooner.starlight.listener.event.ProjectOnMessageDeleteEvent
+import dev.mooner.starlight.listener.event.ProjectOnMessageEditEvent
 import dev.mooner.starlight.listener.event.ProjectOnMessageEvent
 import dev.mooner.starlight.listener.legacy.ImageDB
 import dev.mooner.starlight.listener.legacy.Replier
 import dev.mooner.starlight.listener.legacy.ReplierOrigin
+import dev.mooner.starlight.listener.specs.KakaoText
+import dev.mooner.starlight.listener.specs.NotificationMessage
 import dev.mooner.starlight.listener.specs.ParserSpecPolicy
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.chat.ChatRoom
 import dev.mooner.starlight.plugincore.chat.DeletedMessage
+import dev.mooner.starlight.plugincore.chat.EditedMessage
 import dev.mooner.starlight.plugincore.chat.ParserSpecManager
 import dev.mooner.starlight.plugincore.config.GlobalConfig
 import dev.mooner.starlight.plugincore.event.EventHandler
@@ -49,6 +54,7 @@ import dev.mooner.starlight.plugincore.project.fireEvent
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.debugTranslated
+import dev.mooner.starlight.plugincore.utils.errorTranslated
 import dev.mooner.starlight.plugincore.utils.getStarLightDirectory
 import dev.mooner.starlight.plugincore.version.Version
 import dev.mooner.starlight.ui.settings.notifications.NotificationRulesActivity
@@ -71,8 +77,11 @@ private const val NO_USER_HASH = ""
 @Suppress("DEPRECATION")
 class NotificationListener: NotificationListenerService() {
 
+    @Volatile
     private var isGlobalPowerOn : Boolean = true
+    @Volatile
     private var useNPostedEvent : Boolean = false
+    @Volatile
     private var logRecMessage   : Boolean = false
 
     private val eventReceiverScope: CoroutineScope =
@@ -117,6 +126,8 @@ class NotificationListener: NotificationListenerService() {
                             sbn.notification.actions?.any { it.remoteInputs?.isNotEmpty() == true } == true
                     }
                     shown += notifications.size
+                    for (sbn in notifications)
+                        history.restore(sbn.key, sbn.postTime, sbn.historyEntries())
                     val spec = ParserSpecManager.getSpecById(rule.parserSpecId)
                         ?: continue
                     val rooms = RoomRestore.pick(
@@ -125,6 +136,8 @@ class NotificationListener: NotificationListenerService() {
                         parse = { sbn ->
                             spec.parse(sbn.userId, applicationContext, sbn, sbn.notification.actions, ranking)?.room
                                 ?.also { room -> (room as? ChatRoomImpl)?.userId = sbn.userId }
+                                // A comment's actions are its thread's: the room waits for an ordinary message.
+                                ?.takeIf { sbn.threadId() == null }
                         },
                         isKnown = ChatSessions.registry::hasRawId,
                     )
@@ -143,7 +156,10 @@ class NotificationListener: NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap?) {
         if (!isGlobalPowerOn || !ApplicationSession.isInitComplete || sbn.packageName == packageName) return
+        intakeScope.launch { handlePosted(sbn, rankingMap) }
+    }
 
+    private fun handlePosted(sbn: StatusBarNotification, rankingMap: RankingMap?) {
         if (useNPostedEvent) {
             // One session manager per notification, as every project's listener gets the same one.
             val sessionManager = SessionManager.of(sbn)
@@ -154,6 +170,8 @@ class NotificationListener: NotificationListenerService() {
         sbn.notification.actions?.let { actions ->
             handleMessage(sbn, actions, rankingMap)
         }
+        if (sbn.packageName == PACKAGE_KAKAO_TALK)
+            noteHiddenContent(sbn)
 
         Events.Notification.Post(sbn, applicationContext)
             .also(EventHandler::fireEventWithScope)
@@ -204,8 +222,17 @@ class NotificationListener: NotificationListenerService() {
                     //val data = sbn.toMessage(this, ruleKey, act) ?: return
                     (data.room as ChatRoomImpl).setLastReceivedId(data.chatLogId)
                     (data.room as ChatRoomImpl).userId = userId
+                    // The app's specs did it already. With a plugin's, a comment still has to leave the room's session alone.
+                    if ((data.room as ChatRoomImpl).thread == null)
+                        sbn.threadId()?.let((data.room as ChatRoomImpl)::bindThread)
                     lastReceivedRoom = data.room
 
+                    val change = noteHistory(sbn)
+                    if (change.isOld(data.chatLogId))
+                        deduper.skip(data.chatLogId, sbn.key)
+                    for (deleted in change.deleted)
+                        deduper.replaceLast(deleted.chatLogId, data.chatLogId)
+                    fireChange(sbn, change)
                     if (deduper.isRepeat(data.chatLogId, sbn.key, sbn.postTime)) {
                         LOG.verbose { "The same message was delivered again; ignored" }
                         return
@@ -218,7 +245,7 @@ class NotificationListener: NotificationListenerService() {
                     val senderId    = data.sender.id
                     val isGroupChat = data.room.isGroupChat
 
-                    // A message with nothing in it names no room worth keeping.
+                    // A message with nothing in it names no room worth keeping. A comment leaves the session as it is.
                     if (roomName.isNotEmpty() || sender.isNotEmpty() || message.isNotEmpty())
                         ChatSessions.register(pkgName, data.room as ChatRoomImpl)
 
@@ -246,7 +273,8 @@ class NotificationListener: NotificationListenerService() {
                         val replier = getOrCreateReplier(roomName, roomID, pkgName)
 
                         // All eleven arguments, the same array end to end, as ChatWaits matches the call by it.
-                        Session.projectManager.fireEvent<LegacyEvent>(roomName, message, sender, isGroupChat, replier, imageDB, pkgName,
+                        // The compatible APIs keep the text as KakaoTalk shows it, marks included.
+                        Session.projectManager.fireEvent<LegacyEvent>(roomName, data.rawMessage, sender, isGroupChat, replier, imageDB, pkgName,
                             data.hasMention, BigInteger.valueOf(data.chatLogId), RoomKey.idOf(roomID), data.sender.id ?: NO_USER_HASH,
                             onFailure = ::logEventFailure)
                     }
@@ -328,10 +356,19 @@ class NotificationListener: NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
         super.onNotificationRemoved(sbn, rankingMap, reason)
+        // KakaoTalk takes a notification away alike when StarLight had the room read, which explains it for seconds only:
+        // asked now, not when its turn comes.
+        // Reads are noted by the room's ID, which KakaoTalk 26.10.0 or later puts after the account's in the tag.
+        val isOwnRead = OwnReads.shared.explains(sbn.tag?.let(ParserSpecPolicy::roomIdOf))
+        intakeScope.launch { handleRemoved(sbn, rankingMap, reason, isOwnRead) }
+    }
+
+    private fun handleRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int, isOwnRead: Boolean) {
         if (useNPostedEvent && isGlobalPowerOn && ApplicationSession.isInitComplete && sbn.packageName != packageName) {
             Session.projectManager.fireEvent<OnNotificationRemovedEvent>(sbn, rankingMap, reason, onFailure = ::logEventFailure)
             Session.projectManager.fireEvent<Api2NotificationRemovedEvent>(sbn, rankingMap, reason, onFailure = ::logEventFailure)
         }
+        val heldMessages = history.forget(sbn.key)
         if (sbn.packageName != PACKAGE_KAKAO_TALK)
             return
         LOG.verbose { "Notification removed with reason $reason" }
@@ -345,15 +382,14 @@ class NotificationListener: NotificationListenerService() {
                 sbn.toDeletedMessage()?.let { data ->
                     if (reason != REASON_APP_CANCEL || data.chatLogId != deduper.lastChatLogId)
                         return@let
-                    // KakaoTalk takes a notification away alike when StarLight had the room read.
-                    if (OwnReads.shared.explains(sbn.tag)) {
-                        LOG.debug { "The notification of room ${sbn.tag} went after StarLight had it read: not a deletion" }
+                    // Deleting one of several posts the notification again without it: all of them going is a read.
+                    if (heldMessages > 1)
+                        return@let
+                    if (isOwnRead) {
+                        LOG.debug { "The notification ${sbn.tag} went after StarLight had its room read: not a deletion" }
                         return@let
                     }
-                    Session.projectManager.fireEvent<ProjectOnMessageDeleteEvent>(data) { project, e ->
-                        e.printStackTrace()
-                        LOG.verbose { "Failed to call event on '${project.info.name}': $e" }
-                    }
+                    fireDeleted(data)
                 }
             }
         }
@@ -394,19 +430,95 @@ class NotificationListener: NotificationListenerService() {
         }
     }
 
+    /** The messages this notification holds that have an ID, the oldest first; empty for a messenger that gives none. */
+    private fun StatusBarNotification.historyEntries(): List<NotificationHistory.Entry> =
+        notification.extras?.let(NotificationMessage::of).orEmpty()
+            .filter { it.chatLogId != MessageDeduper.NO_ID }
+            .map {
+                val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) it.sender else null
+                val isComment = it.isComment(packageName)
+                NotificationHistory.Entry(
+                    it.chatLogId, it.text, sender?.name?.toString().orEmpty(), isComment,
+                    isStandIn = NotificationMessage.isStandIn(applicationContext, packageName, it.text, isComment)
+                )
+            }
+
+    /** Remembers the messages [sbn] holds, and gives what changed among those it held before. */
+    private fun noteHistory(sbn: StatusBarNotification): NotificationHistory.Change {
+        val entries = sbn.historyEntries()
+        return history.update(sbn.key, sbn.postTime, entries, isFull = entries.size >= NotificationHistory.MAX_MESSAGES)
+    }
+
+    /** Tells the projects which messages of [sbn] KakaoTalk [change]d, as far as it is someone's doing. */
+    private fun fireChange(sbn: StatusBarNotification, change: NotificationHistory.Change) {
+        if (sbn.packageName != PACKAGE_KAKAO_TALK || change.deleted.isEmpty() && change.edited.isEmpty())
+            return
+        fun textOf(entry: NotificationHistory.Entry): String =
+            NotificationMessage.unmark(applicationContext, sbn.packageName, entry.text, entry.isComment).text
+        val room = ChatSessions.registry.chatRoomByRawId(ParserSpecPolicy.roomIdOf(sbn.tag))
+
+        for (entry in change.deleted)
+            fireDeleted(DeletedMessage(textOf(entry), entry.sender, room, sbn.packageName, entry.chatLogId))
+        for ((before, after) in change.edited) {
+            // KakaoTalk gives a message its sender from Android 9 on, and holds no messages to edit before that.
+            val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+                NotificationMessage.of(sbn.notification.extras).lastOrNull { it.chatLogId == after.chatLogId }?.loadSender(applicationContext)
+            else
+                null
+            if (sender == null) {
+                LOG.debug { "Message ${after.chatLogId} was edited, but its notification doesn't say who sent it" }
+                continue
+            }
+            val edited = EditedMessage(textOf(after), textOf(before), sender, room, sbn.packageName, after.chatLogId)
+            Session.projectManager.fireEvent<ProjectOnMessageEditEvent>(edited, onFailure = ::logEventFailure)
+        }
+    }
+
+    private fun fireDeleted(data: DeletedMessage) =
+        Session.projectManager.fireEvent<ProjectOnMessageDeleteEvent>(data) { project, e ->
+            e.printStackTrace()
+            LOG.verbose { "Failed to call event on '${project.info.name}': $e" }
+        }
+
+    /**
+     * Counts [sbn] if KakaoTalk is set to keep messages out of its notifications: it then has neither the text nor an
+     * action to reply with, so nothing else here sees it, and the bot looks dead in every room.
+     */
+    private fun noteHiddenContent(sbn: StatusBarNotification) {
+        val extras = sbn.notification.extras ?: return
+        if (extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID) == MessageDeduper.NO_ID ||
+            sbn.notification.actions?.any { it.remoteInputs?.isNotEmpty() == true } == true ||
+            rules.none { it.packageName == sbn.packageName && it.userId == sbn.userId } ||
+            !KakaoText.isHidden(extras.getCharSequence(EXTRA_TEXT)?.toString().orEmpty(), KakaoText.of(applicationContext)))
+            return
+        val key = NotificationDrops.Key(NotificationDrops.Reason.CONTENT_HIDDEN, sbn.packageName, sbn.userId)
+        if (drops.note(key, System.currentTimeMillis()))
+            LOG.warn {
+                translate {
+                    Locale.ENGLISH { "KakaoTalk hides messages from its notifications, so StarLight can't read or answer them. " +
+                        "In KakaoTalk's notification settings, set 'Content' to 'Sender + Message'." }
+                    Locale.KOREAN  { "카카오톡 알림에 메시지 내용이 표시되지 않아 StarLight가 메시지를 읽거나 답할 수 없어요. " +
+                        "카카오톡의 알림 설정에서 '알림 내용'을 '이름 + 메시지'로 바꿔 주세요." }
+                }
+            }
+    }
+
     private fun StatusBarNotification.toDeletedMessage(): DeletedMessage? {
         val extras = notification.extras ?: return null
 
         val pkgName = packageName
         //val ruleKey = getRuleKey(pkgName, userId)
 
-        val message = extras.getString(EXTRA_TEXT).toString()
+        val message = NotificationMessage.unmark(
+            applicationContext, pkgName, extras.getCharSequence(EXTRA_TEXT).toString(), ParserSpecPolicy.isComment(pkgName, extras)
+        ).text
         val sender = extras.getString(EXTRA_TITLE).toString()
-        val roomId = this.tag
+        val tag = this.tag
 
-        val chatLogId = extras.getLong("chatLogId")
+        val chatLogId = extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID)
 
-        val chatRoom: ChatRoom? = roomId?.let(ChatSessions.registry::chatRoomByRawId)
+        // From KakaoTalk 26.10.0 the tag starts with the account's ID, which the room's ID doesn't.
+        val chatRoom: ChatRoom? = tag?.let { ChatSessions.registry.chatRoomByRawId(ParserSpecPolicy.roomIdOf(it)) }
 
         return DeletedMessage(
             message = message,
@@ -423,14 +535,26 @@ class NotificationListener: NotificationListenerService() {
 
     companion object {
 
+        /**
+         * Takes notifications in the order they come, off the main thread: a message's picture is read from its messenger,
+         * which may take its time. It outlives the listener, as the system connects another one at will.
+         */
+        private val intakeScope: CoroutineScope =
+            CoroutineScope(Dispatchers.IO.limitedParallelism(1)) + SupervisorJob()
+
         private val deduper = MessageDeduper()
+        private val history = NotificationHistory()
         /** What was dropped and why, for the problem solver. */
         internal val drops = NotificationDrops()
         private val replierCache: MutableMap<String, Replier> = ConcurrentHashMap()
+        @Volatile
         private var lastReceivedRoom: ChatRoom? = null
+        @Volatile
         private var rules: List<RuleData> = arrayListOf()
+        @Volatile
         private var isAutoRule: Boolean = false
         /** The KakaoTalk version name the automatic rule was detected for. */
+        @Volatile
         private var detectedKakaoTalkVersion: String? = null
         /** The listener the system has connected, while it is. */
         @Volatile
@@ -441,8 +565,10 @@ class NotificationListener: NotificationListenerService() {
             connected?.restoreRooms()
         }
 
+        /** A bot sent: KakaoTalk takes notifications away for it too, so none counts as a deletion until a new message. */
         fun notifySent() {
-            deduper.reset()
+            // In its turn: a message that came before it and still waits here would count as a new one.
+            intakeScope.launch { deduper.reset() }
         }
 
         fun updateRules() {
@@ -463,7 +589,10 @@ class NotificationListener: NotificationListenerService() {
                     ?: arrayListOf()
             } catch (e: Exception) {
                 e.printStackTrace()
-                LOG.error { "패키지 규칙을 해석하는 데 실패했어요." }
+                LOG.errorTranslated {
+                    Locale.ENGLISH { "Failed to parse the package rules." }
+                    Locale.KOREAN  { "패키지 규칙을 해석하는 데 실패했어요." }
+                }
             }
 
             LOG.verbose { "notificationRules= $rules" }

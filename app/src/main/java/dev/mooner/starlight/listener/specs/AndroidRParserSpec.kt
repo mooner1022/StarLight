@@ -7,7 +7,6 @@
 package dev.mooner.starlight.listener.specs
 
 import android.app.Notification
-import android.app.Person
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
@@ -18,8 +17,9 @@ import android.service.notification.StatusBarNotification
 import android.text.SpannableString
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
+import dev.mooner.starlight.PACKAGE_KAKAO_TALK
 import dev.mooner.starlight.listener.chat.ChatRoomImpl
-import dev.mooner.starlight.plugincore.chat.ChatRoom
+import dev.mooner.starlight.listener.chat.threadId
 import dev.mooner.starlight.plugincore.chat.ChatSender
 import dev.mooner.starlight.plugincore.chat.Message
 import dev.mooner.starlight.plugincore.chat.MessageParserSpec
@@ -54,37 +54,24 @@ open class AndroidRParserSpec: MessageParserSpec {
         val extras = notification.extras
             ?: return null
 
-        val message = extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString()
+        val rawMessage = extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString()
+        val marked = NotificationMessage.unmark(context, sbn.packageName, rawMessage, ParserSpecPolicy.isComment(sbn.packageName, extras))
         val senderName = extras.getString(NotificationCompat.EXTRA_TITLE).toString()
 
-        //val senderId = extras.getParcelableArray(getRuleOrDefault(ruleKey, "senderId", EXTRA_MESSAGES))!![0]
-        val messages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            extras.getParcelableArray(NotificationCompat.EXTRA_MESSAGES, Bundle::class.java)!!
-        } else {
-            extras.getParcelableArray(NotificationCompat.EXTRA_MESSAGES)!!
-                .let { pcArr ->
-                    Array(pcArr.size) { idx ->
-                        pcArr[idx] as Bundle
-                    }
-                }
-        }
-
-        val sender = messages[0].let {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                it.getParcelable("sender_person", Person::class.java)
-            else
-                it.getParcelable("sender_person")
-        }!!
+        val current = NotificationMessage.currentOf(extras)!!
+        val sender = current.sender!!
         val senderId = sender.key
 
-        val roomId = sbn.tag
+        val roomId = ParserSpecPolicy.roomIdOf(sbn.packageName, sbn.tag)
         val (room, isGroupChat) = resolveRoom(sbn, extras, senderName, rankingMap)
 
         //val image = extras.getBundle("android.wearable.EXTENSIONS")?.getParcelable("background")
         val profileBitmap = createBitmap.call(sender.icon!!) as Bitmap
-        val hasMention = extras.getCharSequence(NotificationCompat.EXTRA_TEXT) is SpannableString
+        // An older KakaoTalk styles the mention in the text; 26.9.1 marks it before the text.
+        val hasMention = marked.mentionsMe || marked.mentionsAll
+                || extras.getCharSequence(NotificationCompat.EXTRA_TEXT) is SpannableString
 
-        val chatLogId = extras.getLong("chatLogId")
+        val chatLogId = extras.getLong(ParserSpecPolicy.EXTRA_CHAT_LOG_ID)
 
         val background: Bitmap? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             extras.getBundle("android.wearable.EXTENSIONS")
@@ -94,20 +81,30 @@ open class AndroidRParserSpec: MessageParserSpec {
                 ?.getParcelable("background")
         }
 
+        // KakaoTalk gives a one-to-one chat none, as its picture is the sender's.
+        val isKakaoTalk = sbn.packageName == PACKAGE_KAKAO_TALK
+        val roomImage = notification.getLargeIcon()
+            ?.takeIf { isKakaoTalk && isGroupChat && it.type == Icon.TYPE_BITMAP }
+            ?.let { createBitmap.call(it) as Bitmap }
+
         val readAction = sbn.notification.actions[0]
         val sendAction = sbn.notification.actions[1]
-        val chatRoom: ChatRoom = ChatRoomImpl(
+        val chatRoom = ChatRoomImpl(
             id = roomId,
             name = room,
             isGroupChat = isGroupChat,
             sendSession = sendAction,
             readSession = readAction,
-            context = context
+            context = context,
+            isOpenChat = ParserSpecPolicy.isOpenChat(sbn.packageName, roomId),
+            image = roomImage
         )
 
+        sbn.threadId()?.let(chatRoom::bindThread)
+
         return Message(
-            message = message,
-            image = background,
+            message = marked.text,
+            image = current.loadImage(context) ?: background,
             sender = ChatSender(
                 name = senderName,
                 id = senderId,
@@ -116,7 +113,12 @@ open class AndroidRParserSpec: MessageParserSpec {
             room = chatRoom,
             packageName = sbn.packageName,
             hasMention = hasMention,
-            chatLogId = chatLogId
+            chatLogId = chatLogId,
+            rawMessage = rawMessage,
+            mentionsMe = marked.mentionsMe,
+            mentionsAll = marked.mentionsAll,
+            unreadCount = if (isKakaoTalk) notification.number else 0,
+            thread = chatRoom.thread,
         )
     }
 

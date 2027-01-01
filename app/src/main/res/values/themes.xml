@@ -4,14 +4,15 @@
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/main_bright</item>
         <item name="colorPrimaryVariant">@color/sub_bright</item>
-        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorOnPrimary">@color/sl_on_gold</item>
         <!-- Secondary brand color. -->
         <item name="colorSecondary">@color/main_dark</item>
         <item name="colorSecondaryVariant">@color/main_dark</item>
         <item name="colorOnSecondary">@color/black</item>
 
-        <item name="colorControlActivated">@color/main_dark</item>
-        <item name="colorControlNormal">@color/main_bright</item>
+        <item name="colorControlActivated">@color/sl_gold_deep</item>
+        <!-- Line icons and idle controls are in text_2; gold is for what is on or picked. -->
+        <item name="colorControlNormal">@color/sl_text_2</item>
         <!-- Status bar color. -->
         <item name="android:statusBarColor">@color/status_bar</item>
         <item name="android:actionMenuTextColor">@color/black</item>
@@ -22,8 +23,8 @@
         <item name="android:activityOpenEnterAnimation">
             @anim/activity_fade_in</item>
 
-        <item name="chipMinHeight">40dp</item>
-        <item name="chipCornerRadius">15dp</item>
+        <item name="chipMinHeight">@dimen/sl_btn_height</item>
+        <item name="chipCornerRadius">@dimen/sl_radius_btn</item>
         <item name="chipBackgroundColor">@color/background_chip</item>
     </style>
 
@@ -58,12 +59,12 @@
     <style name="ExpandedAppBar" parent="@android:style/TextAppearance.Medium">
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nanumsquare_round_bold</item>
+        <item name="android:fontFamily">@font/nanumsquare_neo_extrabold</item>
     </style>
 
     <style name="CollapsedAppBar" parent="@android:style/TextAppearance.Medium">
         <item name="android:textStyle">bold</item>
-        <item name="android:fontFamily">@font/nanumsquare_round_bold</item>
+        <item name="android:fontFamily">@font/nanumsquare_neo_extrabold</item>
     </style>
 
     <style name="Stepper.CardView" parent="CardView">
@@ -77,9 +78,9 @@
         <item name="android:layout_weight">1</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:drawablePadding">2dp</item>
-        <item name="drawableTint">@color/text</item>
+        <item name="drawableTint">@color/sl_text_2</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:fontFamily">@font/nanumsquare_neo_regular</item>
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:minHeight">50dp</item>

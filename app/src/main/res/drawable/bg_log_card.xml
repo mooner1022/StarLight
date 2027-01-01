@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One log as a card, in the Logs tab and in the home widget: its own fill at the small radius, in a hairline by day. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/log_card_fill"/>
+            <corners android:radius="@dimen/sl_radius_sm"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/log_card_stroke"/>
+        </shape>
+    </item>
+</ripple>

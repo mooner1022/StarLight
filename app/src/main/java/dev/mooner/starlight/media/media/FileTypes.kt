@@ -235,6 +235,31 @@ object FileTypes {
     }
 
     /**
+     * Whether the start of a download is a web page: an HTML doctype or `<html>` tag, or markup the server says is HTML.
+     * Servers answer with one in place of a file for an error, a login or hotlink protection, often with status 200.
+     * Only markup counts, so text a misconfigured server calls HTML, such as JSON, doesn't.
+     */
+    fun looksLikeHtml(header: ByteArray, contentType: String?): Boolean {
+        val start = String(header, Charsets.ISO_8859_1).removePrefix(UTF8_BOM).trimStart().lowercase()
+        if (start.startsWith("<!doctype html") || start.startsWith("<html"))
+            return true
+        val type = contentType?.substringBefore(';')?.trim()?.lowercase()
+        return type in HTML_TYPES && start.startsWith("<")
+    }
+
+    /**
+     * Whether a file named with [ext] is an image, a video or a sound, none of which reads as text. False for an
+     * extension that also names text files, as `.ts` names TypeScript.
+     */
+    fun namesMedia(ext: String): Boolean {
+        val ext = ext.lowercase()
+        if (ext in TEXT_LOOKALIKE_EXTS)
+            return false
+        val mime = MIME_BY_EXT[ext] ?: return false
+        return mime.startsWith("image/") || mime.startsWith("video/") || mime.startsWith("audio/")
+    }
+
+    /**
      * Picks an extension: the recognized type, narrowed by [hints] (from names, URLs or MIME types) when they agree
      * with it; the first hint when the data has no known signature; text or [FALLBACK_EXT] otherwise.
      */
@@ -379,4 +404,11 @@ object FileTypes {
 
     private const val INVALID_CHARS = "\\/:*?\"<>|"
     private const val MAX_NAME_BYTES = 200
+
+    /** The UTF-8 byte order mark, as [looksLikeHtml] reads bytes (ISO-8859-1). */
+    private val UTF8_BOM = String(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()), Charsets.ISO_8859_1)
+    private val HTML_TYPES = setOf("text/html", "application/xhtml+xml")
+
+    /** Media extensions that also name text files. */
+    private val TEXT_LOOKALIKE_EXTS = setOf("ts")
 }

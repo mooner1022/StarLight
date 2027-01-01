@@ -167,7 +167,7 @@ class DebugRoomFragment: Fragment() {
     }
     private val onMarkAsRead: () -> Unit = {
         activity?.runOnUiThread {
-            activity?.peek("읽음 처리 호출됨", position = PeekAlert.Position.Top)
+            activity?.run { peek(getString(R.string.debugroom_marked_as_read), position = PeekAlert.Position.Top) }
         }
     }
 
@@ -199,7 +199,7 @@ class DebugRoomFragment: Fragment() {
         binding.roomTitle.text = if (roomName == "undefined") projectName else roomName
 
         project = Session.projectManager.getProjectByName(projectName) ?: let {
-            Toast.makeText(activity, "프로젝트 '${projectName}'을 찾을 수 없어요 :(", Toast.LENGTH_LONG).show()
+            Toast.makeText(activity, getString(R.string.debugroom_no_project, projectName), Toast.LENGTH_LONG).show()
             return binding.root
         }
 
@@ -212,7 +212,7 @@ class DebugRoomFragment: Fragment() {
             runCatching {
                 loadBitmapFromFile(File(selfProfilePath))
             }.onFailure {
-                Toast.makeText(activity, "프로필 사진 '$selfProfilePath'를 찾을 수 없어 기본 프로필로 대체했어요.", Toast.LENGTH_LONG).show()
+                Toast.makeText(activity, getString(R.string.debugroom_no_profile_image, selfProfilePath), Toast.LENGTH_LONG).show()
                 GlobalConfig.edit {
                     category(CATEGORY_USER).remove(KEY_PROFILE_IMAGE)
                 }
@@ -347,7 +347,9 @@ class DebugRoomFragment: Fragment() {
             ),
             packageName = sentPackage,
             hasMention = hasMention,
-            chatLogId = -1L
+            chatLogId = -1L,
+            rawMessage = actualMessage,
+            mentionsMe = hasMention,
         )
 
         // One message, as several events: a script waiting for it as an answer holds back all of them.
@@ -372,10 +374,10 @@ class DebugRoomFragment: Fragment() {
                 text = e.toString(),
                 level = PeekLevel.ERROR,
             ) {
-                action("자세히 보기") {
+                action(activity.getString(R.string.debugroom_error_details)) {
                     setOnActionListener { view ->
                         view.context.showSheet {
-                            title = project.info.name + " 에러 로그"
+                            title = view.context.getString(R.string.debugroom_error_title, project.info.name)
                             icon = R.drawable.ic_round_error_outline_24
                             message = e.toString() + "\n\nstacktrace:\n" + e.stackTraceToString()
                             isMessageSelectable = true
@@ -609,34 +611,34 @@ class DebugRoomFragment: Fragment() {
         val activity = requireActivity()
         return listOf(
             activity.getColor(themeColor),
-            activity.getColor(R.color.main_bright),
-            activity.getColor(R.color.main_dark),
+            activity.getColor(R.color.debugroom_gold),
+            activity.getColor(R.color.debugroom_gold_dark),
             0xFF789395.toInt(),
             0xFF9CBDA1.toInt(),
         ).distinct()
     }
 
     private fun getStructure(): ConfigStructure {
-        val defaultColor = requireActivity().getColor(R.color.main_bright)
+        val defaultColor = requireActivity().getColor(R.color.debugroom_gold)
         return config {
             category {
                 id = "d_room"
-                title = "일반"
+                title = getString(R.string.debugroom_general)
                 textColor = defaultColor
                 items {
                     string {
                         id = "name"
-                        title = "방 이름"
+                        title = getString(R.string.debugroom_room_name)
                         icon = Icon.BOOKMARK
                         iconTintColor = defaultColor
                         require = { text ->
-                            if (text.isBlank()) "이름을 입력해주세요."
+                            if (text.isBlank()) getString(R.string.debugroom_name_required)
                             else null
                         }
                     }
                     string {
                         id = "package"
-                        title = "앱 패키지"
+                        title = getString(R.string.debugroom_package)
                         icon = Icon.LIST_BULLETED
                         iconTintColor = defaultColor
                         hint = "ex) $PACKAGE_KAKAO_TALK"
@@ -651,7 +653,7 @@ class DebugRoomFragment: Fragment() {
                     }
                     toggle {
                         id = "send_with_enter"
-                        title = "엔터 키로 전송"
+                        title = getString(R.string.debugroom_send_with_enter)
                         icon = Icon.SEND
                         iconTintColor = defaultColor
                         defaultValue = false
@@ -660,22 +662,22 @@ class DebugRoomFragment: Fragment() {
             }
             category {
                 id = "d_bot"
-                title = "봇"
+                title = getString(R.string.debugroom_bot)
                 textColor = defaultColor
                 items {
                     string {
                         id = "name"
-                        title = "이름"
+                        title = getString(R.string.debugroom_name)
                         icon = Icon.BOOKMARK
                         iconTintColor = defaultColor
                         require = { text ->
-                            if (text.isBlank()) "이름을 입력해주세요."
+                            if (text.isBlank()) getString(R.string.debugroom_name_required)
                             else null
                         }
                     }
                     button {
                         id = ID_SET_PROFILE_IMAGE
-                        title = "프로필 이미지 설정"
+                        title = getString(R.string.debugroom_profile_image)
                         // Without an image; one that was picked is shown over this (showProfileImage).
                         icon = Icon.ACCOUNT_BOX
                         iconTintColor = defaultColor
@@ -685,7 +687,7 @@ class DebugRoomFragment: Fragment() {
                     }
                     colorPicker {
                         id = "chat_color"
-                        title = "채팅 말풍선 색 설정"
+                        title = getString(R.string.debugroom_bubble_color)
                         icon = Icon.MARK_CHAT_READ
                         flags = ColorPickerConfigOption.FLAG_CUSTOM_ARGB or ColorPickerConfigOption.FLAG_ALPHA_SELECTOR
                         colors {
@@ -698,22 +700,22 @@ class DebugRoomFragment: Fragment() {
             }
             category {
                 id = "d_user"
-                title = "전송자"
+                title = getString(R.string.debugroom_sender)
                 textColor = defaultColor
                 items {
                     string {
                         id = "name"
-                        title = "이름"
+                        title = getString(R.string.debugroom_name)
                         icon = Icon.BOOKMARK
                         iconTintColor = defaultColor
                         require = { text ->
-                            if (text.isBlank()) "이름을 입력해주세요."
+                            if (text.isBlank()) getString(R.string.debugroom_name_required)
                             else null
                         }
                     }
                     button {
                         id = ID_SET_PROFILE_IMAGE
-                        title = "프로필 이미지 설정"
+                        title = getString(R.string.debugroom_profile_image)
                         icon = Icon.ACCOUNT_BOX
                         iconTintColor = defaultColor
                         setOnClickListener { _ ->
@@ -722,7 +724,7 @@ class DebugRoomFragment: Fragment() {
                     }
                     colorPicker {
                         id = "chat_color"
-                        title = "채팅 말풍선 색 설정"
+                        title = getString(R.string.debugroom_bubble_color)
                         icon = Icon.MARK_CHAT_READ
                         iconTintColor = defaultColor
                         flags = ColorPickerConfigOption.FLAG_CUSTOM_ARGB or ColorPickerConfigOption.FLAG_ALPHA_SELECTOR
@@ -736,14 +738,14 @@ class DebugRoomFragment: Fragment() {
             }
             category {
                 id = "d_cautious"
-                title = "위험"
+                title = getString(R.string.debugroom_danger)
                 textColor = defaultColor
                 items {
                     button {
                         id = "clear_chat"
-                        title = "대화 기록 초기화"
+                        title = getString(R.string.debugroom_clear_chat)
                         style = ButtonStyle.DANGER
-                        confirm("이 디버그 룸의 대화 기록을 모두 지울까요?")
+                        confirm(getString(R.string.debugroom_clear_chat_ask))
                         setOnClickListener { _ ->
                             dir.deleteRecursively()
                             dir.mkdirs()

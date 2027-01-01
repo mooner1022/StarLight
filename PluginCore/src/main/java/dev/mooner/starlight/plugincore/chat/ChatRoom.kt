@@ -1,5 +1,6 @@
 package dev.mooner.starlight.plugincore.chat
 
+import android.graphics.Bitmap
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -47,10 +48,36 @@ interface ChatRoom {
     val isDebugRoom: Boolean
 
     /**
+     * Whether the room is a KakaoTalk open chat, group or one-to-one; [isGroupChat] tells which.
+     *
+     * It is told from the room's ID. Scripts read it as `room.openChat`, or call `room.isOpenChat()`; without the call,
+     * `room.isOpenChat` is the method itself, which is always truthy. Always `false` in the debug room, for another
+     * messenger's room and for one a script bound with `SessionManager.bindSession`.
+     *
+     * @since 1.3.0
+     */
+    val isOpenChat: Boolean
+        get() = false
+
+    /**
+     * The room's picture, as the notification of its latest message had it; `null` when it had none, as in a one-to-one
+     * chat, whose picture is `event.sender.profileBitmap`.
+     *
+     * Only for KakaoTalk's group chats, on Android 11 or later, and small, as notifications show it; `null` in the debug
+     * room. It can be passed as it is to `room.sendMedia` or `MediaSharer.send`.
+     *
+     * @since 1.3.0
+     */
+    val image: Bitmap?
+        get() = null
+
+    /**
      * Sends [message] to the room as a text message.
      *
      * For KakaoTalk, the text goes through the reply action of the room's notification, the same way a reply typed in
-     * the notification would. In the debug room, it shows as the bot's reply.
+     * the notification would. It never becomes a comment: for a room a comment gave, it goes through the notification
+     * of the room's latest ordinary message, and gives `false` when StarLight has seen none; use `event.thread` to comment.
+     * In the debug room, it shows as the bot's reply.
      *
      * @param message The text to send. In NeonJS it must be a string: convert other values with `String(x)`, or the
      *   call throws a TypeError.

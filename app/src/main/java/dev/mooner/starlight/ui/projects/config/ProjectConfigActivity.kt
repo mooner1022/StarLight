@@ -11,11 +11,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import coil.load
 import dev.mooner.configdsl.ConfigStructure
 import dev.mooner.configdsl.Icon
 import dev.mooner.configdsl.MutableDataMap
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.adapters.ConfigAdapter
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.findOption
@@ -34,22 +37,32 @@ import dev.mooner.starlight.plugincore.Session.projectManager
 import dev.mooner.starlight.plugincore.config.*
 import dev.mooner.starlight.plugincore.config.data.*
 import dev.mooner.starlight.plugincore.api.ApiLevel
+import dev.mooner.starlight.plugincore.logger.LoggerFactory
 import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
+import dev.mooner.starlight.ui.common.Sheet
 import dev.mooner.starlight.ui.common.confirmLeavingUnsaved
+import dev.mooner.starlight.ui.common.leaveConfirmingUnsaved
 import dev.mooner.starlight.ui.common.showSheet
+import dev.mooner.starlight.ui.projects.ProjectIconPicker
 import dev.mooner.starlight.ui.projects.events.EventCatalog
 import dev.mooner.starlight.ui.projects.events.showEventPicker
+import dev.mooner.starlight.ui.projects.isProjectFolderTaken
 import dev.mooner.starlight.utils.*
 import dev.mooner.starlight.utils.fitSkyPage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
+import java.io.IOException
+import java.nio.file.FileAlreadyExistsException
 import kotlin.properties.Delegates.notNull
 import kotlin.time.Duration.Companion.seconds
+
+private val LOG = LoggerFactory.logger {  }
 
 class ProjectConfigActivity: AppCompatActivity() {
 
@@ -62,6 +75,9 @@ class ProjectConfigActivity: AppCompatActivity() {
     private var configAdapter: ConfigAdapter? = null
 
     private var projectButtonIDs: Set<String> by notNull()
+
+    /** Saves the changes; false when they can't be. */
+    private lateinit var save: () -> Boolean
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Brought back before the runtime started: start over from the splash, without restoring what needs it.
@@ -80,8 +96,9 @@ class ProjectConfigActivity: AppCompatActivity() {
         val fabProjectConfig = binding.fabProjectConfig
 
         val projectName = intent.getStringExtra("projectName")!!
+        // Gone under that name when the screen comes back after the rename it started has ended without it.
         project = projectManager.getProjectByName(projectName)
-            ?: throw IllegalStateException("Unable to find project $projectName")
+            ?: return finish()
 
         projectButtonIDs = project
             .getCustomButtons()
@@ -122,7 +139,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                 .let { ConfigDrafts.overlay(it, changedData) })
         }.build()
 
-        val save: () -> Boolean = save@{
+        save = save@{
             // The button stays: hidden, there would be no way to save once the setting is put right.
             if (configAdapter?.hasError == true) {
                 peek(getString(R.string.config_invalid), PeekType.ERROR)
@@ -168,7 +185,7 @@ class ProjectConfigActivity: AppCompatActivity() {
 
         bindPageHeader(binding.scroll, binding.skyHeader)
 
-        confirmLeavingUnsaved(binding.leave, hasChanges = { fabProjectConfig.isOrWillBeShown }, save = save)
+        confirmLeavingUnsaved(binding.leave, ::hasUnsaved, save)
 
         val textViewConfigProjectName: TextView = findViewById(R.id.textViewConfigProjectName)
         textViewConfigProjectName.text = projectName
@@ -236,14 +253,14 @@ class ProjectConfigActivity: AppCompatActivity() {
                     .category("beta_features")
                     .getString("custom_buttons")
                     ?.let<_, List<Map<String, PrimitiveTypedString>>>(json::decodeFromString)
-                    ?.map { it["button_id"]!!.castAs<String>() to Icon.entries.toTypedArray()[it["button_icon"]!!.castAs()] }
+                    ?.map { it["button_id"]!!.castAs<String>() to (Icon.entries.getOrNull(it["button_icon"]!!.castAs<Int>()) ?: Icon.LAYERS) }
                     ?: listOf()
             }.getOrElse {
                 config
                     .category("beta_features")
                     .getList("custom_buttons")
                     ?.map<_, ProjectButtonData>(json::decodeFromJsonElement)
-                    ?.map { it.id to (it.icon?.let(Icon.entries::get) ?: Icon.LAYERS) }
+                    ?.map { it.id to (it.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS) }
                     ?: listOf()
             }
         } catch (e: Exception) {
@@ -268,7 +285,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                         description = project.directory.path
                         copyable = true
                         icon = Icon.FOLDER
-                        iconTintColor = color { "#93B5C6" }
                     }
                     button {
                         id = "rename_project"
@@ -277,15 +293,22 @@ class ProjectConfigActivity: AppCompatActivity() {
                             Locale.KOREAN  { "프로젝트 이름 변경" }
                         }
                         icon = Icon.EDIT
+                        iconTintColor = getColor(SlR.color.sl_info)
                         //iconTintColor = color { "#94A684" }
                         setOnClickListener(::showProjectRenameDialog)
+                    }
+                    button {
+                        id = "change_icon"
+                        title = getString(R.string.project_config_icon_title)
+                        icon = null
+                        iconResId = SlR.drawable.ic_sl_palette
+                        setOnClickListener(::showProjectIconDialog)
                     }
                     toggle {
                         id = "shutdown_on_error"
                         title = getString(R.string.project_config_shutdown_on_error_title)
                         defaultValue = true
                         icon = Icon.ERROR
-                        iconTintColor = color { "#FF5C58" }
                     }
                     // Read by PluginCore's ProjectImpl, which warns about a run that holds a worker this long.
                     seekbar {
@@ -296,7 +319,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                         max = 120
                         defaultValue = 10
                         icon = Icon.TIMER
-                        iconTintColor = color { "#E0A458" }
                     }
                 }
             }
@@ -310,7 +332,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                         title = getString(R.string.api_levels_title)
                         description = getString(R.string.api_levels_description)
                         icon = Icon.LAYERS
-                        iconTintColor = color { "#B8A4C9" }
                         for (level in Session.apiLevelManager.getLevels())
                             option(level.id, level.name)
                     }
@@ -326,7 +347,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                         title = getString(R.string.event_picker_title)
                         description = eventSummary()
                         icon = Icon.NOTIFICATIONS_ACTIVE
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_info)
                         setOnClickListener(::openEventPicker)
                     }
                 }
@@ -358,7 +379,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                                 max = 10
                                 defaultValue = project.getLanguage().defaultConcurrency
                                 icon = Icon.COMPRESS
-                                iconTintColor = color { "#57837B" }
                             }
                         }
                         if (addCustomButtons) {
@@ -366,7 +386,6 @@ class ProjectConfigActivity: AppCompatActivity() {
                                 id = "custom_buttons"
                                 title = getString(R.string.project_config_custom_buttons_title)
                                 icon = Icon.SETTINGS
-                                iconTintColor = color { "#57837B" }
                                 structure {
                                     string {
                                         id = "button_id"
@@ -398,10 +417,8 @@ class ProjectConfigActivity: AppCompatActivity() {
                                     binding.title.text = data.id
                                     binding.description.visibility = View.GONE
 
-                                    val icon = if (data.icon != null)
-                                        Icon.entries[data.icon]
-                                    else
-                                        Icon.LAYERS
+                                    // An icon a later version added to the end has no place here yet.
+                                    val icon = data.icon?.let(Icon.entries::getOrNull) ?: Icon.LAYERS
                                     binding.icon.load(icon.drawableRes)
                                 }
                             }
@@ -425,7 +442,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                             peek(getString(R.string.project_config_reload_info_done), PeekType.SUCCESS)
                         }
                         icon = Icon.REFRESH
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                     button {
                         id = "interrupt_thread"
@@ -443,7 +460,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                         }
                         icon = Icon.LAYERS_CLEAR
                         //backgroundColor = Color.parseColor("#B8DFD8")
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                     button {
                         id = "destroy_scope"
@@ -452,12 +469,14 @@ class ProjectConfigActivity: AppCompatActivity() {
                         style = ButtonStyle.DANGER
                         confirm(getString(R.string.project_config_destroy_scope_confirm))
                         setOnClickListener { _ ->
-                            project.destroy(requestUpdate = isForeground())
-                            finish()
+                            leaveConfirmingUnsaved(::hasUnsaved, save) {
+                                project.destroy(requestUpdate = isForeground())
+                                finish()
+                            }
                         }
                         icon = Icon.DEVELOPER_BOARD_OFF
                         //backgroundColor = Color.parseColor("#B8DFD8")
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                     button {
                         id = "delete_project"
@@ -467,7 +486,7 @@ class ProjectConfigActivity: AppCompatActivity() {
                             showSheet {
                                 title = getString(R.string.project_config_delete_project_confirm_title)
                                 message = getString(R.string.project_config_delete_project_confirm_message)
-                                icon = R.drawable.ic_round_delete_forever_24
+                                icon = SlR.drawable.ic_sl_delete
                                 positive(R.string.delete) {
                                     projectManager.removeProject(
                                         project,
@@ -481,15 +500,36 @@ class ProjectConfigActivity: AppCompatActivity() {
                         }
                         icon = Icon.DELETE_SWEEP
                         //backgroundColor = Color.parseColor("#B8DFD8")
-                        iconTintColor = color { "#FF5C58" }
+                        iconTintColor = getColor(SlR.color.sl_danger)
                     }
                 }
             }
         }
     }
 
+    /** Saved as it is chosen, like the name: it is the project's info, not one of the settings the page drafts. */
+    private fun showProjectIconDialog() {
+        val picker = ProjectIconPicker(this, { project.info.name }, project.info.icon, project.info.iconColor)
+        showSheet {
+            title = getString(R.string.project_config_icon_title)
+            message = getString(R.string.project_config_icon_message)
+            icon = SlR.drawable.ic_sl_palette
+            content(picker.view)
+            positive(R.string.ok) {
+                if (picker.icon == project.info.icon && picker.color == project.info.iconColor)
+                    return@positive
+                project.info.icon = picker.icon
+                project.info.iconColor = picker.color
+                project.saveInfo()
+                project.requestUpdate()
+                peek(getString(R.string.project_config_icon_done), PeekType.SUCCESS)
+            }
+            negative(R.string.cancel)
+        }
+    }
+
     private fun showProjectRenameDialog() {
-        var name: String? = null
+        var name: String? = project.info.name
         var updateMainScript = true
 
         showSheet {
@@ -501,7 +541,8 @@ class ProjectConfigActivity: AppCompatActivity() {
                 Locale.ENGLISH { "What name should it be changed to?" }
                 Locale.KOREAN  { "어떤 이름으로 변경할까요?" }
             }
-            icon = R.drawable.ic_round_edit_24
+            icon = SlR.drawable.ic_sl_edit
+            note = getString(R.string.project_rename_recompiles)
             configStruct(this@ProjectConfigActivity) {
                 struct {
                     category {
@@ -530,6 +571,10 @@ class ProjectConfigActivity: AppCompatActivity() {
                                             Locale.KOREAN  { "이미 존재하는 이름이에요." }
                                         }
                                     }
+                                    if (isProjectFolderTaken(v, renamed = project)) {
+                                        name = null
+                                        return@lambda getString(R.string.project_folder_exists)
+                                    }
                                     name = v
                                     return@lambda null
                                 }
@@ -556,19 +601,52 @@ class ProjectConfigActivity: AppCompatActivity() {
                 }
             }
             positive(R.string.ok, autoDismiss = false) { sheet ->
-                if (name == null)
-                    return@positive
-                project.rename(name!!, !updateMainScript)
-                peek(translate {
-                    Locale.ENGLISH { "Successfully renamed project." }
-                    Locale.KOREAN  { "프로젝트의 이름을 성공적으로 변경했어요." }
-                }, PeekType.SUCCESS)
-                sheet.dismiss()
-                finish()
+                val newName = name
+                    ?: return@positive
+                if (newName == project.info.name)
+                    return@positive sheet.dismiss()
+                leaveConfirmingUnsaved(::hasUnsaved, save) { renameAndLeave(newName, !updateMainScript, sheet) }
             }
             negative(R.string.cancel)
         }
     }
+
+    private fun renameAndLeave(name: String, preserveMainScript: Boolean, sheet: Sheet) {
+        sheet.setPositiveEnabled(false)
+        lifecycleScope.launch {
+            val problem = withContext(Dispatchers.IO) { renameProject(name, preserveMainScript) }
+            if (problem != null) {
+                sheet.setNote(getString(problem), isError = true)
+                sheet.setPositiveEnabled(true)
+                return@launch
+            }
+            peek(translate {
+                Locale.ENGLISH { "Successfully renamed project." }
+                Locale.KOREAN  { "프로젝트의 이름을 성공적으로 변경했어요." }
+            }, PeekType.SUCCESS)
+            sheet.dismiss()
+            finish()
+        }
+    }
+
+    /** Renames the project with its folder, which ends the version that runs; returns what to tell when it can't be. */
+    @StringRes
+    private fun renameProject(name: String, preserveMainScript: Boolean): Int? =
+        try {
+            project.rename(name, preserveMainScript)
+            null
+        } catch (e: FileAlreadyExistsException) {
+            if (isProjectFolderTaken(name, renamed = project))
+                R.string.project_folder_exists
+            else
+                R.string.project_rename_script_exists
+        } catch (e: IOException) {
+            LOG.warn { "Failed to rename ${project.info.name} to $name: $e" }
+            R.string.project_rename_failed
+        } catch (e: IllegalStateException) {
+            LOG.warn { "Failed to rename ${project.info.name} to $name: $e" }
+            R.string.project_rename_compiling
+        }
 }
 
 @Serializable

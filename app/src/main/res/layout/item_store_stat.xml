@@ -1,31 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:gravity="center"
-    android:orientation="vertical">
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="8dp"
+    android:paddingVertical="4dp">
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:importantForAccessibility="no"
+        app:tint="@color/sl_text_2"
+        tools:src="@drawable/ic_sl_storage"/>
 
     <TextView
         android:id="@+id/value"
-        android:layout_width="wrap_content"
+        style="@style/SL.Text"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:fontFamily="@font/nanumsquare_round_extrabold"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/wantedsans_bold"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center"
         android:maxLines="1"
-        android:textColor="@color/text"
+        android:textColor="@color/sl_text_1"
         android:textSize="15sp"
-        tools:text="1.2.0"/>
+        app:autoSizeMaxTextSize="15sp"
+        app:autoSizeMinTextSize="11sp"
+        app:autoSizeStepGranularity="0.5sp"
+        app:autoSizeTextType="uniform"
+        tools:text="3.8 MB"/>
 
     <TextView
         android:id="@+id/label"
-        android:layout_width="wrap_content"
+        style="@style/SL.Text"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:fontFamily="@font/nanumsquare_neo_regular"
-        android:textColor="@color/text_sub"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:fontFamily="@font/wantedsans_medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/sl_text_2"
         android:textSize="11sp"
-        tools:text="버전"/>
+        tools:text="크기"/>
 </LinearLayout>

@@ -4,27 +4,31 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.ColorStateList
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.text.toSpannable
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.CardLogBinding
 import dev.mooner.starlight.plugincore.logger.LogData
-import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.plugincore.utils.TimeUtils
-import dev.mooner.starlight.plugincore.utils.color
-import dev.mooner.starlight.plugincore.utils.isNightMode
+import dev.mooner.starlight.script.errors.ProjectError
 import dev.mooner.starlight.utils.peek
 import java.text.SimpleDateFormat
 import java.util.*
+import dev.mooner.configdsl.R as SlR
 
-class LogsRecyclerViewAdapter
-    : RecyclerView.Adapter<LogsRecyclerViewAdapter.LogsViewHolder>() {
+/** Shows logs. One that [errorOf] finds an error of a project in has a link to where it went wrong. */
+class LogsRecyclerViewAdapter internal constructor(
+    private val errorOf: (LogData) -> ProjectError? = { null },
+) : RecyclerView.Adapter<LogsRecyclerViewAdapter.LogsViewHolder>() {
 
     private val data: kotlin.collections.ArrayDeque<LogData> = kotlin.collections.ArrayDeque()
     private val visibleData: MutableList<LogData> = arrayListOf()
@@ -80,26 +84,35 @@ class LogsRecyclerViewAdapter
         data
 
     /**
-     * Adds [log]. Above [limit] shown logs the oldest one leaves the list, and above [capacity] kept logs
-     * the oldest one is forgotten, so a list left open doesn't grow for as long as the app runs. 0 is no bound.
+     * Adds [logs]. Above [capacity] the oldest ones are forgotten and leave the list, so a list left open doesn't
+     * grow for as long as the app runs. 0 is no bound.
      */
-    fun push(log: LogData, limit: Int = 0, capacity: Int = 0) {
-        data += log
+    fun push(logs: List<LogData>, capacity: Int = 0) {
+        data += logs
         if (capacity != 0) {
             while (data.size > capacity)
                 data.removeFirst()
         }
-        if (!filter.matches(log))
+        val matching = logs.filter(filter::matches)
+        if (matching.isEmpty())
             return
-        if (limit != 0 && visibleData.size >= limit) {
-            visibleData.removeAt(0)
-            notifyItemRemoved(0)
-            visibleData += log
-            notifyItemInserted(visibleData.size - 1)
-        } else {
-            visibleData += log
-            notifyItemInserted(visibleData.size - 1)
+        visibleData += matching
+        notifyItemRangeInserted(visibleData.size - matching.size, matching.size)
+        val excess = visibleData.size - capacity
+        if (capacity != 0 && excess > 0) {
+            visibleData.subList(0, excess).clear()
+            notifyItemRangeRemoved(0, excess)
         }
+    }
+
+    /** Catches up with [list], the logs there are now, by adding the ones after the last one held. */
+    fun update(list: List<LogData>, capacity: Int = 0) {
+        val last = data.lastOrNull()
+        val known = list.indexOfLast { it === last }
+        if (known == -1)
+            set(list)
+        else
+            push(list.drop(known + 1), capacity)
     }
 
     fun setViewType(viewType: LogItem.ViewType) {
@@ -141,6 +154,13 @@ class LogsRecyclerViewAdapter
         }
     }
 
+    private fun TextView.showPlace(error: ProjectError?) {
+        val place = error?.placeName
+        isVisible = place != null
+        text = place?.let { "$it ›" }
+        setOnClickListener { error?.open(context) }
+    }
+
     inner class LogsViewHolder(
         private val binding: CardLogBinding
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -149,18 +169,10 @@ class LogsRecyclerViewAdapter
             val context = binding.root.context
 
             binding.setViewByType(viewType)
-            val color = when(data.type) {
-                LogType.INFO -> R.color.log_info
-                LogType.DEBUG -> R.color.log_debug
-                LogType.WARN -> R.color.log_warn
-                LogType.ERROR -> R.color.log_error
-                LogType.CRITICAL -> R.color.log_critical
-                LogType.VERBOSE -> R.color.log_verbose
-            }.let(context::getColor)
+            val color = context.getColor(data.type.colorRes())
             when(viewType) {
                 LogItem.ViewType.NORMAL ->
                     with(binding) {
-                        //logInfoColor.setCardBackgroundColor(color)
                         logTitleText.setTextColor(color)
                         logTitleText.text = data.tag ?: data.type.name
                         logContentText.text = data.message
@@ -168,11 +180,8 @@ class LogsRecyclerViewAdapter
                     }
                 LogItem.ViewType.TEXT ->
                     with(binding) {
-                        val tagColor = if (isNightMode(context))
-                            color { "#757575" }
-                        else
-                            color { "#A3A3A3" }
-                        textModeStateIndicator.setBackgroundColor(color)
+                        val tagColor = context.getColor(SlR.color.sl_text_3)
+                        textModeStateIndicator.backgroundTintList = ColorStateList.valueOf(color)
                         val tag = "%s %s%s:"
                             .format(data.type.name.substring(0, 1),
                                 TimeUtils.formatMillis(data.millis, "HH:mm:ss.SSS"), data.tag?.let { " - $it" }.orEmpty())
@@ -183,13 +192,16 @@ class LogsRecyclerViewAdapter
                         }
                     }
             }
+            val error = errorOf(data)
+            binding.textModePlace.showPlace(error)
+            binding.logPlaceText.showPlace(error)
 
             if (copyOnLongClick) {
                 binding.root.setOnLongClickListener {
-                    val clip = ClipData.newPlainText("로그", data.toString())
+                    val clip = ClipData.newPlainText(context.getString(R.string.title_logs), data.toString())
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(clip)
-                    it.context.peek("로그를 클립보드에 복사했어요.", PeekType.SUCCESS)
+                    it.context.peek(context.getString(R.string.logs_copied), PeekType.SUCCESS)
                     true
                 }
             }

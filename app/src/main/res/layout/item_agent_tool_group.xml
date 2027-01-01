@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Heads a run's tool calls; collapsed, only the latest call shows under it. -->
+<!-- Sums up a run's steps in one line; folded, only the latest step shows under it. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,41 +7,44 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingHorizontal="14dp"
-    android:paddingVertical="2dp">
+    android:paddingHorizontal="12dp"
+    android:paddingTop="2dp">
 
     <LinearLayout
         android:id="@+id/header"
         android:layout_width="wrap_content"
-        android:layout_height="34dp"
-        android:background="?attr/selectableItemBackground"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_agent_step"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="4dp">
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
 
         <ImageView
-            android:layout_width="15dp"
-            android:layout_height="15dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_agent_tools"
-            app:tint="@color/agent_text_faint"/>
+            android:src="@drawable/ic_sl_check"
+            app:tint="@color/sl_text_2"/>
 
         <TextView
             android:id="@+id/label"
+            style="@style/SL.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="7dp"
             android:fontFamily="@font/wantedsans_medium"
-            android:textColor="@color/agent_text_faint"
-            android:textSize="13sp"
+            android:textColor="@color/sl_text_2"
+            android:textSize="12.5sp"
             tools:text="도구 6개 사용"/>
 
         <ImageView
             android:id="@+id/chevron"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="4dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_round_keyboard_arrow_down_24"
-            app:tint="@color/agent_text_faint"/>
+            android:src="@drawable/ic_sl_chevron"
+            app:tint="@color/sl_text_3"/>
     </LinearLayout>
 </LinearLayout>

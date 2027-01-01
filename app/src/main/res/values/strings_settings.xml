@@ -53,7 +53,10 @@
     <string name="settings_category_info">About</string>
     <string name="settings_check_update_title">Check for updates</string>
     <string name="settings_app_info_title">App info</string>
-    <string name="settings_help_dev_title">Support the developer</string>
-    <string name="settings_help_dev_desc">This developer is a volunteer…</string>
+    <string name="settings_sponsor_title">Sponsor</string>
+    <string name="settings_sponsor_desc">Supported by 카카오톡 봇 커뮤니티.</string>
+    <string name="settings_sponsor_sheet_title">카카오톡 봇 커뮤니티</string>
+    <string name="settings_sponsor_sheet_message">StarLight is kept in development with the sponsorship of 카카오톡 봇 커뮤니티 (KakaoTalk Bot Community), a Naver cafe.\n\nThe cafe is where to read update news, ask how to use the app and share what you know.\n\n%1$s</string>
+    <string name="settings_sponsor_open_cafe">Open the cafe</string>
     <string name="settings_developer_mode_title">Developer mode</string>
 </resources>

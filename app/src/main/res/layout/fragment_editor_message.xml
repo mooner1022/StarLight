@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The drawer's Problems tab: the file and its counts, over the problems in an L1 panel. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -12,26 +13,27 @@
         android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="8dp">
+        android:paddingStart="@dimen/sl_gutter"
+        android:paddingEnd="@dimen/sl_gutter">
 
         <TextView
             android:id="@+id/textProblemsSummary"
+            style="@style/SL.Text.Sub"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_neo_regular"
-            android:maxLines="1"
-            android:textColor="@color/text_sub"
-            android:textSize="13sp"/>
+            android:maxLines="1"/>
 
     </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_sl_card">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvEditorMessage"
@@ -39,7 +41,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingBottom="16dp"
+            android:paddingVertical="3dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
 
         <LinearLayout
@@ -51,20 +53,19 @@
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_box_empty"
-                app:tint="@color/main_bright"/>
+                android:src="@drawable/ic_sl_check_circle"
+                app:tint="@color/sl_ok"/>
 
             <TextView
+                style="@style/SL.Text.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:fontFamily="@font/nanumsquare_neo_regular"
                 android:text="@string/editor_no_problems"
-                android:textColor="@color/text_sub"
-                android:textSize="14sp"/>
+                android:textColor="@color/sl_text_2"/>
         </LinearLayout>
     </FrameLayout>
 

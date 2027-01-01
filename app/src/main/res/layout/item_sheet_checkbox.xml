@@ -2,11 +2,12 @@
 <com.google.android.material.checkbox.MaterialCheckBox
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/SL.Text.Body"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="44dp"
-    android:fontFamily="@font/nanumsquare_neo_bold"
-    android:paddingStart="6dp"
-    android:textColor="@color/text"
-    android:textSize="14sp"
-    app:buttonTint="@color/store_gold_deep"/>
+    android:minHeight="48dp"
+    android:fontFamily="@font/wantedsans_regular"
+    android:paddingStart="8dp"
+    android:textSize="15sp"
+    app:buttonIconTint="@color/sl_on_gold"
+    app:buttonTint="@color/sheet_checkbox_tint"/>

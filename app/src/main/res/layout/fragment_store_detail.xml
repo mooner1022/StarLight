@@ -6,305 +6,394 @@
     android:id="@+id/detailRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/sl_canvas">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:overScrollMode="never">
+        android:orientation="vertical">
 
-        <LinearLayout
+        <FrameLayout
+            android:id="@+id/topBar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="110dp">
+            android:layout_height="60dp">
 
-            <FrameLayout
-                android:id="@+id/banner"
+            <!-- Where every page has its way back. -->
+            <ImageButton
+                android:id="@+id/back"
+                style="@style/PageBackButton"/>
+
+            <TextView
+                android:id="@+id/topTitle"
+                style="@style/SL.Text.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginHorizontal="64dp"
+                android:alpha="0"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Discord 브릿지"/>
+
+            <ImageButton
+                android:id="@+id/share"
+                style="@style/StoreTopBarButton"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/plugin_store_info_source"
+                android:src="@drawable/ic_sl_open_in"
+                app:tint="@color/sl_text_1"/>
+
+            <!-- The line under the bar, drawn once the page has scrolled under it. -->
+            <View
+                android:id="@+id/topBarBackground"
                 android:layout_width="match_parent"
-                android:layout_height="236dp"
-                android:background="@drawable/bg_store_hero">
+                android:layout_height="@dimen/sl_stroke"
+                android:layout_gravity="bottom"
+                android:alpha="0"
+                android:background="@color/sl_line"/>
+        </FrameLayout>
 
-                <dev.mooner.starlight.ui.plugins.store.StarFieldView
-                    android:id="@+id/stars"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"/>
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:overScrollMode="never">
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_store_banner_wash"/>
-
-                <View
-                    android:id="@+id/haloOuter"
-                    android:layout_width="150dp"
-                    android:layout_height="150dp"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="14dp"
-                    android:alpha="0.25"
-                    android:background="@drawable/bg_store_halo"/>
-
-                <View
-                    android:id="@+id/haloInner"
-                    android:layout_width="150dp"
-                    android:layout_height="150dp"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="14dp"
-                    android:alpha="0.25"
-                    android:background="@drawable/bg_store_halo"/>
-
-                <FrameLayout
-                    android:id="@+id/iconFrame"
-                    android:layout_width="92dp"
-                    android:layout_height="92dp"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_store_icon_large"
-                    android:elevation="8dp"
-                    android:foreground="@drawable/fg_store_icon_border_large">
-
-                    <ImageView
-                        android:id="@+id/icon"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:scaleType="centerCrop"
-                        tools:src="@drawable/ic_store_icon_placeholder"/>
-                </FrameLayout>
-            </FrameLayout>
-
-            <LinearLayout
-                android:id="@+id/detailContent"
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="20dp">
-
-                <TextView
-                    android:id="@+id/name"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:fontFamily="@font/nanumsquare_round_extrabold"
-                    android:gravity="center"
-                    android:textColor="@color/text"
-                    android:textSize="24sp"
-                    tools:text="Discord 브릿지"/>
-
-                <TextView
-                    android:id="@+id/authors"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="6dp"
-                    android:drawablePadding="5dp"
-                    android:fontFamily="@font/nanumsquare_neo_bold"
-                    android:textColor="@color/text_gold_deep"
-                    android:textSize="13sp"
-                    tools:text="mooner1022 · 메신저 연동"/>
-
-                <TextView
-                    android:id="@+id/pluginId"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/jbmono_nl_regular"
-                    android:textColor="@color/text_sub"
-                    android:textSize="11sp"
-                    tools:text="dev.mooner.discord"/>
-
-                <dev.mooner.starlight.ui.plugins.store.StoreInstallButton
-                    android:id="@+id/install"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="20dp"/>
-
-                <TextView
-                    android:id="@+id/installHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/nanumsquare_neo_regular"
-                    android:gravity="center"
-                    android:textColor="@color/text_sub"
-                    android:textSize="12sp"
-                    tools:text="설치 후 앱을 다시 시작하면 적용돼요"/>
-
-                <TextView
-                    android:id="@+id/warning"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_store_warning"
-                    android:drawablePadding="10dp"
-                    android:fontFamily="@font/nanumsquare_neo_regular"
-                    android:gravity="center_vertical"
-                    android:padding="14dp"
-                    android:textColor="@color/text"
-                    android:textSize="12sp"
-                    android:visibility="gone"
-                    app:drawableStartCompat="@drawable/ic_round_warning_24"
-                    app:drawableTint="@color/status_error"
-                    tools:text="PluginCore 0.2용으로 만들어져 현재 버전에서는 불러올 수 없어요."
-                    tools:visibility="visible"/>
+                android:paddingBottom="96dp">
 
                 <LinearLayout
-                    android:id="@+id/stats"
-                    style="@style/StoreCard"
-                    android:layout_marginTop="18dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="14dp"/>
-
-                <com.google.android.flexbox.FlexboxLayout
-                    android:id="@+id/tags"
-                    android:layout_width="match_parent"
+                    android:id="@+id/detailContent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    app:flexWrap="wrap"
-                    app:justifyContent="center"/>
-
-                <TextView
-                    android:id="@+id/previewTitle"
-                    style="@style/StoreSectionTitle"
-                    android:text="@string/plugin_store_section_preview"/>
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/screenshots"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="-20dp"
                     android:clipToPadding="false"
-                    android:nestedScrollingEnabled="false"
-                    android:paddingHorizontal="20dp"/>
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/sl_gutter"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintWidth_max="@dimen/sl_max_content_width">
 
-                <TextView
-                    style="@style/StoreSectionTitle"
-                    android:text="@string/plugin_store_section_about"/>
-
-                <LinearLayout
-                    android:id="@+id/aboutCard"
-                    style="@style/StoreCard">
-
-                    <TextView
-                        android:id="@+id/description"
+                    <!-- The plugin itself, on the canvas: the page is about it, so it is not boxed in a card. -->
+                    <LinearLayout
+                        android:id="@+id/header"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/nanumsquare_neo_regular"
-                        android:lineSpacingExtra="4dp"
-                        android:textColor="@color/text"
-                        android:textSize="14sp"/>
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:id="@+id/iconFrame"
+                                android:layout_width="72dp"
+                                android:layout_height="72dp"
+                                android:background="@drawable/bg_store_icon_large"
+                                android:foreground="@drawable/fg_store_icon_border_large">
+
+                                <ImageView
+                                    android:id="@+id/icon"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:importantForAccessibility="no"
+                                    android:scaleType="centerCrop"
+                                    tools:src="@drawable/ic_store_icon_placeholder"/>
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center_vertical"
+                                android:layout_marginStart="14dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/name"
+                                    style="@style/SL.Text.Title"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="2"
+                                    android:textSize="22sp"
+                                    tools:text="Discord 브릿지"/>
+
+                                <TextView
+                                    android:id="@+id/authors"
+                                    style="@style/SL.Text.Sub"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:drawablePadding="5dp"
+                                    android:ellipsize="end"
+                                    android:gravity="center_vertical"
+                                    android:maxLines="1"
+                                    tools:text="mooner1022"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/summary"
+                            style="@style/SL.Text.Sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:ellipsize="end"
+                            android:maxLines="3"
+                            tools:text="디스코드 채널과 메신저 봇을 연결해 주는 브릿지 플러그인"/>
+
+                        <com.google.android.flexbox.FlexboxLayout
+                            android:id="@+id/badges"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            app:flexWrap="wrap">
+
+                            <TextView
+                                android:id="@+id/pillVersion"
+                                style="@style/StoreDetailVersionPill"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginEnd="6dp"
+                                tools:text="v1.2.0"/>
+
+                            <TextView
+                                android:id="@+id/pillCategory"
+                                style="@style/SL.Pill.Neutral.OnCanvas"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginEnd="6dp"
+                                tools:text="메신저 연동"/>
+
+                            <TextView
+                                android:id="@+id/pillInstalled"
+                                style="@style/SL.Pill.Ok"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginEnd="6dp"
+                                android:text="@string/plugin_store_installed"
+                                android:visibility="gone"
+                                tools:visibility="visible"/>
+                        </com.google.android.flexbox.FlexboxLayout>
+
+                        <LinearLayout
+                            android:id="@+id/actions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <!-- The main action: a primary button whose icon and label sit together at its center. -->
+                            <LinearLayout
+                                android:id="@+id/install"
+                                style="@style/SL.Btn.Primary"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:id="@+id/installIcon"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:duplicateParentState="true"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_sl_download"
+                                    app:tint="@color/sl_btn_on_gold"/>
+
+                                <TextView
+                                    android:id="@+id/installLabel"
+                                    style="@style/SL.Text"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:duplicateParentState="true"
+                                    android:fontFamily="@font/wantedsans_bold"
+                                    android:maxLines="1"
+                                    android:text="@string/plugin_store_install"
+                                    android:textColor="@color/sl_btn_on_gold"
+                                    android:textSize="13sp"/>
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/source"
+                                style="@style/SL.Btn.Secondary.OnCanvas"
+                                android:layout_marginStart="8dp"
+                                android:paddingStart="@dimen/sl_btn_pad_start_icon"
+                                android:text="@string/plugin_store_info_source"
+                                android:visibility="gone"
+                                app:drawableStartCompat="@drawable/ic_sl_link"
+                                tools:visibility="visible"/>
+                        </LinearLayout>
+
+                        <ProgressBar
+                            android:id="@+id/installProgress"
+                            style="@android:style/Widget.ProgressBar.Horizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="4dp"
+                            android:layout_marginTop="14dp"
+                            android:indeterminate="false"
+                            android:max="100"
+                            android:progressDrawable="@drawable/sl_progress"
+                            android:visibility="gone"
+                            tools:progress="42"
+                            tools:visibility="visible"/>
+
+                        <LinearLayout
+                            android:id="@+id/installNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/installHint"
+                                style="@style/SL.Text.Sub"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                tools:text="설치 후 앱을 다시 시작하면 적용돼요"/>
+
+                            <TextView
+                                android:id="@+id/installPercent"
+                                style="@style/SL.Text.Code"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:textColor="@color/sl_text_gold"
+                                android:textSize="12sp"
+                                android:visibility="gone"
+                                tools:text="42%"
+                                tools:visibility="visible"/>
+                        </LinearLayout>
+                    </LinearLayout>
 
                     <TextView
-                        android:id="@+id/descriptionMore"
-                        android:layout_width="wrap_content"
-                        android:layout_height="36dp"
-                        android:layout_marginTop="4dp"
-                        android:fontFamily="@font/nanumsquare_neo_extrabold"
+                        android:id="@+id/warning"
+                        style="@style/SL.Text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_store_warning"
+                        android:drawablePadding="10dp"
                         android:gravity="center_vertical"
-                        android:text="@string/plugin_store_more"
-                        android:textColor="@color/text_gold_deep"
-                        android:textSize="13sp"/>
-                </LinearLayout>
-
-                <TextView
-                    style="@style/StoreSectionTitle"
-                    android:text="@string/plugin_store_section_changes"/>
-
-                <LinearLayout
-                    android:id="@+id/releasesCard"
-                    style="@style/StoreCard"
-                    android:paddingVertical="8dp">
+                        android:lineSpacingExtra="2dp"
+                        android:padding="14dp"
+                        android:textColor="@color/sl_text_1"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/ic_sl_warning"
+                        app:drawableTint="@color/sl_danger"
+                        tools:text="PluginCore 0.2용으로 만들어져 현재 버전에서는 불러올 수 없어요."
+                        tools:visibility="visible"/>
 
                     <LinearLayout
-                        android:id="@+id/releases"
+                        android:id="@+id/stats"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"/>
+                        android:layout_marginTop="18dp"
+                        android:divider="@drawable/bg_store_stat_divider"
+                        android:orientation="horizontal"
+                        android:showDividers="middle"/>
+
+                    <com.google.android.flexbox.FlexboxLayout
+                        android:id="@+id/tags"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        app:flexWrap="wrap"/>
 
                     <TextView
-                        android:id="@+id/releasesMore"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:drawablePadding="2dp"
-                        android:fontFamily="@font/nanumsquare_neo_extrabold"
-                        android:gravity="center_vertical"
-                        android:textColor="@color/text_gold_deep"
-                        android:textSize="13sp"
-                        app:drawableEndCompat="@drawable/ic_round_keyboard_arrow_down_24"
-                        app:drawableTint="@color/store_gold_deep"
-                        tools:text="이전 버전 2개"/>
+                        android:id="@+id/previewTitle"
+                        style="@style/StoreSectionTitle"
+                        android:text="@string/plugin_store_section_preview"/>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/screenshots"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="false"
+                        android:overScrollMode="never"/>
+
+                    <TextView
+                        style="@style/StoreSectionTitle"
+                        android:text="@string/plugin_store_section_about"/>
+
+                    <!-- Running text reads on the canvas; a card is kept for rows that belong together. -->
+                    <LinearLayout
+                        android:id="@+id/aboutCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/description"
+                            style="@style/SL.Text.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:lineSpacingExtra="4dp"/>
+
+                        <TextView
+                            android:id="@+id/descriptionMore"
+                            style="@style/SL.Btn.Ghost.Sm"
+                            android:layout_marginStart="-8dp"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/plugin_store_more"/>
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/StoreSectionTitle"
+                        android:text="@string/plugin_store_section_changes"/>
+
+                    <LinearLayout
+                        android:id="@+id/releasesCard"
+                        style="@style/StoreDetailGroup">
+
+                        <LinearLayout
+                            android:id="@+id/releases"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@drawable/bg_store_detail_divider"
+                            android:orientation="vertical"
+                            android:showDividers="middle"/>
+
+                        <TextView
+                            android:id="@+id/releasesMore"
+                            style="@style/SL.Btn.Ghost.Sm"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginBottom="2dp"
+                            app:drawableEndCompat="@drawable/ic_sl_chevron_down"
+                            tools:text="이전 버전 2개"/>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/dependenciesTitle"
+                        style="@style/StoreSectionTitle"
+                        android:text="@string/plugin_store_section_dependencies"/>
+
+                    <LinearLayout
+                        android:id="@+id/dependencies"
+                        style="@style/StoreDetailGroup"
+                        android:divider="@drawable/bg_store_detail_divider_entity"
+                        android:showDividers="middle"/>
+
+                    <TextView
+                        style="@style/StoreSectionTitle"
+                        android:text="@string/plugin_store_section_info"/>
+
+                    <LinearLayout
+                        android:id="@+id/info"
+                        style="@style/StoreDetailGroup"
+                        android:divider="@drawable/sl_divider_inset"
+                        android:showDividers="middle"/>
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/dependenciesTitle"
-                    style="@style/StoreSectionTitle"
-                    android:text="@string/plugin_store_section_dependencies"/>
-
-                <LinearLayout
-                    android:id="@+id/dependencies"
-                    style="@style/StoreCard"
-                    android:paddingVertical="6dp"/>
-
-                <TextView
-                    style="@style/StoreSectionTitle"
-                    android:text="@string/plugin_store_section_info"/>
-
-                <LinearLayout
-                    android:id="@+id/info"
-                    style="@style/StoreCard"
-                    android:paddingVertical="6dp"/>
-            </LinearLayout>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-    <FrameLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp">
-
-        <View
-            android:id="@+id/topBarBackground"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:alpha="0"
-            android:background="@color/background"
-            android:elevation="2dp"/>
-
-        <ImageButton
-            android:id="@+id/back"
-            style="@style/StoreTopBarButton"
-            android:layout_gravity="start|center_vertical"
-            android:layout_marginStart="4dp"
-            android:contentDescription="@string/back"
-            android:elevation="2dp"
-            android:src="@drawable/ic_round_arrow_left_24"
-            app:tint="@color/store_hero_title"/>
-
-        <TextView
-            android:id="@+id/topTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginHorizontal="64dp"
-            android:alpha="0"
-            android:elevation="2dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_round_extrabold"
-            android:maxLines="1"
-            android:textColor="@color/text"
-            android:textSize="16sp"/>
-
-        <ImageButton
-            android:id="@+id/share"
-            style="@style/StoreTopBarButton"
-            android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="4dp"
-            android:contentDescription="@string/plugin_store_info_source"
-            android:elevation="2dp"
-            android:src="@drawable/ic_round_launch_24"
-            app:tint="@color/store_hero_title"/>
-    </FrameLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
 </FrameLayout>

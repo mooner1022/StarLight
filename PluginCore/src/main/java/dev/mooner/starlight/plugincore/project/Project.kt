@@ -149,6 +149,23 @@ abstract class Project: CoroutineScope, ProjectLifecycleOwner {
     open fun queuedEvents(): Int = 0
 
     /**
+     * The CPU time, in milliseconds, that the project's code has used on its workers since the project was loaded. Threads
+     * that the code starts itself aren't counted.
+     *
+     * @since 1.3.0
+     * @suppress
+     */
+    open fun cpuMillis(): Long = 0
+
+    /**
+     * What ran on the project's workers in the last minute and what runs now, in the order it started.
+     *
+     * @since 1.3.0
+     * @suppress
+     */
+    open fun recentRuns(): List<ProjectRun> = emptyList()
+
+    /**
      * Cancels all running jobs.
      * @suppress
      */
@@ -179,10 +196,16 @@ abstract class Project: CoroutineScope, ProjectLifecycleOwner {
         rename(name, false)
 
     /**
-     * Update the name of project
+     * Update the name of project, and of its folder with it.
+     *
+     * A compiled project is stopped for it, and compiles again once this returns. Call it off the main thread: its
+     * script's `onStartCompile` runs before this returns.
      *
      * @param name you know what this is, right?
      * @param preserveMainScript if false, the main script for the project will also be renamed.
+     * @throws java.nio.file.FileAlreadyExistsException if another project, folder or script already uses the new name.
+     * @throws java.io.IOException if the folder or the main script cannot be renamed.
+     * @throws IllegalStateException if the project is being compiled.
      * @suppress
      */
     abstract fun rename(name: String, preserveMainScript: Boolean)

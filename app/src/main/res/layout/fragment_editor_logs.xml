@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The drawer's Logs tab: how many there are and the button that clears them, over the logs in an L1 panel. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -12,37 +13,33 @@
         android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
+        android:paddingStart="@dimen/sl_gutter"
         android:paddingEnd="8dp">
 
         <TextView
             android:id="@+id/textLogsSummary"
+            style="@style/SL.Text.Sub"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_neo_regular"
-            android:maxLines="1"
-            android:textColor="@color/text_sub"
-            android:textSize="13sp"/>
+            android:maxLines="1"/>
 
         <ImageButton
             android:id="@+id/buttonClearLogs"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            style="@style/SL.IconBtn.Ghost"
             android:contentDescription="@string/editor_clear_logs"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_round_delete_forever_24"
-            app:tint="@color/text_sub"/>
+            android:src="@drawable/ic_sl_delete"/>
 
     </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_sl_card">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvEditorLogs"
@@ -50,18 +47,17 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingBottom="16dp"
+            android:paddingVertical="3dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
 
         <TextView
             android:id="@+id/textNoLogs"
+            style="@style/SL.Text.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:fontFamily="@font/nanumsquare_neo_regular"
             android:text="@string/widget_logs_empty"
-            android:textColor="@color/text_sub"
-            android:textSize="14sp"
+            android:textColor="@color/sl_text_3"
             android:visibility="gone"/>
     </FrameLayout>
 

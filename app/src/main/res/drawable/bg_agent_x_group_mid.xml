@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row between the first and the last of a card made of stacked rows: only the card's two sides show. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
+    <item android:id="@android:id/mask">
+        <color android:color="@android:color/white"/>
+    </item>
+    <item>
+        <layer-list>
+            <item android:top="-40dp" android:bottom="-40dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/sl_surface"/>
+                    <corners android:radius="@dimen/sl_radius_md"/>
+                    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

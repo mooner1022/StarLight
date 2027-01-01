@@ -38,6 +38,8 @@ import dev.mooner.starlight.plugincore.event.EventHandler
 import dev.mooner.starlight.plugincore.event.Events
 import dev.mooner.starlight.plugincore.event.on
 import dev.mooner.starlight.plugincore.logger.LoggerFactory
+import dev.mooner.starlight.plugincore.translation.Locale
+import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.getStarLightDirectory
 import dev.mooner.starlight.plugincore.utils.setStarLightDirectory
 import dev.mooner.starlight.ui.common.SheetDialogProvider
@@ -72,6 +74,21 @@ class GlobalApplication: Application(), LifecycleEventObserver {
         isSafeStart = false
         ConfigDSL.registerDialogProvider(SheetDialogProvider)
         ConfigDSL.registerDevModeProvider { GlobalConfig.category("dev").getBoolean("dev_mode", false) }
+        // What a plugin's code threw inside its settings: kept from ending the screen, and told where logs are read.
+        val configLog = LoggerFactory.logger("ConfigDSL")
+        ConfigDSL.registerErrorHandler { optionId, what, error ->
+            val message = {
+                translate {
+                    Locale.ENGLISH { "The $what of config option '$optionId' failed: $error" }
+                    Locale.KOREAN  { "설정 항목 '$optionId'의 $what 처리 중 오류가 났어요: $error" }
+                }
+            }
+            // A warning comes up as an alert. What the user did themselves was told to them on the row already.
+            if (what == ConfigDSL.CALL_BINDING || what == ConfigDSL.CALL_VISIBLE_WHEN)
+                configLog.warn(message)
+            else
+                configLog.info(message)
+        }
 
         mContext = applicationContext
         CrashGuard.init(this)
@@ -86,14 +103,14 @@ class GlobalApplication: Application(), LifecycleEventObserver {
             return
 
         if (BuildConfig.SHARED_STORAGE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            Toast.makeText(this, "Android 12 이상 버전에서는 모든 파일 액세스 권한이 필요합니다.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.permission_storage_needed, Toast.LENGTH_LONG).show()
             Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 data = Uri.fromParts("package", packageName, null)
             }.also(::startActivity)
         }
         if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "다른 앱 위에 그리기 권한이 필요합니다.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.permission_overlay_needed, Toast.LENGTH_LONG).show()
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 data = Uri.fromParts("package", packageName, null)

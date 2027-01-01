@@ -23,6 +23,10 @@ fun Context.isAppInstalled(packageName: String): Boolean =
         getPackageInfo(packageName)
     }.getOrNull() != null
 
+/** When this version of the app was installed. */
+val Context.updatedMillis: Long
+    get() = getPackageInfo().lastUpdateTime
+
 fun Context.startActivityWithExtra(clazz: Class<*>, extras: Map<String, String> = mapOf()) {
     val intent = Intent(this, clazz).apply {
         if (extras.isNotEmpty())

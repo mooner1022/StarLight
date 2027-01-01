@@ -76,7 +76,7 @@ object ApiLevels {
                 ChatApi::class, ScheduleApi::class, FormatApi::class,
             ),
             events = setOf(
-                ProjectOnMessageEvent::class, ProjectOnMessageDeleteEvent::class,
+                ProjectOnMessageEvent::class, ProjectOnMessageEditEvent::class, ProjectOnMessageDeleteEvent::class,
                 OnNotificationPostedEvent::class, ProjectOnStartCompileEvent::class,
             ),
             isDefault = true,

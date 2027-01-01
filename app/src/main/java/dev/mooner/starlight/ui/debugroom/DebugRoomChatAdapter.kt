@@ -244,7 +244,7 @@ class DebugRoomChatAdapter(
             profile.colorFilter = null
             profile.load(custom) { transformations(corners) }
         } else {
-            profile.setColorFilter(ContextCompat.getColor(context, R.color.main_bright))
+            profile.setColorFilter(ContextCompat.getColor(context, R.color.debugroom_gold))
             profile.load(R.drawable.default_profile)
         }
     }
@@ -274,7 +274,7 @@ class DebugRoomChatAdapter(
                 context.getString(R.string.debugroom_file_missing, message.message)
             else
                 "${message.message} · ${Formatter.formatShortFileSize(context, file.length())}"
-            holder.message.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_round_article_24, 0, 0, 0)
+            holder.message.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_debugroom_file, 0, 0, 0)
             TextViewCompat.setCompoundDrawableTintList(holder.message, ColorStateList.valueOf(textColor))
         }
         val open = View.OnClickListener { if (file != null) preview(file, message) }

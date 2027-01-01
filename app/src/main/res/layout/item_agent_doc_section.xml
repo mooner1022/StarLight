@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Over a group of docs: the app or plugin they come from, and how many there are. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -6,35 +7,21 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="16dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="4dp">
+    android:paddingStart="4dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="8dp">
 
     <TextView
         android:id="@+id/name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/wantedsans_bold"
-        android:letterSpacing="0.02"
-        android:textColor="@color/agent_accent"
-        android:textSize="12.5sp"
+        style="@style/AgentSectionTitle"
         tools:text="StarLight"/>
 
     <TextView
         android:id="@+id/count"
+        style="@style/SL.Text.Caption"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
-        android:fontFamily="@font/wantedsans_regular"
-        android:textColor="@color/agent_text_faint"
-        android:textSize="11.5sp"
         tools:text="22"/>
-
-    <View
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_marginStart="10dp"
-        android:layout_weight="1"
-        android:background="@color/agent_border"/>
 </LinearLayout>

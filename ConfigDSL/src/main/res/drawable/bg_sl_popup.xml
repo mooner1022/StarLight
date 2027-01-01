@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A menu or an alert: the raised surface with its ring. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_elevated"/>
+    <corners android:radius="@dimen/sl_radius_md"/>
+    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_ring"/>
+</shape>

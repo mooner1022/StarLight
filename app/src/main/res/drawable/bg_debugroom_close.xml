@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The round button that closes the debug room's drawer: soft gold with a gold hairline. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_gold">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/sl_gold_soft"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_border_gold"/>
+        </shape>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFFFF"/>
+        </shape>
+    </item>
+</ripple>

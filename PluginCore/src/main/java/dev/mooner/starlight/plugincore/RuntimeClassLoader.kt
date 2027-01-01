@@ -6,11 +6,14 @@
 
 package dev.mooner.starlight.plugincore
 
+import java.util.concurrent.ConcurrentHashMap
+
 class RuntimeClassLoader(
     parent: ClassLoader?
 ): ClassLoader(parent) {
 
-    private val classes: MutableMap<String, Class<*>> = hashMapOf()
+    // Scripts' calls on several threads share one loader.
+    private val classes: MutableMap<String, Class<*>> = ConcurrentHashMap()
 
     override fun findClass(name: String): Class<*> {
         return findClass(name, checkPlugins = true)

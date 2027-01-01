@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.tabs.TabLayoutMediator
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentFileTreeDrawerBinding
 import dev.mooner.starlight.plugincore.Session
@@ -100,10 +101,12 @@ class FileTreeDrawerFragment : Fragment() {
             tab.removeBadge()
             return
         }
+        // The badge sits on the tab, so it takes the drawer's own colors, not the app's.
+        val themed = binding.root.context
         tab.orCreateBadge.apply {
             number = errors + warnings
-            backgroundColor = requireContext().getColor(if (errors > 0) R.color.code_orange else R.color.code_yellow)
-            badgeTextColor = requireContext().getColor(R.color.white)
+            backgroundColor = themed.getColor(if (errors > 0) SlR.color.sl_danger_dot else SlR.color.sl_attn_dot)
+            badgeTextColor = themed.getColor(if (errors > 0) R.color.white else SlR.color.sl_on_gold)
         }
     }
 
@@ -121,9 +124,9 @@ class FileTreeDrawerFragment : Fragment() {
         if (project == null)
             return
         val (statusRes, colorRes) = when {
-            !project.isCompiled    -> R.string.project_status_not_compiled to R.color.orange
-            project.info.isEnabled -> R.string.project_status_running to R.color.card_enabled
-            else                   -> R.string.project_status_off to R.color.text_sub
+            !project.isCompiled    -> R.string.project_status_not_compiled to SlR.color.sl_attn_dot
+            project.info.isEnabled -> R.string.project_status_running to SlR.color.sl_ok_dot
+            else                   -> R.string.project_status_off to SlR.color.sl_text_3
         }
         val context = binding.root.context
         binding.textProjectStatus.text = "${project.getLanguage().name} · ${context.getString(statusRes)}"

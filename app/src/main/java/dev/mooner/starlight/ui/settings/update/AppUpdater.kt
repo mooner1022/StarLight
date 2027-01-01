@@ -3,6 +3,7 @@ package dev.mooner.starlight.ui.settings.update
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.database.Cursor
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
@@ -25,19 +26,19 @@ import dev.mooner.starlight.utils.createSimplePeek
 import dev.mooner.starlight.utils.getAppVersionCode
 import dev.mooner.starlight.utils.getPackageInfo
 import dev.mooner.starlight.utils.look
-import io.noties.markwon.AbstractMarkwonPlugin
-import io.noties.markwon.Markwon
-import io.noties.markwon.MarkwonVisitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.commonmark.node.SoftLineBreak
 import java.io.File
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
@@ -60,6 +61,21 @@ private val updateChannel: VersionChecker.Channel
         .getInt("channel", VersionChecker.Channel.STABLE.ordinal)
         .let { VersionChecker.Channel.entries.getOrElse(it) { VersionChecker.Channel.STABLE } }
 
+private val mAvailableUpdate = MutableStateFlow<UpdateCheckResult.Available?>(null)
+/** The newer version that the last check found, until the user has seen it. */
+val availableUpdate: StateFlow<UpdateCheckResult.Available?> = mAvailableUpdate.asStateFlow()
+
+/** The user has seen that there is a newer version; the one after it is told of again. */
+fun Context.seeAvailableUpdate() {
+    val update = mAvailableUpdate.getAndUpdate { null } ?: return
+    getSharedPreferences("general", 0).edit {
+        putInt("seenUpdate", update.version.versionCode)
+    }
+}
+
+private fun Context.isUpdateSeen(update: UpdateCheckResult.Available): Boolean =
+    getSharedPreferences("general", 0).getInt("seenUpdate", 0) >= update.version.versionCode
+
 fun Context.lastUpdateCheckMillis(): Long =
     getSharedPreferences("general", 0).getLong("lastUpdateCheck", 0)
 
@@ -75,10 +91,12 @@ suspend fun Context.checkForUpdate(): UpdateCheckResult =
         getSharedPreferences("general", 0).edit {
             putLong("lastUpdateCheck", System.currentTimeMillis())
         }
-        if (version.versionCode <= getAppVersionCode())
+        val result = if (version.versionCode <= getAppVersionCode())
             UpdateCheckResult.UpToDate
         else
             UpdateCheckResult.Available(version, checker.fetchChangeLog(version))
+        mAvailableUpdate.value = (result as? UpdateCheckResult.Available)?.takeUnless { isUpdateSeen(it) }
+        result
     }
 
 class AppUpdater(private val activity: ComponentActivity) {
@@ -92,33 +110,17 @@ class AppUpdater(private val activity: ComponentActivity) {
 
     fun showUpdateDialog(update: UpdateCheckResult.Available) {
         val version = update.version
-        val markdown = Markwon
-            .builder(activity)
-            .usePlugin(
-                object : AbstractMarkwonPlugin() {
-                    override fun configureVisitor(builder: MarkwonVisitor.Builder) {
-                        builder.on(SoftLineBreak::class.java) { visitor, _ ->
-                            visitor.forceNewLine()
-                        }
-                    }
-                }
-            )
-            .build()
-            .toMarkdown(
-                """
-                |현재 설치된 버전보다 새로운 버전이 있어요:
-                |${activity.getPackageInfo().versionName} >> ${version.version}
-                |새 버전을 다운로드 할까요?
-                |
-                |
-                |${update.changelog ?: "(변경사항을 불러오지 못했어요.)"}
-                """.trimMargin()
-            )
-
         activity.showSheet {
-            title = "새로운 버전 확인 (*˙˘˙*)!"
-            message = markdown
-            icon = dev.mooner.configdsl.R.drawable.ic_round_download_24
+            title = activity.getString(R.string.app_update_title)
+            markdown = """
+                |${activity.getString(R.string.app_update_available)}
+                |${activity.getPackageInfo().versionName} >> ${version.version}
+                |${activity.getString(R.string.app_update_ask)}
+                |
+                |
+                |${update.changelog ?: activity.getString(R.string.app_update_no_changelog)}
+                """.trimMargin()
+            icon = dev.mooner.configdsl.R.drawable.ic_sl_download
             cancelOnTouchOutside = false
             positive(R.string.ok) { download(version) }
             negative(R.string.cancel)
@@ -130,11 +132,10 @@ class AppUpdater(private val activity: ComponentActivity) {
             .resolve("sl_update")
             .also(File::mkdirs)
             .resolve("sl_${version.version}_${version.versionCode}.apk")
-            .also { if (it.exists()) it.delete() }
 
-        val alert = activity.createSimplePeek(text = "다운로드중...") {
+        val alert = activity.createSimplePeek(text = activity.getString(R.string.app_update_downloading)) {
             position = PeekAlert.Position.Bottom
-            iconRes = dev.mooner.configdsl.R.drawable.ic_round_download_24
+            iconRes = dev.mooner.configdsl.R.drawable.ic_sl_download
             autoHideMillis = null
         }.also { it.peek() }
 
@@ -142,15 +143,15 @@ class AppUpdater(private val activity: ComponentActivity) {
             .onEach { status ->
                 when (status) {
                     DownloadManager.STATUS_SUCCESSFUL -> {
-                        alert.look(activity, PeekLevel.SUCCESS, "파일을 성공적으로 다운로드 했어요! (뿌듯)").peek()
+                        alert.look(activity, PeekLevel.SUCCESS, activity.getString(R.string.app_update_downloaded)).peek()
                         if (!ensureInstallPermission()) {
-                            Toast.makeText(activity, "앱 설치 권한이 없어 업데이트를 설치할 수 없어요.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(activity, R.string.app_update_no_permission, Toast.LENGTH_LONG).show()
                             return@onEach
                         }
                         requestInstall(FileProvider.getUriForFile(activity, "dev.mooner.starlight.provider", dest))
                     }
                     DownloadManager.STATUS_FAILED -> {
-                        alert.look(activity, PeekLevel.ERROR, "파일 다운로드에 실패했어요.").peek()
+                        alert.look(activity, PeekLevel.ERROR, activity.getString(R.string.app_update_download_failed)).peek()
                     }
                 }
             }
@@ -160,7 +161,7 @@ class AppUpdater(private val activity: ComponentActivity) {
     private suspend fun ensureInstallPermission(): Boolean {
         if (activity.packageManager.canRequestPackageInstalls())
             return true
-        Toast.makeText(activity, "먼저 앱 설치 권한을 허용해 주세요.", Toast.LENGTH_LONG).show()
+        Toast.makeText(activity, R.string.app_update_allow_install, Toast.LENGTH_LONG).show()
         return suspendCancellableCoroutine { cont ->
             onPermissionResult = { granted -> cont.resume(granted) }
             permissionLauncher.launch(
@@ -172,12 +173,15 @@ class AppUpdater(private val activity: ComponentActivity) {
 
     private fun downloadFile(url: String, dest: File): Flow<Int> {
         val downloadManager = activity.getSystemService(DownloadManager::class.java)
-        val request = DownloadManager.Request(url.toUri())
-            .setDestinationUri(Uri.fromFile(dest))
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setTitle("새 버전 다운로드")
-            .setDescription("열심히 내려받는 중...")
-        val downloadId = downloadManager.enqueue(request)
+        val downloadId = downloadManager.findDownload(dest) ?: run {
+            dest.delete()
+            val request = DownloadManager.Request(url.toUri())
+                .setDestinationUri(Uri.fromFile(dest))
+                .installFromNotification()
+                .setTitle(activity.getString(R.string.app_update_download_title))
+                .setDescription(activity.getString(R.string.app_update_download_description))
+            downloadManager.enqueue(request)
+        }
 
         return flow {
             while (true) {
@@ -200,6 +204,20 @@ class AppUpdater(private val activity: ComponentActivity) {
             }
         }.flowOn(Dispatchers.IO)
     }
+
+    /** The download into [dest] that an earlier screen started, if it goes on or its file is there. */
+    private fun DownloadManager.findDownload(dest: File): Long? =
+        query(DownloadManager.Query().setFilterByStatus(DownloadManager.STATUS_FAILED.inv())).use { cursor ->
+            val id = cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)
+            val uri = cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)
+            val status = cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)
+            generateSequence { cursor.takeIf(Cursor::moveToNext) }
+                .firstOrNull {
+                    it.getString(uri) == Uri.fromFile(dest).toString() &&
+                        (it.getInt(status) != DownloadManager.STATUS_SUCCESSFUL || dest.isFile)
+                }
+                ?.getLong(id)
+        }
 
     private fun requestInstall(uri: Uri) =
         activity.requestApkInstall(uri)

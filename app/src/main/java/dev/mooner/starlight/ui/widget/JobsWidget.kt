@@ -2,9 +2,10 @@ package dev.mooner.starlight.ui.widget
 
 import android.view.View
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.plugincore.Session
-import dev.mooner.starlight.plugincore.project.Project
 import dev.mooner.starlight.plugincore.project.ProjectID
+import dev.mooner.starlight.plugincore.project.ProjectInfo
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.widget.widget
@@ -18,7 +19,7 @@ private const val STUCK_MILLIS = 10_000L
 private const val SETTING_BUSY_ONLY = "busy_only"
 
 private data class JobState(
-    val project: Project,
+    val project: ProjectInfo,
     val activeJobs: Int,
     val queuedEvents: Int,
     val busySeconds: Long,
@@ -45,12 +46,14 @@ val JobsWidget = widget(WIDGET_JOBS) {
     }
 
     content {
-        val binding = panel(R.drawable.ic_round_refresh_24, R.string.widget_jobs)
+        val binding = panel(SlR.drawable.ic_sl_refresh, R.string.widget_jobs)
         val busyOnly = settings.boolean(SETTING_BUSY_ONLY)
         val busySince: MutableMap<ProjectID, Long> = hashMapOf()
         var lastRendered: List<Any>? = null
 
         fun collect(now: Long): List<JobState> {
+            if (isPreview)
+                return sampleJobs()
             if (!Session.isInitComplete)
                 return emptyList()
             return Session.projectManager.getEnabledProjects().map { project ->
@@ -61,8 +64,8 @@ val JobsWidget = widget(WIDGET_JOBS) {
                 else
                     busySince -= id
                 val busySeconds = busySince[id]?.let { (now - it) / 1000 } ?: 0
-                JobState(project, active, project.queuedEvents(), busySeconds)
-            }.sortedWith(compareByDescending<JobState> { it.activeJobs }.thenByDescending { it.queuedEvents }.thenBy { it.project.info.name })
+                JobState(project.info, active, project.queuedEvents(), busySeconds)
+            }.sortedWith(compareByDescending<JobState> { it.activeJobs }.thenByDescending { it.queuedEvents }.thenBy { it.project.name })
         }
 
         fun render() {
@@ -74,7 +77,7 @@ val JobsWidget = widget(WIDGET_JOBS) {
             val queued = states.sumOf(JobState::queuedEvents)
             val stuck = states.count(JobState::isStuck)
             val snapshot = listOf(isCompact, total, queued, stuck) +
-                    visible.map { listOf(it.project.info.id, it.activeJobs, it.queuedEvents, if (it.isStuck) it.busySeconds else 0L) }
+                    visible.map { listOf(it.project.id, it.project.name, it.activeJobs, it.queuedEvents, if (it.isStuck) it.busySeconds else 0L) }
             if (snapshot == lastRendered)
                 return
             lastRendered = snapshot
@@ -83,19 +86,19 @@ val JobsWidget = widget(WIDGET_JOBS) {
                 stuck > 0 -> binding.setSummary(translate {
                     Locale.ENGLISH { "$stuck may be stuck" }
                     Locale.KOREAN  { "${stuck}개 멈춤 의심" }
-                }, R.color.status_warning)
+                }, Tone.WARN)
                 queued > 0 -> binding.setSummary(translate {
                     Locale.ENGLISH { "$total running · $queued queued" }
                     Locale.KOREAN  { "${total}개 실행 중 · ${queued}개 대기" }
-                }, R.color.main_dark)
+                }, Tone.GOLD)
                 total > 0 -> binding.setSummary(translate {
                     Locale.ENGLISH { "$total running" }
                     Locale.KOREAN  { "${total}개 실행 중" }
-                }, R.color.main_dark)
+                }, Tone.GOLD)
                 else -> binding.setSummary(translate {
                     Locale.ENGLISH { "Idle" }
                     Locale.KOREAN  { "대기 중" }
-                }, R.color.status_ok)
+                }, Tone.OK)
             }
             if (isCompact)
                 return
@@ -127,20 +130,23 @@ val JobsWidget = widget(WIDGET_JOBS) {
                     }
                     else -> state.activeJobs.toString()
                 }
-                val colorRes = when {
-                    state.isStuck        -> R.color.status_warning
-                    state.activeJobs > 0 -> R.color.main_dark
-                    else                 -> R.color.text_sub
+                val tone = when {
+                    state.isStuck        -> Tone.WARN
+                    state.activeJobs > 0 -> Tone.GOLD
+                    else                 -> Tone.MUTED
                 }
                 createRow(
-                    title = state.project.info.name,
+                    title = state.project.name,
                     value = value,
-                    valueColorRes = colorRes,
-                    icon = R.drawable.ic_round_projects_24,
+                    tone = tone,
+                    icon = SlR.drawable.ic_sl_projects,
+                    titleColor = SlR.color.sl_text_1,
                     fill = false,
+                    pill = state.isStuck,
+                    mono = !state.isStuck && state.queuedEvents == 0,
                 ).apply {
                     if (state.activeJobs > 0)
-                        setClickAction { view -> confirmStop(view, state.project) }
+                        setTileClickAction { view -> confirmStop(view, state.project) }
                 }
             })
         }
@@ -150,8 +156,16 @@ val JobsWidget = widget(WIDGET_JOBS) {
     }
 }
 
-private fun confirmStop(view: View, project: Project) {
-    val name = project.info.name
+/** What the widget shows where it is picked. */
+private fun sampleJobs(): List<JobState> =
+    listOf(
+        JobState(SampleProjects.translator, activeJobs = 2, queuedEvents = 3, busySeconds = 1),
+        JobState(SampleProjects.attendance, activeJobs = 1, queuedEvents = 0, busySeconds = 0),
+        JobState(SampleProjects.weather, activeJobs = 0, queuedEvents = 0, busySeconds = 0),
+    )
+
+private fun confirmStop(view: View, project: ProjectInfo) {
+    val name = project.name
     showConfirmDialog(
         context = view.context,
         title = translate {
@@ -164,6 +178,6 @@ private fun confirmStop(view: View, project: Project) {
         },
     ) { confirmed ->
         if (confirmed)
-            project.stopAllJobs()
+            Session.projectManager.getProjectById(project.id.toString())?.stopAllJobs()
     }
 }

@@ -129,8 +129,9 @@ class AgentRuntime internal constructor(private val hub: AgentHub) {
     val visibleConversation: String?
         get() = mVisible.value
 
+    private val mPendingApprovals = MutableStateFlow<Map<String, Pair<String, String>>>(emptyMap())
     /** Approvals waiting for the user, by conversation: the call and what it would do. */
-    private val pendingApprovals = ConcurrentHashMap<String, Pair<String, String>>()
+    val pendingApprovals: StateFlow<Map<String, Pair<String, String>>> = mPendingApprovals.asStateFlow()
     /** The diff a call waiting for approval would make, by [approvalKey], for the approval card. */
     private val approvalPreviews = ConcurrentHashMap<String, String>()
     /** When each run going on started. */
@@ -150,7 +151,7 @@ class AgentRuntime internal constructor(private val hub: AgentHub) {
     /** The chat went away; a question it was showing moves to a notification. */
     fun chatHidden(conversationId: String) {
         mVisible.compareAndSet(conversationId, null)
-        pendingApprovals[conversationId]?.let { (callId, description) ->
+        pendingApproval(conversationId)?.let { (callId, description) ->
             AgentNotifier.approvalNeeded(hub, conversationId, callId, description)
         }
         questions[conversationId]?.let { (question, _) -> AgentNotifier.questionAsked(hub, conversationId, question) }
@@ -158,7 +159,7 @@ class AgentRuntime internal constructor(private val hub: AgentHub) {
 
     /** The call [conversationId] waits on the user for, and what it would do. */
     fun pendingApproval(conversationId: String): Pair<String, String>? =
-        pendingApprovals[conversationId]
+        pendingApprovals.value[conversationId]
 
     /** The question the agent is waiting for the user to answer, if any. */
     fun pendingQuestion(conversationId: String): Question? =
@@ -964,7 +965,7 @@ class AgentRuntime internal constructor(private val hub: AgentHub) {
     private suspend fun askApproval(id: String, messageId: String, call: Part.ToolCall, description: String): Boolean {
         val deferred = CompletableDeferred<Boolean>()
         approvals[approvalKey(id, call.id)] = deferred
-        pendingApprovals[id] = call.id to description
+        mPendingApprovals.update { it + (id to (call.id to description)) }
         setApproval(id, messageId, call.id, Approval.PENDING)
         updateConversation(id) { it.copy(state = RunState.WAITING_APPROVAL) }
         setLive(id) { LiveRun(id, LiveRun.Phase.APPROVAL, tool = call.name) }
@@ -975,7 +976,7 @@ class AgentRuntime internal constructor(private val hub: AgentHub) {
             return allowed
         } finally {
             approvals.remove(approvalKey(id, call.id))
-            pendingApprovals.remove(id)
+            mPendingApprovals.update { it - id }
             AgentNotifier.cancelApproval(hub, id)
             updateConversation(id) { it.copy(state = RunState.RUNNING) }
         }

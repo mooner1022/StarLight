@@ -1,36 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The tray that opens under a plugin: its actions as equal-width icons over their names, on L2 under a hairline. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/actionRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:paddingHorizontal="8dp"
-    android:paddingBottom="6dp">
+    android:background="@drawable/bg_sl_tray"
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/buttonPluginConfig"
-        style="@style/ProjectAction"
-        android:text="@string/project_settings"
-        app:drawableTopCompat="@drawable/ic_round_settings_24"/>
+    <View style="@style/SL.Hairline"/>
 
-    <TextView
-        android:id="@+id/buttonPluginSetup"
-        style="@style/ProjectAction"
-        android:text="@string/plugin_setup_action"
-        android:visibility="gone"
-        app:drawableTopCompat="@drawable/ic_round_construction_24"/>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="5dp">
 
-    <TextView
-        android:id="@+id/buttonPluginInfo"
-        style="@style/ProjectAction"
-        android:text="@string/project_info"
-        app:drawableTopCompat="@drawable/ic_round_info_24"/>
+        <LinearLayout
+            android:id="@+id/buttonPluginConfig"
+            style="@style/SL.Lists.TrayAction">
 
-    <TextView
-        android:id="@+id/buttonPluginRemove"
-        style="@style/ProjectAction"
-        android:text="@string/plugin_remove"
-        app:drawableTopCompat="@drawable/ic_round_delete_24"/>
+            <ImageView
+                style="@style/SL.Lists.TrayIcon"
+                android:src="@drawable/ic_sl_settings"/>
+
+            <TextView
+                style="@style/SL.Lists.TrayLabel"
+                android:text="@string/project_settings"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/buttonPluginSetup"
+            style="@style/SL.Lists.TrayAction"
+            android:visibility="gone">
+
+            <ImageView
+                style="@style/SL.Lists.TrayIcon"
+                android:src="@drawable/ic_sl_construction"/>
+
+            <TextView
+                style="@style/SL.Lists.TrayLabel"
+                android:text="@string/plugin_setup_action"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/buttonPluginInfo"
+            style="@style/SL.Lists.TrayAction">
+
+            <ImageView
+                style="@style/SL.Lists.TrayIcon"
+                android:src="@drawable/ic_sl_info"/>
+
+            <TextView
+                style="@style/SL.Lists.TrayLabel"
+                android:text="@string/project_info"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/buttonPluginRemove"
+            style="@style/SL.Lists.TrayAction">
+
+            <ImageView
+                style="@style/SL.Lists.TrayIcon"
+                android:src="@drawable/ic_sl_delete"/>
+
+            <TextView
+                style="@style/SL.Lists.TrayLabel"
+                android:text="@string/plugin_remove"/>
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

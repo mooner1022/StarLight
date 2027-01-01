@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="@dimen/sl_row_pad"
+    android:paddingVertical="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,25 +16,28 @@
 
         <TextView
             android:id="@+id/version"
+            style="@style/SL.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/nanumsquare_neo_extrabold"
-            android:textColor="@color/text"
-            android:textSize="15sp"
+            android:fontFamily="@font/maple_mono_nl_regular"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/sl_text_1"
+            android:textSize="13sp"
+            android:textStyle="bold"
             tools:text="v1.2.0"/>
 
         <TextView
             android:id="@+id/latest"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/SL.Pill.Gold"
             android:layout_marginStart="8dp"
-            android:background="@drawable/bg_store_gold_pill"
-            android:fontFamily="@font/nanumsquare_neo_extrabold"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
-            android:text="@string/plugin_store_latest"
-            android:textColor="@color/store_on_gold"
-            android:textSize="10sp"/>
+            android:text="@string/plugin_store_latest"/>
+
+        <TextView
+            android:id="@+id/installed"
+            style="@style/SL.Pill.Ok"
+            android:layout_marginStart="6dp"
+            android:text="@string/plugin_store_installed"
+            android:visibility="gone"/>
 
         <Space
             android:layout_width="0dp"
@@ -42,52 +46,43 @@
 
         <TextView
             android:id="@+id/date"
+            style="@style/SL.Text.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/nanumsquare_neo_regular"
-            android:textColor="@color/text_sub"
-            android:textSize="12sp"
+            android:layout_marginStart="8dp"
             tools:text="2일 전"/>
     </LinearLayout>
 
     <TextView
         android:id="@+id/changelog"
+        style="@style/SL.Text.Sub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:fontFamily="@font/nanumsquare_neo_regular"
+        android:layout_marginTop="8dp"
         android:lineSpacingExtra="3dp"
-        android:textColor="@color/text"
-        android:textSize="13sp"
         tools:text="- 스레드 메시지 전달 지원"/>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/meta"
+            style="@style/SL.Text.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/nanumsquare_neo_bold"
-            android:textColor="@color/text_gold_deep"
+            android:fontFamily="@font/maple_mono_nl_regular"
             android:textSize="11sp"
             tools:text="API 0.3 · 3.8 MB"/>
 
         <TextView
             android:id="@+id/installVersion"
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackground"
-            android:fontFamily="@font/nanumsquare_neo_extrabold"
-            android:gravity="center"
-            android:paddingHorizontal="8dp"
-            android:text="@string/plugin_store_install_version"
-            android:textColor="@color/text_gold_deep"
-            android:textSize="12sp"/>
+            style="@style/SL.Btn.Ghost.Sm"
+            android:layout_marginEnd="-8dp"
+            android:text="@string/plugin_store_install_version"/>
     </LinearLayout>
 </LinearLayout>

@@ -8,11 +8,10 @@ package dev.mooner.starlight.plugincore.logger
 
 import dev.mooner.starlight.plugincore.Session.json
 import dev.mooner.starlight.plugincore.logger.internal.Logger
+import dev.mooner.starlight.plugincore.project.ProjectID
+import dev.mooner.starlight.plugincore.utils.Flags
+import dev.mooner.starlight.plugincore.utils.MovableFolder
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import java.io.File
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -32,7 +31,8 @@ private typealias ListenerCallback = (log: LogData) -> Unit
  * - The app's Logs tab, at every level but verbose, which shows only while the developer setting **내부 로그 표시** is
  *   on.
  * - The project's own log, at every level but debug: [logs], its `logs.json`, the editor's log panel and
- *   `get_project_logs`. It keeps about the latest 50 entries, across restarts.
+ *   `get_project_logs`. It keeps about the latest 50 entries, across restarts, and of the errors the latest 20 however
+ *   much is logged after them.
  * - While the app is open, warnings, errors and critical entries also pop up as an alert.
  *
  * NeonJS's `console` writes to this log too, without a tag.
@@ -41,14 +41,20 @@ private typealias ListenerCallback = (log: LogData) -> Unit
  */
 class ProjectLogger private constructor(
     private var _logs: MutableList<LogData>, // LinkedList
-    private val file: File
+    private val folder: MovableFolder,
+    private val fileName: String,
+    private val projectId: ProjectID?,
 ) {
 
     private val listenerId: AtomicInteger = AtomicInteger(0)
     private val listeners: MutableMap<Int, ListenerCallback> = ConcurrentHashMap()
 
+    /** The write that waits to take the entries along, those logged until it does too; guarded by [_logs]. */
+    private var pendingFlush: Job? = null
+
     /**
-     * The entries kept in the project's log, oldest first: about the latest 50, without debug entries.
+     * The entries kept in the project's log, oldest first: about the latest 50, without debug entries. The latest 20
+     * errors stay however much is logged after them.
      *
      * It is the live list StarLight adds to, so take a copy with `Array.from(Log.logs)` to work on, and use [clear]
      * rather than changing it. Entries written before the app restarted are included.
@@ -305,58 +311,85 @@ class ProjectLogger private constructor(
         listeners -= id
     }
 
-    private fun log(type: LogType, tag: String?, message: String) {
-        Logger.log(type, tag, message)
-
+    internal fun log(type: LogType, tag: String?, message: String, flags: Flags = 0) {
         val data = LogData(
             type = type,
             tag = tag,
             message = message
-        )
+        ).loggedBy(projectId)
         for ((_, listener) in listeners)
             listener(data)
         if (data.type != LogType.DEBUG) {
             synchronized(_logs) {
-                if (_logs.size > LOGS_MAX_SIZE)
-                    _logs.removeAt(0)
                 _logs += data
-                flush()
+                _logs.trim()
+                // An error may be the last thing the app gets to write.
+                flush(delayMillis = if (type.isError) 0 else FLUSH_DELAY_MILLIS)
             }
         }
+        // Told of last: who hears of an entry of the project finds it in the project's log.
+        Logger.log(type, tag, message, flags, projectId)
     }
 
-    private fun flush() {
-        try {
-            flowOf(json.encodeToString(logs))
-                .onEach(file::writeText)
-                .catch { it.printStackTrace() }
-                .launchIn(logFlushScope)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Logger.v("ProjectLogger", "Failed to flush project log: $e")
+    /** Writes the entries in [delayMillis], with a write that waits already unless this one is sooner. */
+    private fun flush(delayMillis: Long = 0) = synchronized(_logs) {
+        if (delayMillis > 0 && pendingFlush != null)
+            return
+        pendingFlush?.cancel()
+        pendingFlush = logFlushScope.launch {
+            delay(delayMillis)
+            val entries = synchronized(_logs) {
+                pendingFlush = null
+                _logs.toList()
+            }
+            try {
+                val text = json.encodeToString(entries)
+                folder.write { File(it, fileName).writeText(text) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Logger.v("ProjectLogger", "Failed to flush project log: $e")
+            }
         }
     }
 
     companion object {
-        private const val LOGS_MAX_SIZE = 50
+        internal const val LOGS_MAX_SIZE = 50
+        /** The latest errors that stay in the log when it is full, so that a talkative project doesn't push them out. */
+        internal const val ERRORS_KEPT = 20
+
+        /** Long enough for the lines of one event to be written at once. */
+        private const val FLUSH_DELAY_MILLIS = 500L
 
         private val logFlushScope: CoroutineScope =
             CoroutineScope(Dispatchers.IO.limitedParallelism(1)) + SupervisorJob()
 
-        fun create(directory: File): ProjectLogger {
-            directory.mkdirs()
-            val file = File(directory, "logs.json")
-            file.createNewFile()
-            return ProjectLogger(LinkedList(), file)
+        private const val FILE_NAME = "logs.json"
+
+        /** The log of the project in [folder]: the one its file has, or a new one. */
+        internal fun of(folder: MovableFolder, projectId: ProjectID): ProjectLogger {
+            val file = File(folder.directory, FILE_NAME)
+            return if (file.isFile) fromFile(file, folder, projectId) else create(folder, projectId)
         }
 
-        fun fromFile(file: File): ProjectLogger {
+        fun create(directory: File): ProjectLogger =
+            create(MovableFolder(directory))
+
+        private fun create(folder: MovableFolder, projectId: ProjectID? = null): ProjectLogger {
+            folder.directory.mkdirs()
+            File(folder.directory, FILE_NAME).createNewFile()
+            return ProjectLogger(LinkedList(), folder, FILE_NAME, projectId)
+        }
+
+        fun fromFile(file: File): ProjectLogger =
+            fromFile(file, MovableFolder(file.absoluteFile.parentFile!!))
+
+        private fun fromFile(file: File, folder: MovableFolder, projectId: ProjectID? = null): ProjectLogger {
             if (!file.isFile || !file.exists()) {
                 throw IllegalArgumentException("Unable to open file ${file.name}")
             }
             val raw = file.readText()
-            if (raw.isBlank()) return create(file.parentFile!!)
-            var logs: MutableList<LogData> = try {
+            if (raw.isBlank()) return create(folder, projectId)
+            val logs: MutableList<LogData> = try {
                 json.decodeFromString(raw) // No serializer for linked list
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -364,9 +397,20 @@ class ProjectLogger private constructor(
                 Logger.e(ProjectLogger::class.simpleName!!, "Failed to parse log file ${file.name}, removing file")
                 mutableListOf()
             }
-            if (logs.size > LOGS_MAX_SIZE)
-                logs = logs.drop(logs.size - LOGS_MAX_SIZE).toMutableList()
-            return ProjectLogger(LinkedList(logs), file)
+            logs.trim()
+            return ProjectLogger(logs.mapTo(LinkedList()) { it.loggedBy(projectId) }, folder, file.name, projectId)
         }
     }
+}
+
+private val LogType.isError: Boolean
+    get() = priority >= LogType.ERROR.priority
+
+/** Forgets the oldest entries of a log that is over its size, but for its latest errors. */
+internal fun MutableList<LogData>.trim(maxSize: Int = ProjectLogger.LOGS_MAX_SIZE, errorsKept: Int = ProjectLogger.ERRORS_KEPT) {
+    if (size <= maxSize)
+        return
+    val kept = filter { it.type.isError }.takeLast(errorsKept)
+    var excess = size - maxSize
+    removeAll { entry -> excess > 0 && kept.none { it === entry } && excess-- > 0 }
 }

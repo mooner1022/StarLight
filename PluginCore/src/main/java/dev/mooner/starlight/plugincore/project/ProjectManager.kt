@@ -14,6 +14,7 @@ import dev.mooner.starlight.plugincore.project.event.ProjectEventManager
 import dev.mooner.starlight.plugincore.project.event.getInstance
 import java.io.File
 import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 
 typealias ProjectFailureCallback = (project: Project, e: Throwable) -> Unit
@@ -21,7 +22,8 @@ typealias ProjectFailureCallback = (project: Project, e: Throwable) -> Unit
 class ProjectManager(
     private val projectDir: File
 ) {
-    internal var projects: MutableMap<String, Project> = hashMapOf()
+    /** By name. Read by the threads that deliver events too, while the user makes, renames or deletes one. */
+    internal val projects: MutableMap<String, Project> = ConcurrentHashMap()
 
     fun getEnabledProjects(): List<Project> {
         return projects.values.filter { it.info.isEnabled }
@@ -105,7 +107,7 @@ class ProjectManager(
         if (project.isCompiled)
             project.destroy()
         if (removeFiles)
-            project.directory.deleteRecursively()
+            (project as? ProjectImpl)?.deleteFiles() ?: project.directory.deleteRecursively()
         projects -= name
         EventHandler.fireEventWithScope(Events.Project.Delete(name, project.info.id))
     }

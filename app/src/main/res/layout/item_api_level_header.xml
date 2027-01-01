@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A group's name over its options. Also used for a short warning line, so its padding is left to the caller. -->
 <TextView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/SL.SectionLabel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
-    android:layout_marginBottom="6dp"
     android:layout_marginStart="4dp"
-    android:fontFamily="@font/nanumsquare_round_extrabold"
-    android:textColor="@color/text_gold"
-    android:textSize="13sp"
+    android:layout_marginTop="12dp"
+    android:layout_marginBottom="6dp"
     tools:text="메신저봇 호환"/>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A spinner's row: no surface until it is pressed, then L3. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:drawable="@color/sl_fill_2" />
     <item android:drawable="@color/transparent" />
 </selector>

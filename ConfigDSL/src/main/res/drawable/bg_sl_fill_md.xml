@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L2 at a card's size: a group in a bottom sheet, whose own surface is L1. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sl_fill_1"/>
+    <corners android:radius="@dimen/sl_radius_md"/>
+</shape>

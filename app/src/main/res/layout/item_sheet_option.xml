@@ -1,29 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One choice of a selection sheet. A card on the second layer; picked, it is soft gold with its hairline and a check. -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    android:minHeight="52dp"
-    app:cardBackgroundColor="@color/background_selection_card"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="@dimen/card_elevation"
-    app:strokeWidth="0dp">
+    android:layout_marginBottom="6dp"
+    android:minHeight="54dp"
+    app:cardBackgroundColor="@color/sl_fill_1"
+    app:cardCornerRadius="@dimen/sl_radius_md"
+    app:cardElevation="0dp"
+    app:rippleColor="@color/sl_ripple_gold"
+    app:strokeColor="@android:color/transparent"
+    app:strokeWidth="@dimen/sl_stroke">
 
-    <TextView
-        android:id="@+id/label"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
-        android:fontFamily="@font/wantedsans_regular"
-        android:paddingStart="16dp"
-        android:paddingTop="14dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="14dp"
-        android:textColor="@color/text"
-        android:textSize="16sp"
-        tools:text="일반"/>
+        android:gravity="center_vertical"
+        android:minHeight="54dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/sl_row_pad"
+        android:paddingEnd="@dimen/sl_row_pad">
 
+        <TextView
+            android:id="@+id/label"
+            style="@style/SL.RowTitle.Plain"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingVertical="@dimen/sl_row_pad_v"
+            tools:text="일반"/>
+
+        <ImageView
+            android:id="@+id/optionCheck"
+            android:layout_width="@dimen/sl_icon_20"
+            android:layout_height="@dimen/sl_icon_20"
+            android:layout_marginStart="@dimen/sl_row_gap"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_sl_check"
+            android:visibility="invisible"
+            app:tint="@color/sl_text_gold"/>
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

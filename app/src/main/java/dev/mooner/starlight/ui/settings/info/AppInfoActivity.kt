@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.pm.PackageInfoCompat
 import com.mikepenz.aboutlibraries.LibsBuilder
 import dev.mooner.configdsl.Icon
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.adapters.ConfigAdapter
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.button
@@ -26,7 +27,7 @@ import dev.mooner.starlight.utils.fitSkyPage
 import dev.mooner.starlight.utils.getPackageInfo
 import dev.mooner.starlight.utils.openWebUrl
 import dev.mooner.starlight.utils.peek
-import dev.mooner.starlight.utils.showEmblemCentered
+import dev.mooner.starlight.utils.showAppMark
 
 class AppInfoActivity : AppCompatActivity() {
 
@@ -42,9 +43,7 @@ class AppInfoActivity : AppCompatActivity() {
         binding = ActivityAppInfoBinding.inflate(layoutInflater)
         setContentView(binding.root)
         fitSkyPage(binding.root, binding.skyHeader, binding.scroll, binding.leave)
-        // The page keeps its own composition: the emblem in the middle with the name under it. The emblem
-        // is the sky's, in the place the layout leaves for it above the name.
-        binding.skyHeader.showEmblemCentered(sizeDp = 100f, centerFromTopDp = 74f)
+        binding.skyHeader.showAppMark()
         bindPageHeader(binding.scroll, binding.skyHeader)
 
         val pInfo: PackageInfo = getPackageInfo()
@@ -61,7 +60,6 @@ class AppInfoActivity : AppCompatActivity() {
     }
 
     private fun getConfig(versionName: String, versionCode: Number) = config {
-        val defaultColor = getColor(R.color.app_info_icon)
         category {
             id = "general"
             items {
@@ -72,7 +70,6 @@ class AppInfoActivity : AppCompatActivity() {
                     description = "build $versionCode"
                     copyable = true
                     icon = Icon.STAR
-                    iconTintColor = defaultColor
                 }
                 info {
                     id = "version"
@@ -80,13 +77,13 @@ class AppInfoActivity : AppCompatActivity() {
                     value = "v${Info.PLUGINCORE_VERSION}"
                     copyable = true
                     icon = Icon.LAYERS
-                    iconTintColor = defaultColor
                 }
                 button {
                     id = "github"
                     title = "GitHub"
                     description = "mooner1022/StarLight"
                     icon = Icon.GITHUB
+                    iconTintColor = getColor(SlR.color.sl_info)
                     setOnClickListener { _ ->
                         openWebUrl("https://github.com/mooner1022/StarLight")
                     }
@@ -101,7 +98,6 @@ class AppInfoActivity : AppCompatActivity() {
                     title = "무너"
                     icon = Icon.DEVELOPER_BOARD
                     description = "siwol@mooner.dev"
-                    iconTintColor = defaultColor
                     setOnClickListener { _ ->
                         if (isDevMode) {
                             peek(getString(R.string.dev_mode_already_on))
@@ -134,7 +130,7 @@ class AppInfoActivity : AppCompatActivity() {
                     id = "opensource_license"
                     title = getString(R.string.app_info_licenses)
                     icon = Icon.DEVELOPER_MODE
-                    iconTintColor = defaultColor
+                    iconTintColor = getColor(SlR.color.sl_info)
                     setOnClickListener { _ ->
                         LibsBuilder()
                             .withShowLoadingProgress(true)

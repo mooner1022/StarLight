@@ -106,7 +106,7 @@ internal fun Context.showPluginSetupSheet(
         if (iconFile != null)
             iconLoader = { load(iconFile) { scale(Scale.FIT) } }
         else
-            icon = R.drawable.ic_round_construction_24
+            icon = dev.mooner.configdsl.R.drawable.ic_sl_construction
         content(recyclerView)
         positive(doneText, autoDismiss = false) { sheet ->
             if (job?.isActive == true)

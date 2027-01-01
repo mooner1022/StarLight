@@ -1,0 +1,2 @@
+# Git's hooks are shell scripts: a CRLF checkout breaks their first line.
+.githooks/* text eol=lf

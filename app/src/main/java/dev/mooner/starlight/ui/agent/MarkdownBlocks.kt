@@ -12,6 +12,10 @@ import android.widget.TableRow
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.children
+import androidx.core.view.marginTop
+import androidx.core.view.updateLayoutParams
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import io.noties.markwon.Markwon
 
@@ -28,8 +32,11 @@ internal object MarkdownBlocks {
 
     private val DELIMITER = Regex("^\\s*\\|?\\s*:?-+:?\\s*(\\|\\s*:?-+:?\\s*)*\\|?\\s*$")
     private val FENCE = Regex("^\\s*(```|~~~)")
+    /** A line that may still belong to the list above it after a blank line. */
+    private val LIST_PART = Regex("^(\\s|[-*+]\\s|\\d{1,9}[.)]\\s)")
 
-    fun split(markdown: String): List<Block> {
+    /** With [byParagraph], prose is split at its blank lines too, except in code and lists. */
+    fun split(markdown: String, byParagraph: Boolean = false): List<Block> {
         val lines = markdown.lines()
         val blocks = mutableListOf<Block>()
         val text = StringBuilder()
@@ -62,6 +69,8 @@ internal object MarkdownBlocks {
                 }
             }
             text.append(line).append('\n')
+            if (byParagraph && !inFence && line.isBlank() && next != null && !LIST_PART.containsMatchIn(next))
+                flushText()
             i++
         }
         flushText()
@@ -108,35 +117,44 @@ internal object MarkdownBlocks {
     }
 }
 
-/** Renders Markdown into a vertical container, reusing the views already there when the shape stays the same. */
-internal class MarkdownRenderer(private val context: Context, private val markwon: Markwon) {
+/**
+ * Renders Markdown into a vertical container, reusing the views already there as far as the shape stays the same.
+ * Prose is [textSizeSp] big: a reply in the chat is read at 15, a doc or a file's preview at 14.
+ */
+internal class MarkdownRenderer(
+    private val context: Context,
+    private val markwon: Markwon,
+    private val textSizeSp: Float = 15f,
+) {
 
     private val font = ResourcesCompat.getFont(context, R.font.wantedsans_regular)
     private val boldFont = ResourcesCompat.getFont(context, R.font.wantedsans_bold)
 
-    fun render(container: LinearLayout, markdown: String, onLongClick: (() -> Unit)? = null) {
-        val blocks = MarkdownBlocks.split(markdown)
-        val reusable = container.childCount == blocks.size &&
-            blocks.indices.all { (blocks[it] is MarkdownBlocks.Block.Text) == (container.getChildAt(it) is TextView) }
-        if (!reusable)
-            container.removeAllViews()
+    /** With [streaming], each paragraph has a view of its own, so that the ones already written aren't drawn again. */
+    fun render(container: LinearLayout, markdown: String, streaming: Boolean = false, onLongClick: (() -> Unit)? = null) {
+        val blocks = MarkdownBlocks.split(markdown, byParagraph = streaming)
+        val reusable = blocks.zip(container.children.asIterable())
+            .takeWhile { (block, view) -> (block is MarkdownBlocks.Block.Text) == (view is TextView) }
+            .size
+        container.removeViews(reusable, container.childCount - reusable)
         val longClick = onLongClick?.let { View.OnLongClickListener { _ -> it(); true } }
         container.setOnLongClickListener(longClick)
         blocks.forEachIndexed { index, block ->
             when (block) {
                 is MarkdownBlocks.Block.Text -> {
-                    val view = if (reusable) container.getChildAt(index) as TextView else textView().also(container::addView)
+                    val view = if (index < reusable) container.getChildAt(index) as TextView else textView().also(container::addView)
                     if (view.tag != block) {
                         markwon.setMarkdown(view, block.markdown)
                         view.tag = block
                     }
+                    view.setGapAbove(blocks.getOrNull(index - 1) is MarkdownBlocks.Block.Text)
                     view.setOnLongClickListener(longClick)
                 }
                 is MarkdownBlocks.Block.Table -> {
                     // A reply streams in many times a second; rebuild a table only when it changed.
-                    if (reusable && container.getChildAt(index).tag == block)
+                    if (index < reusable && container.getChildAt(index).tag == block)
                         return@forEachIndexed
-                    if (reusable)
+                    if (index < reusable)
                         container.removeViewAt(index)
                     container.addView(tableView(block).apply { tag = block }, index)
                 }
@@ -144,13 +162,21 @@ internal class MarkdownRenderer(private val context: Context, private val markwo
         }
     }
 
+    /** Keeps a paragraph as far from the one above it as the blank line in a single view does. */
+    private fun TextView.setGapAbove(afterText: Boolean) {
+        val gap = if (afterText) lineHeight + lineSpacingExtra.toInt() else 0
+        if (marginTop != gap)
+            updateLayoutParams<LinearLayout.LayoutParams> { topMargin = gap }
+    }
+
     private fun textView() = TextView(context).apply {
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         typeface = font
-        textSize = 15f
+        textSize = textSizeSp
+        includeFontPadding = false
         setLineSpacing(AgentUi.dp(context, 4).toFloat(), 1f)
-        setTextColor(ContextCompat.getColor(context, R.color.agent_text))
-        setLinkTextColor(ContextCompat.getColor(context, R.color.agent_accent))
+        setTextColor(ContextCompat.getColor(context, SlR.color.sl_text_1))
+        setLinkTextColor(ContextCompat.getColor(context, SlR.color.sl_text_gold))
         movementMethod = LinkMovementMethod.getInstance()
     }
 
@@ -169,17 +195,18 @@ internal class MarkdownRenderer(private val context: Context, private val markwo
         }
         fun row(cells: List<String>, header: Boolean) = TableRow(context).apply {
             if (header)
-                setBackgroundColor(ContextCompat.getColor(context, R.color.agent_surface_alt))
+                setBackgroundColor(ContextCompat.getColor(context, SlR.color.sl_fill_1))
             cells.forEachIndexed { column, cell ->
                 addView(TextView(context).apply {
                     if (column < cells.lastIndex)
                         setBackgroundResource(R.drawable.bg_agent_table_cell)
                     typeface = if (header) boldFont else font
                     textSize = 13.5f
+                    includeFontPadding = false
                     maxWidth = AgentUi.dp(context, MAX_CELL_WIDTH_DP)
                     gravity = table.aligns.getOrElse(column) { Gravity.START }
-                    setTextColor(ContextCompat.getColor(context, R.color.agent_text))
-                    setPadding(AgentUi.dp(context, 12), AgentUi.dp(context, 8), AgentUi.dp(context, 12), AgentUi.dp(context, 8))
+                    setTextColor(ContextCompat.getColor(context, SlR.color.sl_text_1))
+                    setPadding(AgentUi.dp(context, 12), AgentUi.dp(context, 9), AgentUi.dp(context, 12), AgentUi.dp(context, 9))
                     markwon.setMarkdown(this, cell.ifEmpty { " " })
                 })
             }

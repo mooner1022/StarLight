@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of the home tab's widgets that the shared SL text styles do not already cover. -->
+<resources>
+    <!-- The title in a widget's header. -->
+    <style name="Home.WidgetTitle" parent="SL.Text">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- The label beside the clock in the uptime widget. -->
+    <style name="Home.UptimeLabel" parent="SL.Text">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- The elapsed time, in gold Maple Mono. It shrinks to fit a narrow widget. -->
+    <style name="Home.UptimeValue" parent="SL.Text.Code">
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/sl_text_gold</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAlignment">viewEnd</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">19sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+
+    <!-- The same on a widget with room for it to be centered and larger. -->
+    <style name="Home.UptimeValue.Tall">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:gravity">center</item>
+        <item name="android:autoSizeMinTextSize">14sp</item>
+        <item name="android:autoSizeMaxTextSize">28sp</item>
+    </style>
+
+    <!-- The title of the bar over the grid while it is edited, and the line under it. -->
+    <style name="Home.EditBarTitle" parent="SL.Text">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/sl_text_gold</item>
+    </style>
+
+    <style name="Home.EditBarHint" parent="SL.Text">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/sl_text_gold</item>
+        <item name="android:alpha">0.8</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <!-- An icon button on the edit bar, in the bar's gold. -->
+    <style name="Home.EditBarIcon" parent="SL.IconBtn.Ghost">
+        <item name="android:layout_width">34dp</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:padding">7dp</item>
+        <item name="tint">@color/sl_text_gold</item>
+    </style>
+</resources>

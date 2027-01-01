@@ -22,12 +22,17 @@ class CheckpointStore(private val root: File) {
         @SerialName("file") FILE,
         /** A project as a whole: it didn't exist (it was created), or it was deleted. */
         @SerialName("project") PROJECT,
-        /** A project's events and switch. */
+        /** A project's events, switch and icon. */
         @SerialName("info") INFO,
     }
 
+    /** [look] is null in what was kept before projects had icons: a rewind leaves the icon as it is. */
     @Serializable
-    data class SavedInfo(val allowedEventIds: List<String>, val isEnabled: Boolean)
+    data class SavedInfo(val allowedEventIds: List<String>, val isEnabled: Boolean, val look: Look? = null)
+
+    /** A project's icon and its color, as `project.json` holds them. */
+    @Serializable
+    data class Look(val icon: String?, val color: String?)
 
     @Serializable
     data class Entry(
@@ -146,7 +151,7 @@ class CheckpointStore(private val root: File) {
                 }
             }
 
-        /** The events and switch of the project [name] before a tool changes them. */
+        /** The events, switch and icon of the project [name] before a tool changes them. */
         fun info(name: String, info: SavedInfo) =
             record(key(Kind.INFO, name, null)) { Entry(Kind.INFO, name, info = info) }
 

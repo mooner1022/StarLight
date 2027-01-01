@@ -41,6 +41,9 @@ internal class ReplierOrigin(
  * numbers (a whole number or `BigInt`) the project's open debug room shows the text there and returns `true`, from any
  * message, before any other room is looked up.
  *
+ * No reply ever becomes a comment: when the message is a comment in a KakaoTalk thread, `reply(message)` sends to the
+ * chat room.
+ *
  * @see guide:testing#how-debug-messages-differ
  */
 class Replier internal constructor(

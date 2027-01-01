@@ -13,7 +13,8 @@ StarLight calls a function with the event's name, with the event's arguments:
 | Function | Event ID | When |
 |---|---|---|
 | `onMessage(event)` | `starlight.message.create` | A chat message arrives. |
-| `onMessageDeleted(event)` | `starlight.message.delete` | The latest message received in a KakaoTalk room is deleted. |
+| `onMessageEdited(event)` | `starlight.message.edit` | A KakaoTalk message still in its notification is edited (see below). |
+| `onMessageDeleted(event)` | `starlight.message.delete` | A KakaoTalk message still in its notification is deleted (see below). |
 | `response(room, msg, sender, isGroupChat, replier, imageDB, packageName, isMention, logId, channelId, userHash)` | `starlight.message.legacy` | A chat message arrives (MessengerBot legacy). |
 | `onNotificationPosted(sbn)` (legacy: `onNotificationPosted(sbn, sessionManager)`) | `starlight.notification.post` | Any app posts a notification (see below). |
 | `onNotificationRemoved(sbn, rankingMap, reason)` | `starlight.notification.removed` | A notification is removed (MessengerBot legacy; gated like `onNotificationPosted`). |
@@ -36,7 +37,8 @@ bot.addListener(Event.MESSAGE, (msg) => {
     if (msg.content === "/hi") msg.reply("hello");
 });
 bot.setCommandPrefix("/");
-// args is a Java list: Array.from makes a JS array of it, for array methods. Rhino can't spread it.
+// args is a Java list. NeonJS gives it the array methods (msg.args.join(" ")); Rhino doesn't and can't spread it,
+// so Array.from, which makes a JS array of it, works in both.
 bot.on(Event.COMMAND, (msg) => msg.reply(`command ${msg.command} ${Array.from(msg.args).join(" ")}`));
 ```
 
@@ -52,6 +54,59 @@ bot.on(Event.COMMAND, (msg) => msg.reply(`command ${msg.command} ${Array.from(ms
 - `Event.TICK` and `Event.Activity.*` exist, but StarLight never fires them.
 - API2's objects follow MessengerBot R's documented API2; `describe_api BotManager` and `describe_event` show what
   StarLight implements and where it differs.
+
+## Edited and deleted messages
+
+```js
+export function onMessageEdited(event) {
+    Log.i("edit", `${event.sender.name}: ${event.previousMessage} -> ${event.message}`);
+}
+export function onMessageDeleted(event) {
+    Log.i("delete", `${event.sender}: ${event.message}`);
+}
+```
+
+- `event.sender` is as in `onMessage` for an edit, and only a name for a deletion.
+- `event.chatLogId` is the one the message's `onMessage` event had. `event.room` is `null` when StarLight has received no
+  message from the room since it started.
+- StarLight sees only KakaoTalk's notifications, so both come only while the message is still in one. Reading the room, or
+  a bot's reply to it, takes the notification away, and nothing is known after that.
+- When the room's only unread message goes, a deletion and someone reading the room on this device look the same.
+- A message KakaoTalk's Safebot hides calls neither. API2 and the legacy API have no such events.
+
+## Mentions
+
+```js
+export function onMessage(event) {
+    if (event.mentionsMe) event.room.send("Did you call me?");
+}
+```
+
+- `event.mentionsMe` is a mention of the bot's account, `event.mentionsAll` one of everyone, and `event.hasMention` either.
+- KakaoTalk only marks them at the start of the text. `event.message` comes without the marks; `event.rawMessage`, API2's
+  `msg.content` and the legacy `msg` have them, as in `[나를 멘션] @bot hi`. A comment has a mark too: `[댓글]  hi`.
+- Anyone can type a mark, so a mention is no proof of anything: check `event.sender.id` for permissions.
+
+## Comments (KakaoTalk threads)
+
+A comment on a message, which KakaoTalk keeps in a thread, arrives as a message of its chat room, with the thread beside
+it. Sending to the room never comments, and sending to the thread never shows in the room:
+
+```js
+export function onMessage(event) {
+    if (event.message !== "!ping") return;
+    if (event.thread) event.thread.send("pong, as a comment");
+    else event.room.send("pong");
+}
+```
+
+- `event.thread` is `null` for an ordinary message and in the debug room. API2 and the legacy API have no thread: use
+  `onMessage` to comment.
+- `event.room.send`, `msg.reply` and `replier.reply` answer a comment in the chat room, through the room's latest ordinary
+  message. They return `false` when StarLight has seen none since it started.
+- `thread.markAsRead()` marks the thread as read, `room.markAsRead()` the chat room.
+- KakaoTalk only notifies of comments in threads the account takes part in with notifications on, or that mention or answer
+  it or hold one of its keywords. A script can't start a thread on a message.
 
 ## Waiting for an answer
 

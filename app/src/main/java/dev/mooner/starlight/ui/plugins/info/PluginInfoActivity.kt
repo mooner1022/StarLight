@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.Formatter
 import androidx.lifecycle.LifecycleOwner
 import dev.mooner.configdsl.Icon
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.configdsl.config
 import dev.mooner.configdsl.options.OptionStatus
 import dev.mooner.configdsl.options.button
@@ -60,7 +61,6 @@ fun Context.startPluginInfoActivity(
                     description = info?.id
                     copyable = info != null
                     icon = Icon.LAYERS
-                    iconTintColor = color { "#6455A1" }
                 }
                 if (info != null)
                     info {
@@ -70,7 +70,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "버전" }
                         }
                         icon = Icon.BRANCH
-                        iconTintColor = color { "#C073A0" }
                         value = "v${info.version}"
                     }
                 info {
@@ -118,7 +117,7 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "플러그인이 처음 로드될 때 요청한 값을 다시 입력해요." }
                         }
                         icon = Icon.EDIT
-                        iconTintColor = color { "#8A7FD8" }
+                        iconTintColor = getColor(SlR.color.sl_info)
                         action {
                             val owner = context.findActivity() as? LifecycleOwner ?: return@action
                             context.showPluginSetupSheet(setupPlugin, owner)
@@ -142,7 +141,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "개발자(들)" }
                         }
                         icon = Icon.DEVELOPER_BOARD
-                        iconTintColor = color { "#D47E97" }
                         description = info.authors.joinToString().ifBlank { none }
                     }
                     info {
@@ -153,7 +151,6 @@ fun Context.startPluginInfoActivity(
                         }
                         description = info.description.ifBlank { none }
                         icon = Icon.LIST_BULLETED
-                        iconTintColor = color { "#F59193" }
                     }
                     info {
                         id = "mainClass"
@@ -162,7 +159,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "메인 클래스" }
                         }
                         icon = Icon.EXIT_TO_APP
-                        iconTintColor = color { "#F9AE91" }
                         description = info.mainClass
                         copyable = true
                     }
@@ -181,7 +177,6 @@ fun Context.startPluginInfoActivity(
                     title = entry.file.name
                     value = Formatter.formatShortFileSize(this@startPluginInfoActivity, entry.file.length())
                     icon = Icon.FOLDER
-                    iconTintColor = color { "#7A69C7" }
                 }
                 info {
                     id = "origin"
@@ -191,7 +186,6 @@ fun Context.startPluginInfoActivity(
                     }
                     val repository = origin?.repository
                     icon = if (repository != null) Icon.CLOUD_DOWNLOAD else Icon.FOLDER
-                    iconTintColor = color { "#E9B824" }
                     value = repository?.name ?: translate {
                         Locale.ENGLISH { "Local file" }
                         Locale.KOREAN  { "로컬 파일" }
@@ -216,7 +210,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "데이터 폴더" }
                         }
                         icon = Icon.ARCHIVE
-                        iconTintColor = color { "#4568DC" }
                         description = entry.file.resolveSibling(PluginInstaller.dataDirNameOf(info)).path
                         copyable = true
                     }
@@ -243,7 +236,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "앱: ${Info.PLUGINCORE_VERSION}" }
                         }
                         icon = Icon.BRANCH
-                        iconTintColor = color { "#3A1C71" }
                     }
                     textList {
                         id = "dependency"
@@ -252,7 +244,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "의존성(필수)" }
                         }
                         icon = Icon.CHECK
-                        iconTintColor = color { "#D76D77" }
                         lines = info.dependency.filterNot(PluginDependency::isOptional).describe()
                         emptyText = none
                     }
@@ -263,7 +254,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "의존성(optional)" }
                         }
                         icon = Icon.CHECK
-                        iconTintColor = color { "#FFAF7B" }
                         lines = info.softDependency.describe()
                         emptyText = none
                     }
@@ -274,7 +264,6 @@ fun Context.startPluginInfoActivity(
                             Locale.KOREAN  { "Native 라이브러리 사용" }
                         }
                         icon = Icon.LINK
-                        iconTintColor = color { "#d98366" }
                         value = if (info.usesNativeLibrary)
                             translate {
                                 Locale.ENGLISH { "Yes" }

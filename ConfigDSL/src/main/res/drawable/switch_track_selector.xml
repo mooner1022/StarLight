@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The slim pill switch's track, 44 by 22dp. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">
-        <shape android:dither="true" android:shape="rectangle" android:useLevel="false" android:visible="true">
-            <solid android:color="@color/main_bright" />
-            <corners android:radius="22dp" />
-            <size android:width="2dp" android:height="18dp" />
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_switch_on"/>
+            <corners android:radius="@dimen/sl_radius_pill"/>
+            <size android:width="@dimen/sl_switch_width" android:height="@dimen/sl_switch_height"/>
         </shape>
     </item>
-    <item android:state_checked="false">
-        <shape android:dither="true" android:shape="rectangle" android:useLevel="false" android:visible="true">
-            <solid android:color="@color/switch_track" />
-            <corners android:radius="22dp" />
-            <size android:width="2dp" android:height="18dp" />
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_switch_off"/>
+            <corners android:radius="@dimen/sl_radius_pill"/>
+            <size android:width="@dimen/sl_switch_width" android:height="@dimen/sl_switch_height"/>
         </shape>
     </item>
 </selector>

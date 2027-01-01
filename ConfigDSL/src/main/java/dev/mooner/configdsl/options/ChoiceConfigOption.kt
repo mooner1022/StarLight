@@ -58,7 +58,7 @@ class ChoiceConfigOption(
                     return
                 holder.selection = position
                 val key = choices[position].key
-                onSelected?.invoke(key)
+                onSelected?.let { listener -> guardedTap(spinner, ConfigDSL.CALL_LISTENER) { listener(key) } }
                 notifyUpdated(key)
             }
 

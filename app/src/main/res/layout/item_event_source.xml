@@ -1,26 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A source of events: a header with its name and count, and under it the group of its events on an L2 fill. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
+    android:layout_marginTop="12dp"
     android:orientation="vertical">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
+        android:background="@drawable/bg_sl_row"
         android:minHeight="44dp"
         android:paddingStart="4dp"
         android:paddingEnd="4dp">
 
         <ImageView
             android:id="@+id/icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="@dimen/sl_icon_20"
+            android:layout_height="@dimen/sl_icon_20"
             android:importantForAccessibility="no"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -29,14 +30,12 @@
 
         <TextView
             android:id="@+id/name"
+            style="@style/SL.SectionLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_round_extrabold"
             android:maxLines="1"
-            android:textColor="@color/text_gold"
-            android:textSize="13sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/count"
             app:layout_constraintHorizontal_bias="0"
@@ -48,12 +47,10 @@
 
         <TextView
             android:id="@+id/count"
+            style="@style/SL.Text.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:fontFamily="@font/wantedsans_regular"
-            android:textColor="@color/text_sub"
-            android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/chevron"
             app:layout_constraintHorizontal_bias="0"
@@ -63,42 +60,46 @@
 
         <ImageView
             android:id="@+id/chevron"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="@dimen/sl_row_chevron"
+            android:layout_height="@dimen/sl_row_chevron"
             android:layout_marginStart="4dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_round_keyboard_arrow_down_24"
+            android:src="@drawable/ic_sl_chevron_down"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/selectAll"
             app:layout_constraintStart_toEndOf="@+id/count"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/text_sub"/>
+            app:tint="@color/sl_text_3"/>
 
         <com.google.android.material.checkbox.MaterialCheckBox
             android:id="@+id/selectAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:buttonTint="@color/main_bright"
+            android:minWidth="@dimen/sl_touch_target"
+            android:minHeight="@dimen/sl_touch_target"
+            app:buttonCompat="@drawable/bg_settings_checkbox"
+            app:buttonTint="@null"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent"
+            app:useMaterialThemeColors="false"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <com.google.android.material.card.MaterialCardView
+    <!-- The events, between hairlines that start where the text does. The rows run to the card's own edge, so that
+         the fill of a picked one leaves no strip of the card above the first or under the last. -->
+    <FrameLayout
         android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        app:cardBackgroundColor="@color/background_selection_card"
-        app:cardCornerRadius="10dp"
-        app:cardElevation="@dimen/card_elevation"
-        app:strokeWidth="0dp">
+        android:background="@drawable/bg_sl_fill_md">
 
         <LinearLayout
             android:id="@+id/rows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:divider="@drawable/bg_settings_divider"
             android:orientation="vertical"
-            android:paddingVertical="4dp"/>
-    </com.google.android.material.card.MaterialCardView>
+            android:showDividers="middle"/>
+    </FrameLayout>
 </LinearLayout>

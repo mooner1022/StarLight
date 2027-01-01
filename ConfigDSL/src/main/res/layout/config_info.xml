@@ -5,55 +5,45 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:minHeight="64dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="12dp">
+    android:background="@drawable/bg_sl_row"
+    android:minHeight="@dimen/sl_row_min_height"
+    android:paddingStart="@dimen/sl_row_pad"
+    android:paddingTop="@dimen/sl_row_pad_v"
+    android:paddingEnd="@dimen/sl_row_pad"
+    android:paddingBottom="@dimen/sl_row_pad_v">
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="16dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_round_keyboard_arrow_right_24"
+        style="@style/SL.RowIcon"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/text"/>
+        app:layout_constraintTop_toTopOf="parent"/>
 
     <TextView
         android:id="@+id/title"
-        tools:text="TEXT"
+        style="@style/SL.RowTitle.Plain"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="12dp"
-        android:ellipsize="end"
-        android:fontFamily="@font/nanumsquare_round_bold"
-        android:maxLines="2"
-        android:textColor="@color/text"
-        android:textSize="16sp"
+        android:layout_marginStart="@dimen/sl_row_gap"
+        android:layout_marginEnd="@dimen/sl_row_gap"
         app:layout_constraintBottom_toTopOf="@+id/description"
         app:layout_constraintEnd_toStartOf="@+id/trailingStart"
         app:layout_constraintStart_toEndOf="@+id/icon"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"/>
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="TEXT"/>
 
     <TextView
         android:id="@+id/description"
-        tools:text="Description"
+        style="@style/SL.RowBody"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:fontFamily="@font/nanumsquare_round_regular"
-        android:textColor="@color/text_sub"
-        android:textSize="13sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@+id/title"
         app:layout_constraintStart_toStartOf="@+id/title"
-        app:layout_constraintTop_toBottomOf="@+id/title"/>
+        app:layout_constraintTop_toBottomOf="@+id/title"
+        tools:text="Description"/>
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/valueLimit"
@@ -62,21 +52,28 @@
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.4"/>
 
+    <!-- The value lines up at the row's end; a chevron after it is shown by the rows that open a choice. -->
     <TextView
         android:id="@+id/value"
-        tools:text="2026/10/30 12:34:56"
+        style="@style/SL.RowValue"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:fontFamily="@font/nanumsquare_round_regular"
-        android:textColor="@color/text_sub"
-        android:textSize="14sp"
+        android:layout_marginEnd="6dp"
         app:layout_constrainedWidth="true"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/chevron"
         app:layout_constraintHorizontal_bias="1"
         app:layout_constraintStart_toStartOf="@+id/valueLimit"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="0dp"
+        tools:text="2026/10/30 12:34:56"/>
+
+    <ImageView
+        android:id="@+id/chevron"
+        style="@style/SL.RowChevron"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -85,17 +82,18 @@
         android:layout_height="wrap_content"
         android:indeterminate="true"
         android:visibility="gone"
+        app:indicatorColor="@color/sl_gold_primary"
         app:indicatorSize="20dp"
-        app:trackThickness="2dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        app:trackThickness="2dp"/>
 
     <androidx.constraintlayout.widget.Barrier
         android:id="@+id/trailingStart"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="start"
-        app:constraint_referenced_ids="value,progress"/>
+        app:constraint_referenced_ids="value,progress,chevron"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

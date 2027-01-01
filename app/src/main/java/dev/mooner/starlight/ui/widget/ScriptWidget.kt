@@ -2,12 +2,14 @@ package dev.mooner.starlight.ui.widget
 
 import androidx.lifecycle.Lifecycle
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.translation.Locale
 import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.widget.widget
 import dev.mooner.starlight.plugincore.widget.x
 import dev.mooner.starlight.stats.ScriptWidgetEntries
+import dev.mooner.starlight.stats.ScriptWidgetEntries.Entry
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -35,15 +37,15 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
     }
 
     content {
-        val binding = panel(R.drawable.ic_round_code_24, R.string.widget_script)
+        val binding = panel(SlR.drawable.ic_sl_code, R.string.widget_script)
         val projectId = settings.string(SETTING_PROJECT).orEmpty()
 
         fun render() {
-            val entries = ScriptWidgetEntries.all()
+            val entries = (if (isPreview) sampleEntries() else ScriptWidgetEntries.all())
                 .filter { projectId.isEmpty() || it.projectId.toString() == projectId }
             val latest = entries.firstOrNull()
             if (latest == null) {
-                binding.setSummary("", R.color.text_sub)
+                binding.setSummary("", Tone.NEUTRAL)
                 if (!isCompact)
                     binding.setContent(listOf(createMessage(translate {
                         Locale.ENGLISH { "Show values with HomeWidget.set(key, label, value)" }
@@ -52,17 +54,18 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
                 return
             }
             if (isCompact) {
-                binding.setSummary("${latest.label} ${latest.value}", R.color.text_gold_deep)
+                binding.setSummary("${latest.label} ${latest.value}", Tone.GOLD, pill = false)
                 return
             }
             val showProject = entries.distinctBy(ScriptWidgetEntries.Entry::projectId).size > 1
-            binding.setSummary(if (showProject) "" else latest.projectName, R.color.text_sub)
+            binding.setSummary(if (showProject) "" else latest.projectName, Tone.NEUTRAL)
             binding.setContent(entries.take(rowCapacity()).map { entry ->
                 createRow(
                     title = if (showProject) "${entry.projectName} · ${entry.label}" else entry.label,
                     value = entry.value,
-                    valueColorRes = R.color.main_dark,
+                    tone = Tone.GOLD,
                     fill = false,
+                    mono = entry.value.all { it.code < 0x80 },
                 )
             })
         }
@@ -76,6 +79,25 @@ val ScriptWidget = widget(WIDGET_SCRIPT) {
             }
         }
     }
+}
+
+/** What the widget shows where it is picked. */
+private fun sampleEntries(): List<Entry> {
+    val project = SampleProjects.attendance
+    return listOf(
+        translate {
+            Locale.ENGLISH { "Checked in today" }
+            Locale.KOREAN  { "오늘 출석" }
+        } to "18",
+        translate {
+            Locale.ENGLISH { "Longest streak" }
+            Locale.KOREAN  { "최장 연속 출석" }
+        } to "42",
+        translate {
+            Locale.ENGLISH { "Rooms" }
+            Locale.KOREAN  { "참여 중인 방" }
+        } to "5",
+    ).map { (label, value) -> Entry(project.id, project.name, key = label, label, value, updatedMillis = 0) }
 }
 
 private const val SETTING_PROJECT = "project"

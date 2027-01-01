@@ -119,7 +119,7 @@ private fun Activity.createLogPeek(log: LogData): PeekAlert {
 private const val LOG_PEEK_MILLIS = 5000L
 
 private fun Context.buildNotification(id: Int, block: NotificationApi.NotificationBuilder.() -> Unit): NotificationCompat.Builder {
-    createNotificationChannel("LogNotifier", "로그 알림 채널")
+    createNotificationChannel("LogNotifier", getString(R.string.logs_channel))
     val builder = NotificationApi.NotificationBuilder(id).apply(block)
     return NotificationCompat.Builder(this, "LogNotifier").apply {
         setContentTitle(builder.mTitle)

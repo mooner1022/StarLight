@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.databinding.ItemAgentModelBinding
@@ -34,12 +35,15 @@ internal object ModelSheet {
                 if (selected != null && list.none { it.id == selected }) list + dev.mooner.starlight.agent.provider.ModelInfo(selected) else list
             }
             binding.models.removeAllViews()
+            // Empty, the group would only be a sliver of its fill.
+            binding.models.isVisible = models.isNotEmpty()
             for (model in models) {
                 val row = ItemAgentModelBinding.inflate(LayoutInflater.from(host), binding.models, true)
                 row.name.text = model.name
                 row.id.text = model.id
                 row.id.isVisible = model.name != model.id
                 row.check.isVisible = model.id == selected
+                row.root.isSelected = model.id == selected
                 row.root.setOnClickListener {
                     hub.settings.setModel(kind, model.id)
                     renderModels()
@@ -88,6 +92,7 @@ internal object ModelSheet {
                 if (hub.settings.cachedModels(provider).isEmpty())
                     refresh()
             })
+        FilePreview.shrinkIcons(host, binding.refresh)
         binding.refresh.setOnClickListener { refresh() }
         binding.applyModel.setOnClickListener {
             val id = binding.customModel.text.toString().trim()
@@ -103,7 +108,7 @@ internal object ModelSheet {
 
         host.showSheet {
             title = host.getString(R.string.agent_model)
-            icon = R.drawable.ic_agent_sparkle
+            icon = SlR.drawable.ic_sl_sparkle
             lifecycleOwner = host
             content(binding.root)
             positive(R.string.agent_done)
@@ -120,21 +125,26 @@ internal object ModelSheet {
         else     -> R.string.agent_effort_default
     })
 
+    /** A choice of a row of chips: the L2 fill, and once it is picked, soft gold with a gold hairline and gold text. */
     fun chip(context: Context, text: String, checked: Boolean, onChecked: () -> Unit): Chip =
         Chip(context).apply {
+            fun color(res: Int) = ContextCompat.getColor(context, res)
+            fun states(picked: Int, other: Int) = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(picked, other),
+            )
             this.text = text
             isCheckable = true
             isChecked = checked
             isCheckedIconVisible = false
-            chipBackgroundColor = ColorStateList(
-                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                intArrayOf(ContextCompat.getColor(context, R.color.agent_gold), ContextCompat.getColor(context, R.color.agent_surface_alt)),
-            )
-            setTextColor(ColorStateList(
-                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                intArrayOf(ContextCompat.getColor(context, R.color.agent_on_gold), ContextCompat.getColor(context, R.color.agent_text)),
-            ))
-            chipStrokeWidth = 0f
+            chipBackgroundColor = states(color(SlR.color.sl_gold_soft), color(SlR.color.sl_fill_1))
+            chipStrokeColor = states(color(SlR.color.sl_border_gold), android.graphics.Color.TRANSPARENT)
+            chipStrokeWidth = AgentUi.dp(context, 1).toFloat()
+            setTextColor(states(color(SlR.color.sl_text_gold), color(SlR.color.sl_text_1)))
+            setTextAppearance(R.style.AgentXChipText)
+            chipMinHeight = AgentUi.dp(context, 30).toFloat()
+            chipCornerRadius = context.resources.getDimension(SlR.dimen.sl_radius_ai_chip)
+            rippleColor = ColorStateList.valueOf(color(SlR.color.sl_ripple_gold))
             setOnCheckedChangeListener { _, isChecked -> if (isChecked) onChecked() }
         }
 }

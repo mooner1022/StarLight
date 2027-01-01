@@ -344,41 +344,62 @@ class JSRhino: Language() {
                 items {
                     toggle {
                         id = CONF_OPTIMIZE_CODE
-                        title = "코드 최적화"
-                        description = "코드를 컴파일 과정에서 최적화합니다. 컴파일 속도가 느려지지만 실행 속도가 빨라집니다."
+                        title = translate {
+                            Locale.ENGLISH { "Optimize code" }
+                            Locale.KOREAN  { "코드 최적화" }
+                        }
+                        description = translate {
+                            Locale.ENGLISH { "Optimizes the code when it is compiled. Compiling takes longer, but scripts run faster." }
+                            Locale.KOREAN  { "코드를 컴파일 과정에서 최적화합니다. 컴파일 속도가 느려지지만 실행 속도가 빨라집니다." }
+                        }
                         defaultValue = false
                         icon = Icon.CHECK
                     }
                     seekbar {
                         id = CONF_OPTIMIZATION_LEVEL
-                        title = "최적화 레벨"
+                        title = translate {
+                            Locale.ENGLISH { "Optimization level" }
+                            Locale.KOREAN  { "최적화 레벨" }
+                        }
                         dependency = CONF_OPTIMIZE_CODE
                         min = 1
                         max = 9
                         icon = Icon.COMPRESS
-                        iconTintColor = color { "#57837B" }
                         defaultValue = DEF_OPTIMIZATION_LEVEL
                     }
                     toggle {
                         id = "load_ext_modules"
-                        title = "외부 모듈 로드"
-                        description = "컴파일 시 프로젝트 폴더 내의 모듈을 로드합니다."
+                        title = translate {
+                            Locale.ENGLISH { "Load external modules" }
+                            Locale.KOREAN  { "외부 모듈 로드" }
+                        }
+                        description = translate {
+                            Locale.ENGLISH { "Loads the modules in the project folder when it is compiled." }
+                            Locale.KOREAN  { "컴파일 시 프로젝트 폴더 내의 모듈을 로드합니다." }
+                        }
                         defaultValue = true
                         icon = Icon.FOLDER
-                        iconTintColor = color { "#C7B198" }
                     }
                     toggle {
                         id = CONF_EXT_MODULE_SANDBOX
                         dependency = "load_ext_modules"
-                        title = "샌드박스 환경에서 로드"
-                        description = "/modules 폴더 내의 모듈을 샌드박스 환경에서 실행합니다."
+                        title = translate {
+                            Locale.ENGLISH { "Load in a sandbox" }
+                            Locale.KOREAN  { "샌드박스 환경에서 로드" }
+                        }
+                        description = translate {
+                            Locale.ENGLISH { "Runs the modules in /modules in a sandbox." }
+                            Locale.KOREAN  { "/modules 폴더 내의 모듈을 샌드박스 환경에서 실행합니다." }
+                        }
                         defaultValue = DEF_EXT_MODULE_SANDBOX
                         icon = Icon.LOCK
-                        iconTintColor = color { "#F8B400" }
                     }
                     spinner {
                         id = CONF_LANG_VERSION
-                        title = "JS 버전"
+                        title = translate {
+                            Locale.ENGLISH { "JS version" }
+                            Locale.KOREAN  { "JS 버전" }
+                        }
                         items = listOf(
                             "JavaScript 1.0",
                             "JavaScript 1.1",
@@ -393,7 +414,6 @@ class JSRhino: Language() {
                             "DEFAULT",
                         )
                         icon = Icon.LAYERS
-                        iconTintColor = color { "#C6B4CE" }
                         defaultIndex = 9
                     }
                 }

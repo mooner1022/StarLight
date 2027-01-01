@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A log of the project in the editor's drawer: an L2 entry with its level's stripe, the level and tag in the level's color, and the time. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginHorizontal="6dp"
+    android:layout_marginVertical="3dp"
+    android:background="@drawable/bg_sl_fill_press"
     android:orientation="horizontal"
-    android:paddingHorizontal="20dp"
-    android:paddingVertical="8dp">
+    android:paddingVertical="9dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="12dp">
 
     <View
         android:id="@+id/viewLevel"
         android:layout_width="3dp"
         android:layout_height="match_parent"
-        android:layout_marginEnd="12dp"
+        android:layout_marginEnd="10dp"
         android:background="@drawable/bg_step_segment"/>
 
     <LinearLayout
@@ -22,25 +26,49 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/textLogMeta"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_neo_bold"
-            android:maxLines="1"
-            android:textColor="@color/text_sub"
-            android:textSize="12sp"
-            tools:text="INFO · 05:28:13"/>
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/textLogLevel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/wantedsans_bold"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/sl_log_info"
+                android:textSize="12sp"
+                tools:text="INFO · NeonJS"/>
+
+            <TextView
+                android:id="@+id/textLogMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/maple_mono_nl_regular"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/sl_text_3"
+                android:textSize="11sp"
+                tools:text="05:28:13"/>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/textLogMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:fontFamily="@font/jbmono_nl_regular"
-            android:textColor="@color/text"
-            android:textSize="13sp"
+            android:layout_marginTop="3dp"
+            android:fontFamily="@font/maple_mono_nl_regular"
+            android:includeFontPadding="false"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/sl_text_2"
+            android:textSize="12.5sp"
             tools:text="Compiling project DiscordTest..."/>
     </LinearLayout>
 </LinearLayout>

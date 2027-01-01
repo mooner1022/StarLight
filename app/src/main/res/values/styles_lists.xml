@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The entity lists (projects, plugins): the search field above them, a row's detail line, a category's heading and an
+  action of the tray that opens under a row. The rest comes from the SL styles.
+-->
+<resources>
+    <style name="SL.Lists"/>
+
+    <!-- The line under an entity row's title: one line, cut short rather than wrapped. -->
+    <style name="SL.Lists.RowSub" parent="SL.Text.Sub">
+        <item name="android:lineSpacingExtra">0dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- The chevron at the end of an entity row; it turns over while the row is open. -->
+    <style name="SL.Lists.RowChevron" parent="SL.RowChevron">
+        <item name="android:src">@drawable/ic_sl_chevron_down</item>
+    </style>
+
+    <!-- A category's name over its card. -->
+    <style name="SL.Lists.CategoryName" parent="SL.Text">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <!-- How many are in the category, after its name. -->
+    <style name="SL.Lists.CategoryCount" parent="SL.Text">
+        <item name="android:fontFamily">@font/maple_mono_nl_regular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/sl_text_3</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- One action of a row's tray: an icon over its name, equal in width to the others. -->
+    <style name="SL.Lists.TrayAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">0dp</item>
+        <item name="android:layout_marginEnd">0dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:paddingStart">1dp</item>
+        <item name="android:paddingEnd">1dp</item>
+        <item name="android:background">@drawable/bg_lists_tray_action</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="SL.Lists.TrayIcon">
+        <item name="android:layout_width">@dimen/sl_tray_icon</item>
+        <item name="android:layout_height">@dimen/sl_tray_icon</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/sl_text_2</item>
+    </style>
+
+    <style name="SL.Lists.TrayLabel" parent="SL.Text">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- The search field over a list: 40dp, on the canvas, with a gold ring while its input has the focus. -->
+    <style name="SL.Lists.SearchField">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/sl_input_height</item>
+        <item name="android:background">@drawable/bg_project_search</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:addStatesFromChildren">true</item>
+    </style>
+
+    <style name="SL.Lists.SearchInput" parent="SL.Text">
+        <item name="android:background">@null</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColorHint">@color/sl_text_3</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Nothing in the list: a line icon over a plain sentence. -->
+    <style name="SL.Lists.Empty" parent="SL.Text">
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:paddingTop">48dp</item>
+        <item name="android:paddingStart">@dimen/sl_gutter</item>
+        <item name="android:paddingEnd">@dimen/sl_gutter</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/sl_text_2</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+        <item name="drawableTint">@color/sl_text_3</item>
+    </style>
+</resources>

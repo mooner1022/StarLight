@@ -32,6 +32,7 @@ object ToolLabels {
         "delete_file" to Label(R.string.agent_tool_delete_file, R.drawable.ic_agent_delete),
         "compile_project" to Label(R.string.agent_tool_compile, R.drawable.ic_round_refresh_24),
         "set_project_events" to Label(R.string.agent_tool_set_events, R.drawable.ic_round_notifications_24),
+        "set_project_icon" to Label(R.string.agent_tool_set_icon, R.drawable.ic_round_palette_24),
         "create_project" to Label(R.string.agent_tool_create_project, R.drawable.ic_round_add_24),
         "set_project_enabled" to Label(R.string.agent_tool_set_enabled, R.drawable.ic_round_power_settings_new_24),
         "delete_project" to Label(R.string.agent_tool_delete_project, R.drawable.ic_agent_delete),

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The box of a checkbox in a sheet: gold once it is checked, quiet before. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha="0.38" android:color="@color/sl_text_3"/>
+    <item android:state_checked="true" android:color="@color/sl_gold_primary"/>
+    <item android:color="@color/sl_text_3"/>
+</selector>

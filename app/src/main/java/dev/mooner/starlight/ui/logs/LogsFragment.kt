@@ -12,9 +12,14 @@ import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.OnClickListener
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -26,37 +31,50 @@ import com.google.android.material.chip.Chip
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.DialogLogFilterBinding
 import dev.mooner.starlight.databinding.FragmentLogsBinding
+import dev.mooner.starlight.diagnostics.Diagnosis
+import dev.mooner.starlight.diagnostics.Diagnostics
 import dev.mooner.starlight.logging.LogCollector
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.config.GlobalConfig
-import dev.mooner.starlight.plugincore.event.EventHandler
-import dev.mooner.starlight.plugincore.event.Events
-import dev.mooner.starlight.plugincore.event.on
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
+import dev.mooner.starlight.plugincore.project.Project
+import dev.mooner.starlight.script.errors.ProjectErrors
 import dev.mooner.starlight.ui.common.Sheet
-import dev.mooner.starlight.ui.common.SheetGridItem
+import dev.mooner.starlight.ui.common.setNoteLook
+import dev.mooner.starlight.ui.common.setSegmentPicked
 import dev.mooner.starlight.ui.common.showSheet
+import dev.mooner.starlight.ui.presets.CountBadge
 import dev.mooner.starlight.utils.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
+import dev.mooner.configdsl.R as SlR
 
-class LogsFragment : Fragment(), OnClickListener {
+/** What the user should know, and all that was logged. */
+class LogsFragment : Fragment() {
+
+    private enum class Page { NOTICES, LOGS }
 
     private var _binding: FragmentLogsBinding? = null
     private val binding get() = _binding!!
 
     private var itemAdapter: LogsRecyclerViewAdapter? = null
-    private var lastHash: Int? = null
 
     private var autoScroll  : Boolean = true
     private var types       : List<LogType> = emptyList()
     private var tags        : List<String> = emptyList()
     private var msgRegex    : Pattern? = null
 
+    /** The project whose logs alone are shown. It isn't part of the filter that is kept. */
+    private var project     : Project? = null
+
+    /** The page that is open, or null until the tab is first shown. */
+    private var page        : Page? = null
+
     private val logFilter: LogFilter
-        get() = LogFilter(types, tags, msgRegex)
+        get() = LogFilter(types, tags, msgRegex, project?.info?.id)
 
     /** Keeps the empty state right as logs come, go and are filtered. */
     private val listObserver = object : RecyclerView.AdapterDataObserver() {
@@ -67,25 +85,13 @@ class LogsFragment : Fragment(), OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        page = savedInstanceState?.getString(STATE_PAGE)?.let(Page::valueOf)
+        parentFragmentManager.setFragmentResultListener(REQUEST_NOTICES, this) { _, _ -> showPage(Page.NOTICES) }
+    }
 
-        lifecycleScope.launch {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val logs = LogCollector.logs.toList()
-                logs.takeIf { l -> l.isNotEmpty() && l[0].hashCode() != lastHash }
-                    ?.let { l ->
-                        if (itemAdapter == null)
-                            createAdapter(binding.recyclerViewLogs, l)
-                        else
-                            itemAdapter!!.set(l)
-                    }
-
-                if (autoScroll && logs.isNotEmpty()) {
-                    binding.recyclerViewLogs.post {
-                        binding.recyclerViewLogs.smoothScrollToPosition(logs.size - 1)
-                    }
-                }
-            }
-        }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        page?.let { outState.putString(STATE_PAGE, it.name) }
     }
 
     override fun onCreateView(
@@ -101,50 +107,75 @@ class LogsFragment : Fragment(), OnClickListener {
         msgRegex   = cat.getString("message_regex")?.let { runCatching { LogFilter.messagePattern(it) }.getOrNull() }
 
         val logs = LogCollector.logs
+        // Cards are clipped to the card's corners, as they would be inside a CardView.
+        binding.logsCard.clipToOutline = true
         binding.clearFilter.setOnClickListener { clearFilter() }
 
-        binding.logSettings.setOnClickListener(this)
-        binding.logFilter.setOnClickListener(this)
-        binding.logAutoscroll.apply {
-            setOnCheckedChangeListener { _, isChecked ->
-                autoScroll = isChecked
-                GlobalConfig.edit {
-                    category("logs").apply {
-                        set("auto_scroll", isChecked)
-                    }
-                }
-            }
-            isChecked = autoScroll
-        }
+        binding.pageNotices.setOnClickListener { showPage(Page.NOTICES) }
+        binding.pageLogs.setOnClickListener { showPage(Page.LOGS) }
+        binding.viewMode.setOnClickListener { switchViewType() }
+        binding.filter.setOnClickListener { showLogFilterConfigDialog(requireActivity()) }
+        binding.projectFilter.setOnClickListener { showLogsOf(null) }
+        binding.autoScroll.setOnClickListener { switchAutoScroll() }
+        binding.autoScroll.isSelected = autoScroll
 
         createAdapter(binding.recyclerViewLogs, logs)
-        itemAdapter?.setFilter(logFilter)
-        updateFilterChip()
+        applyFilter()
         updateEmptyState()
-
-        EventHandler.on(lifecycleScope, ::onLogCreated)
-        setLastHash()
 
         return binding.root
     }
 
-    override fun onClick(v: View) {
-        when(v.id) {
-            R.id.log_settings ->
-                showModeSelectDialog(requireActivity())
-            R.id.log_filter ->
-                showLogFilterConfigDialog(requireActivity())
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                LogCollector.revision.collect {
+                    showNewLogs()
+                    // The logs of the meantime are shown together.
+                    delay(UPDATE_INTERVAL_MILLIS)
+                }
+            }
+        }
+
+        val badge = CountBadge(requireContext())
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                Diagnostics.state.collect { state ->
+                    badge.count = state.count(Diagnosis::isProblem)
+                    binding.pageNotices.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        null, null, badge.takeIf { it.count > 0 }, null)
+                }
+            }
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        setLastHash()
+    override fun onStart() {
+        super.onStart()
+        showPage(page ?: if (Diagnostics.state.value.any(Diagnosis::isProblem)) Page.NOTICES else Page.LOGS)
+    }
+
+    private fun showPage(page: Page) {
+        this.page = page
+        val isLogs = page == Page.LOGS
+        binding.pageNotices.setSegmentPicked(!isLogs)
+        binding.pageLogs.setSegmentPicked(isLogs)
+        binding.notices.isVisible = !isLogs
+        binding.tools.isVisible = isLogs
+        binding.logsCard.isVisible = isLogs
+        updateProjectFilter()
+    }
+
+    /** Opens the logs with only those of [project], or with all of them for null. */
+    fun showLogsOf(project: Project?) {
+        this.project = project
+        applyFilter()
+        showPage(Page.LOGS)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        setLastHash()
         itemAdapter = null
     }
 
@@ -154,23 +185,84 @@ class LogsFragment : Fragment(), OnClickListener {
             .getString("view_type")
             ?.let(LogItem.ViewType::valueOf)
             ?: LogItem.ViewType.TEXT
-        itemAdapter = LogsRecyclerViewAdapter().withData(data, type).also {
+        itemAdapter = LogsRecyclerViewAdapter(ProjectErrors::of).withData(data, type).also {
             it.setFilter(logFilter)
             it.registerAdapterDataObserver(listObserver)
         }
         recyclerView.init(itemAdapter!!)
+        applyViewType(type)
     }
 
-    /** Shows on the filter chip that a filter is set, and how many of its conditions: a list cut short says why. */
-    private fun updateFilterChip() {
+    /** Shows logs the way [type] says, and keeps what the list sits on, and the button for the other way, in step with it. */
+    private fun applyViewType(type: LogItem.ViewType) {
         val binding = _binding ?: return
+        val isText = type == LogItem.ViewType.TEXT
+        binding.viewMode.apply {
+            setImageResource(if (isText) SlR.drawable.ic_sl_view_day else SlR.drawable.ic_sl_text)
+            describe(getString(if (isText) R.string.logs_show_cards else R.string.logs_show_text))
+        }
+        // Both modes render directly on the single L1 logsCard without a nested inner card.
+        binding.recyclerViewLogs.apply {
+            setBackgroundResource(0)
+            clipToPadding = false
+            val padH = dp(if (isText) 4 else 12)
+            updatePadding(
+                left = padH,
+                top = dp(if (isText) 10 else 12),
+                right = padH,
+                bottom = dp(if (isText) 10 else 6),
+            )
+        }
+    }
+
+    private fun switchViewType() {
+        val adapter = itemAdapter ?: return
+        val type = when (adapter.viewType) {
+            LogItem.ViewType.NORMAL -> LogItem.ViewType.TEXT
+            LogItem.ViewType.TEXT   -> LogItem.ViewType.NORMAL
+        }
+        GlobalConfig.edit {
+            category("logs")
+                .setString("view_type", type.name)
+        }
+        adapter.apply {
+            setViewType(type)
+            notifyItemRangeChanged(0, itemCount)
+        }
+        applyViewType(type)
+    }
+
+    private fun switchAutoScroll() {
+        autoScroll = !autoScroll
+        binding.autoScroll.isSelected = autoScroll
+        if (autoScroll)
+            scrollToLatest()
+        GlobalConfig.edit {
+            category("logs")["auto_scroll"] = autoScroll
+        }
+    }
+
+    /** Shows the logs that the filter lets through, and by the toolbar that it is set: a list cut short says why. */
+    private fun applyFilter() {
         val filter = logFilter
-        binding.logFilter.text = if (filter.isActive)
-            getString(R.string.logs_filter_active, filter.conditions)
-        else
-            getString(R.string.logs_filter)
-        binding.logFilter.chipStrokeWidth = if (filter.isActive) dp(1.5f) else 0f
-        binding.logFilter.setChipStrokeColorResource(R.color.text_gold)
+        itemAdapter?.setFilter(filter)
+        val binding = _binding ?: return
+        val isSet = filter.conditions > 0
+        binding.filter.isSelected = isSet
+        binding.filter.describe(
+            if (isSet) getString(R.string.logs_filter_active, filter.conditions) else getString(R.string.logs_filter))
+        updateProjectFilter()
+    }
+
+    private fun updateProjectFilter() {
+        binding.projectFilter.text = project?.info?.name
+        binding.projectFilter.isVisible = page == Page.LOGS && project != null
+    }
+
+    /** Says what the button is for, which its icon alone may not. */
+    private fun ImageButton.describe(text: String) {
+        contentDescription = text
+        tooltipText = text
     }
 
     /**
@@ -194,8 +286,8 @@ class LogsFragment : Fragment(), OnClickListener {
         types = emptyList()
         tags = emptyList()
         msgRegex = null
-        itemAdapter?.setFilter(logFilter)
-        updateFilterChip()
+        project = null
+        applyFilter()
         GlobalConfig.edit {
             category("logs").apply {
                 remove("types")
@@ -215,11 +307,6 @@ class LogsFragment : Fragment(), OnClickListener {
             reverseLayout = true
             stackFromEnd = true
         }
-
-    private fun setLastHash() {
-        if (itemAdapter != null && itemAdapter!!.itemCount != 0)
-            lastHash = itemAdapter?.getItems()?.get(0)?.hashCode()
-    }
 
     private fun saveLogFilterConfig() {
         GlobalConfig.edit {
@@ -242,11 +329,11 @@ class LogsFragment : Fragment(), OnClickListener {
         sheet = context.showSheet {
             lifecycleOwner = lifecycle
             title = getString(R.string.log_filter_settings)
-            icon = dev.mooner.configdsl.R.drawable.round_filter_alt_24
+            icon = SlR.drawable.ic_sl_filter
             content(binding.root)
 
             binding.cardViewClearFilter.setOnClickListener {
-                // The filter only: auto scroll has its own chip, which this used to switch behind its back.
+                // The filter only: auto scroll has its own button, which this used to switch behind its back.
                 clearFilter()
                 sheet.dismiss()
             }
@@ -258,19 +345,21 @@ class LogsFragment : Fragment(), OnClickListener {
             }
             val logTypes = LogType.entries.sortedBy { it.priority }
             for ((idx, type) in logTypes.withIndex())
-                Chip(context)
-                    .apply {
-                        id = idx
-                        text = type.name
-                        isCheckable = true
-                        isChecked = type in types
-                        chipStartPadding = dp(8f)
-                        chipEndPadding = dp(8f)
-                        setChipBackgroundColorResource(R.color.chip_selector)
-                    }
+                levelChip(context, idx, type)
                     .let(binding.chipGroupTags::addView)
             binding.editTextTags.setText(tags.joinToString(","))
             binding.editTextMessage.setText(msgRegex?.pattern() ?: "")
+
+            binding.errorTags.setNoteLook(isError = true)
+            binding.errorMessage.setNoteLook(isError = true)
+            binding.editTextTags.doAfterTextChanged {
+                if (binding.errorTags.isVisible)
+                    binding.editTextTags.refuse(binding.errorTags, null)
+            }
+            binding.editTextMessage.doAfterTextChanged {
+                if (binding.errorMessage.isVisible)
+                    binding.editTextMessage.refuse(binding.errorMessage, null)
+            }
 
             negative(R.string.cancel)
             positive(R.string.ok, autoDismiss = false) {
@@ -281,7 +370,7 @@ class LogsFragment : Fragment(), OnClickListener {
                     ?.also { v ->
                         if (("" in v) || v.any(String::isBlank)) {
                             binding.editTextTags.apply {
-                                error = getString(R.string.logs_filter_invalid_tag)
+                                refuse(binding.errorTags, getString(R.string.logs_filter_invalid_tag))
                                 requestFocus()
                             }
                             return@positive
@@ -295,79 +384,70 @@ class LogsFragment : Fragment(), OnClickListener {
                             LogFilter.messagePattern(v)
                         } catch (_: PatternSyntaxException) {
                             binding.editTextMessage.apply {
-                                error = getString(R.string.logs_filter_invalid_regex)
+                                refuse(binding.errorMessage, getString(R.string.logs_filter_invalid_regex))
                                 requestFocus()
                             }
                             return@positive
                         }
                     }
 
-                itemAdapter?.setFilter(logFilter)
-                updateFilterChip()
+                applyFilter()
                 saveLogFilterConfig()
                 it.dismiss()
             }
         }
     }
 
-    context(lifecycle: LifecycleOwner)
-    @SuppressLint("CheckResult")
-    private fun showModeSelectDialog(context: Context) {
-        var type: LogItem.ViewType = itemAdapter?.viewType ?: LogItem.ViewType.NORMAL
-        context.showSheet {
-            lifecycleOwner = lifecycle
-            title = getString(R.string.logs_view_mode_title)
-            icon = R.drawable.ic_round_view_day_24
-
-            val items = listOf(
-                SheetGridItem(
-                    icon = R.drawable.ic_round_projects_24,
-                    title = getString(R.string.log_type_card),
-                ),
-                SheetGridItem(
-                    icon = dev.mooner.configdsl.R.drawable.ic_round_format_list_bulleted_24,
-                    title = getString(R.string.log_type_text),
-                ),
-            )
-            grid(items, selected = if (type == LogItem.ViewType.NORMAL) 0 else 1, columns = 2) { _, idx ->
-                type = when(idx) {
-                    0 -> LogItem.ViewType.NORMAL
-                    1 -> LogItem.ViewType.TEXT
-                    else -> LogItem.ViewType.TEXT
-                }
-            }
-
-            onDismiss {
-                GlobalConfig.edit {
-                    category("logs")
-                        .setString("view_type", type.name)
-                }
-                itemAdapter?.apply {
-                    setViewType(type)
-                    notifyItemRangeChanged(0, itemCount)
-                }
-            }
-        }
+    private fun showNewLogs() {
+        val adapter = itemAdapter ?: return
+        adapter.update(LogCollector.logs, capacity = LogCollector.bufferSize)
+        if (autoScroll)
+            scrollToLatest()
     }
 
-    private fun onLogCreated(event: Events.Log.Create) {
-        val log = event.log
-        val showInternalLog = GlobalConfig
-            .category("dev_mode_config")
-            .getBoolean("show_internal_log", false)
+    private fun scrollToLatest() {
+        val adapter = itemAdapter ?: return
+        binding.recyclerViewLogs.scrollToPosition(adapter.itemCount - 1)
+    }
 
-        if (log.type == LogType.VERBOSE && !showInternalLog) return
-
-        //mAdapter?.pushLog(log, LOGS_MAX_SIZE)
-        // Avoid infinite-loop
-        //println(itemAdapter)
-        if (itemAdapter == null)
-            return
-
-        binding.recyclerViewLogs.post {
-            itemAdapter?.push(log, limit = 100, capacity = LogCollector.bufferSize)
-            if (autoScroll && itemAdapter != null)
-                binding.recyclerViewLogs.scrollToPosition(itemAdapter!!.itemCount - 1)
+    /** A chip for filtering by a level: a pill with a dot in the level's color, gold once it is picked. */
+    private fun levelChip(context: Context, index: Int, type: LogType): Chip =
+        Chip(context).apply {
+            id = index
+            text = type.name
+            isCheckable = true
+            isChecked = type in types
+            setTextAppearanceResource(R.style.TextAppearance_StarLight_SheetChip)
+            setTextColor(ContextCompat.getColorStateList(context, SlR.color.sl_segment_text))
+            setChipBackgroundColorResource(R.color.chip_selector)
+            chipStrokeWidth = 0f
+            chipCornerRadius = dp(16f)
+            chipMinHeight = dp(36f)
+            setEnsureMinTouchTargetSize(false)
+            isCheckedIconVisible = false
+            chipIcon = ContextCompat.getDrawable(context, SlR.drawable.bg_sl_dot)
+            isChipIconVisible = true
+            chipIconSize = dp(8f)
+            setChipIconTintResource(type.colorRes())
+            iconStartPadding = 0f
+            chipStartPadding = dp(11f)
+            textStartPadding = dp(6f)
+            textEndPadding = 0f
+            chipEndPadding = dp(11f)
         }
+
+    /** Shows [message] in [note] under the field and marks the field as refused, or clears both when it is null. */
+    private fun EditText.refuse(note: TextView, message: String?) {
+        note.text = message
+        note.isVisible = message != null
+        setBackgroundResource(if (message == null) SlR.drawable.bg_sl_input else SlR.drawable.bg_sl_input_error)
+    }
+
+    companion object {
+        /** A fragment result that opens the notices. */
+        const val REQUEST_NOTICES = "notices"
+
+        private const val STATE_PAGE = "page"
+        private const val UPDATE_INTERVAL_MILLIS = 150L
     }
 }

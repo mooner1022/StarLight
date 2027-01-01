@@ -62,7 +62,10 @@ data class ToggleConfigOption(
         val warning = (if (isChecked) enableWarnMsg else disableWarnMag)
             ?: return onChecked(toggle, isChecked)
         val context = toggle.context
-        showConfirmDialog(context, title = context.getString(R.string.configdsl_warning), message = warning()) { isConfirmed ->
+        // A warning that can't be read wasn't agreed to: the toggle goes back.
+        val message = guardedTap(toggle, ConfigDSL.CALL_MESSAGE) { warning() }
+            ?: return setChecked(toggle, !isChecked)
+        showConfirmDialog(context, title = context.getString(R.string.configdsl_warning), message = message) { isConfirmed ->
             if (isConfirmed)
                 onChecked(toggle, isChecked)
             else
@@ -71,7 +74,9 @@ data class ToggleConfigOption(
     }
 
     private fun onChecked(toggle: SwitchMaterial, isChecked: Boolean) {
-        onValueChangedListener?.invoke(toggle, isChecked)
+        onValueChangedListener?.let { listener ->
+            guardedTap(toggle, ConfigDSL.CALL_LISTENER) { listener(toggle, isChecked) }
+        }
         notifyUpdated(isChecked)
         notifyDependencyUpdated(isChecked)
     }

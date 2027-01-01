@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33000000">
-    <item>
+<!-- The send button: a 36dp gold circle inside its 44dp target. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#1F000000">
+    <item android:bottom="4dp" android:left="4dp" android:right="4dp" android:top="4dp">
         <shape android:shape="oval">
-            <solid android:color="@color/agent_gold"/>
+            <solid android:color="@color/sl_gold_primary"/>
         </shape>
     </item>
 </ripple>

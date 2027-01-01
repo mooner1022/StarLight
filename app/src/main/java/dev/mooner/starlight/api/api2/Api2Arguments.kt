@@ -55,10 +55,11 @@ open class Api2Message internal constructor(
     /**
      * The message's text.
      *
-     * In the debug room screen, a mention written as `<@name>` arrives as `@name`.
+     * KakaoTalk puts marks before a mention or a comment, such as `[나를 멘션]`, and they are part of the text here. In
+     * the debug room screen, a mention written as `<@name>` arrives as `@name`.
      */
     val content: String
-        get() = message.message
+        get() = message.rawMessage
 
     /** The room's ID as a BigInt; `0` for a room without a numeric one, such as the debug room. */
     val channelId: BigInteger
@@ -139,7 +140,8 @@ open class Api2Message internal constructor(
     /**
      * Sends [content] to the room the message came from.
      *
-     * In the debug room the reply shows there.
+     * It never becomes a comment: for a comment in a KakaoTalk thread it goes to the chat room, and gives `false` when
+     * StarLight has seen no ordinary message of the room yet. In the debug room the reply shows there.
      *
      * @param content The text to send; any other value is sent as its text, `null` as `"null"`.
      * @return Whether the room has a session to reply through, or is the debug room; `false` when the room's reply
@@ -206,8 +208,8 @@ class Api2Command internal constructor(
      * The words after the command, split at single spaces, so two spaces in a row make an empty word; empty when there
      * are none.
      *
-     * A Java list: `cmd.args[0]` and `cmd.args.length` work as they do in MessengerBot R. It isn't a JS array in
-     * either engine, so use `Array.from(cmd.args)` for array methods such as `join`.
+     * A Java list: `cmd.args[0]` and `cmd.args.length` work as they do in MessengerBot R. NeonJS also gives it the
+     * array methods, such as `join`; Rhino doesn't, so use `Array.from(cmd.args)` there.
      */
     val args: List<String>,
     author: Api2User? = null,

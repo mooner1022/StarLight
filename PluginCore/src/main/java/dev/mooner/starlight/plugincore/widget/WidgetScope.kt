@@ -33,6 +33,7 @@ typealias WidgetContent = WidgetScope.() -> Unit
 class WidgetScope internal constructor(
     val container: FrameLayout,
     span: WidgetSpan,
+    /** Whether the widget is shown in the list it is picked from, and not on the home screen. */
     val isPreview: Boolean,
     val settings: WidgetSettings,
     owner: LifecycleOwner,

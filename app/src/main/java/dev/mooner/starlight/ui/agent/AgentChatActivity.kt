@@ -20,6 +20,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.peekalert.PeekAlert
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.ApprovalPolicy
 import dev.mooner.starlight.agent.model.Card
@@ -106,7 +107,6 @@ class AgentChatActivity : AppCompatActivity() {
         planBoard.collapsed = savedInstanceState?.getBoolean(KEY_PLAN_COLLAPSED) == true
 
         setUpWindow()
-        binding.stars.brightness = 0.8f
         binding.back.setOnClickListener { finish() }
         binding.titleArea.setOnClickListener { ModelSheet.show(this) }
         binding.titleArea.setOnLongClickListener {
@@ -150,6 +150,7 @@ class AgentChatActivity : AppCompatActivity() {
         binding.messages.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         binding.messages.adapter = adapter
         binding.messages.itemAnimator = null
+        binding.messages.addItemDecoration(ActivityRail(adapter))
 
         composer = Composer(
             binding = binding.composer,
@@ -227,13 +228,14 @@ class AgentChatActivity : AppCompatActivity() {
 
     private fun setUpWindow() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        // The night header runs under the status bar, whose icons stay light on it.
+        // The top bar is the canvas, up under the status bar: both bars' icons follow the theme.
         window.statusBarColor = android.graphics.Color.TRANSPARENT
         window.navigationBarColor = getColor(R.color.agent_bg)
+        val isLight = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) !=
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, binding.root).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) !=
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            isAppearanceLightStatusBars = isLight
+            isAppearanceLightNavigationBars = isLight
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -516,15 +518,13 @@ class AgentChatActivity : AppCompatActivity() {
         val items = listOfNotNull(
             AgentMenu.Item(MENU_RENAME, R.string.agent_rename, R.drawable.ic_agent_edit).takeIf { hub.store.get(conversationId) != null },
             AgentMenu.Item(MENU_USAGE, R.string.agent_usage_title, R.drawable.ic_agent_usage),
-            AgentMenu.Item(MENU_COMPACT, R.string.agent_compact, R.drawable.ic_round_article_24),
-            AgentMenu.Item(MENU_SETTINGS, R.string.agent_settings, R.drawable.ic_round_settings_24),
+            AgentMenu.Item(MENU_SETTINGS, R.string.agent_settings, SlR.drawable.ic_sl_settings),
             AgentMenu.Item(MENU_DELETE, R.string.agent_delete_conversation, R.drawable.ic_agent_delete, danger = true),
         )
         AgentMenu.show(binding.menu, items) { id ->
             when (id) {
                 MENU_RENAME   -> rename()
                 MENU_USAGE    -> showUsage()
-                MENU_COMPACT  -> compact()
                 MENU_SETTINGS -> startActivity(Intent(this, AgentSettingsActivity::class.java))
                 MENU_DELETE   -> confirmDelete()
             }
@@ -626,7 +626,6 @@ class AgentChatActivity : AppCompatActivity() {
         private const val MENU_USAGE = 1
         private const val MENU_SETTINGS = 2
         private const val MENU_DELETE = 3
-        private const val MENU_COMPACT = 4
         private const val MENU_RENAME = 5
 
         /** Opens [conversationId], or a new conversation when it is null. */

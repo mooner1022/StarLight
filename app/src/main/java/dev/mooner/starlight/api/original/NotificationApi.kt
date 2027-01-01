@@ -26,6 +26,7 @@ import dev.mooner.starlight.utils.createNotificationChannel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import java.util.concurrent.ConcurrentHashMap
 
 private typealias Callback = (id: Int) -> Unit
 private val LOG = LoggerFactory.logger {  }
@@ -113,6 +114,7 @@ class NotificationApi: Api<NotificationApi.Notification>() {
 
         private fun purge() {
             builder.onDismissListener?.invoke(id)
+            posted.remove(id, this)
             coroutineScope.cancel()
             mState = STATE_DISMISSED
         }
@@ -145,11 +147,15 @@ class NotificationApi: Api<NotificationApi.Notification>() {
             val context = GlobalApplication.requireContext()
             context.createNotificationChannel(
                 channelId = CHANNEL_ID,
-                channelName = "NotificationApi 채널"
+                channelName = context.getString(R.string.script_notification_channel)
             )
 
             val builder = context.buildNotification()
 
+            // The one it replaces is gone from the screen, so its callbacks would answer for this one.
+            posted.remove(id)?.coroutineScope?.cancel()
+            if (this.builder.onDismissListener != null || this.builder.onClickListener != null)
+                posted[id] = this
             EventHandler.apply {
                 if (this@Notification.builder.onDismissListener != null)
                     on(coroutineScope, ::onDismiss)
@@ -183,6 +189,9 @@ class NotificationApi: Api<NotificationApi.Notification>() {
                 Notification(id, builder)
 
             private const val CHANNEL_ID = "NotificationApiChannel"
+
+            /** The last notification built for each ID, if it has callbacks. */
+            private val posted = ConcurrentHashMap<Int, Notification>()
 
             /**
              * The intent action of the notifications' buttons, used inside StarLight.

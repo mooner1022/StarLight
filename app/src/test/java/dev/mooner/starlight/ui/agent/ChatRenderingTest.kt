@@ -44,6 +44,19 @@ class MarkdownBlocksTest {
         assertEquals(1, blocks.size)
         assertEquals(listOf(listOf("1", "")), (blocks[0] as MarkdownBlocks.Block.Table).rows)
     }
+
+    @Test
+    fun splitsProseByParagraphButKeepsCodeAndListsWhole() {
+        val parts = listOf(
+            "First line\nsecond line",
+            "## Heading",
+            "```\na\n\nb\n```",
+            "A list:\n\n1. one\n\n   more of one\n\n2. two",
+            "**Last**",
+        )
+        val blocks = MarkdownBlocks.split(parts.joinToString("\n\n"), byParagraph = true)
+        assertEquals(parts.map(MarkdownBlocks.Block::Text), blocks)
+    }
 }
 
 /** A run's finished tool calls fold under one header, with the latest left in view. */

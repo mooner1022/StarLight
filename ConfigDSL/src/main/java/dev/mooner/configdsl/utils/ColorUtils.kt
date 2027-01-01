@@ -29,7 +29,7 @@ internal fun Context.legibleOnPage(@ColorInt color: Int): Int {
     if (isNight)
         return color
 
-    val page = ColorUtils.setAlphaComponent(getColor(R.color.background), 255)
+    val page = ColorUtils.setAlphaComponent(getColor(R.color.sl_canvas), 255)
     val opaque = ColorUtils.setAlphaComponent(color, 255)
     if (ColorUtils.calculateContrast(opaque, page) >= MIN_TEXT_CONTRAST)
         return color

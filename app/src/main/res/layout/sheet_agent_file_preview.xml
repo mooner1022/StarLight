@@ -6,86 +6,70 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_store_sheet"
+    android:background="@drawable/bg_sl_sheet"
     android:orientation="vertical"
-    android:paddingTop="12dp">
+    android:paddingTop="10dp">
 
-    <View
-        android:layout_width="36dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:background="@drawable/bg_store_sheet_handle"/>
+    <View style="@style/AgentXSheetHandle"/>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="14dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingEnd="10dp">
+        android:paddingStart="@dimen/sl_sheet_pad_h"
+        android:paddingEnd="12dp">
 
-        <FrameLayout
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_agent_tile">
+        <FrameLayout style="@style/AgentXSheetIconBox">
 
             <ImageView
                 android:id="@+id/icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="@dimen/sl_icon_20"
+                android:layout_height="@dimen/sl_icon_20"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_round_article_24"
-                app:tint="@color/agent_accent"/>
+                android:src="@drawable/ic_sl_file_text"
+                app:tint="@color/sl_text_gold"/>
         </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="11dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/name"
+                style="@style/AgentXSheetTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="middle"
-                android:fontFamily="@font/wantedsans_bold"
-                android:maxLines="1"
-                android:textColor="@color/agent_text"
-                android:textSize="16sp"
                 tools:text="test-summary.md"/>
 
             <TextView
                 android:id="@+id/meta"
+                style="@style/AgentXPath"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:fontFamily="@font/jbmono_nl_regular"
                 android:maxLines="1"
-                android:textColor="@color/agent_text_faint"
-                android:textSize="11.5sp"
                 tools:text="47 B"/>
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/close"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            style="@style/SL.IconBtn.Ghost"
+            android:layout_marginStart="8dp"
             android:contentDescription="@string/agent_add_close"
-            android:src="@drawable/ic_agent_close"
-            app:tint="@color/agent_text_muted"/>
+            android:src="@drawable/ic_sl_close"/>
     </LinearLayout>
 
     <View
-        style="@style/AgentDivider"
-        android:layout_marginHorizontal="0dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="0dp"/>
+        style="@style/SL.Hairline"
+        android:layout_marginTop="12dp"/>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll"
@@ -98,20 +82,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="@dimen/sl_sheet_pad_h"
             android:paddingVertical="14dp">
 
             <TextView
                 android:id="@+id/note"
+                style="@style/SL.Text.Sub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_agent_notice"
-                android:fontFamily="@font/wantedsans_regular"
+                android:background="@drawable/bg_sl_fill"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="8dp"
-                android:textColor="@color/agent_text_muted"
-                android:textSize="12.5sp"
+                android:paddingVertical="9dp"
                 android:visibility="gone"/>
 
             <!-- Markdown goes here through MarkdownRenderer. -->
@@ -123,13 +105,12 @@
 
             <TextView
                 android:id="@+id/code"
+                style="@style/SL.Text.Code"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_agent_code"
-                android:fontFamily="@font/jbmono_nl_regular"
                 android:lineSpacingExtra="2dp"
                 android:padding="12dp"
-                android:textColor="@color/agent_text"
                 android:textIsSelectable="true"
                 android:textSize="12sp"
                 android:visibility="gone"/>
@@ -144,35 +125,34 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <View
-        style="@style/AgentDivider"
-        android:layout_marginHorizontal="0dp"
-        android:layout_marginVertical="0dp"/>
+    <View style="@style/SL.Hairline"/>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="end"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
+        android:paddingStart="@dimen/sl_sheet_pad_h"
         android:paddingTop="12dp"
+        android:paddingEnd="14dp"
         android:paddingBottom="20dp">
 
         <TextView
             android:id="@+id/share"
             style="@style/AgentCardAction"
             android:text="@string/agent_card_share"
-            app:drawableStartCompat="@drawable/ic_round_ios_share_24"/>
+            app:drawableStartCompat="@drawable/ic_sl_share"/>
 
         <TextView
             android:id="@+id/save"
             style="@style/AgentCardAction"
             android:text="@string/agent_card_save"
-            app:drawableStartCompat="@drawable/ic_agent_download"/>
+            app:drawableStartCompat="@drawable/ic_sl_download"/>
 
         <TextView
             android:id="@+id/openWith"
             style="@style/AgentCardAction"
             android:text="@string/agent_preview_open_with"
-            app:drawableStartCompat="@drawable/ic_agent_open"/>
+            app:drawableStartCompat="@drawable/ic_sl_open_in"/>
     </LinearLayout>
 </LinearLayout>

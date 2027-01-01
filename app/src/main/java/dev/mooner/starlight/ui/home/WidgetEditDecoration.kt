@@ -31,7 +31,7 @@ class WidgetEditDecoration(
             invalidateSelf()
         }
 
-    private val strokeWidth = 2 * density
+    private val strokeWidth = 1.5f * density
     private val handleInset = 10 * density
     private val handleLength = 22 * density
     private val handleThickness = 6 * density

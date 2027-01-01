@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All of a step the chat shows only the first lines of: a tool call's blocks, or the model's reasoning. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sl_sheet"
+    android:orientation="vertical"
+    android:paddingTop="10dp">
+
+    <View style="@style/AgentXSheetHandle"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/sl_sheet_pad_h"
+        android:paddingEnd="12dp">
+
+        <FrameLayout style="@style/AgentXSheetIconBox">
+
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="@dimen/sl_icon_20"
+                android:layout_height="@dimen/sl_icon_20"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sl_tools"
+                app:tint="@color/sl_text_gold"/>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="11dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/AgentXSheetTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="파일 읽기"/>
+
+            <TextView
+                android:id="@+id/meta"
+                style="@style/AgentXPath"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="middle"
+                android:singleLine="true"
+                tools:text="hello-bot.js"/>
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/close"
+            style="@style/SL.IconBtn.Ghost"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/agent_add_close"
+            android:src="@drawable/ic_sl_close"/>
+    </LinearLayout>
+
+    <View
+        style="@style/SL.Hairline"
+        android:layout_marginTop="12dp"/>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/sl_sheet_pad_h"
+            android:paddingTop="14dp"
+            android:paddingBottom="22dp">
+
+            <TextView
+                android:id="@+id/note"
+                style="@style/SL.Text.Sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_sl_fill"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="9dp"
+                android:text="@string/agent_step_cut"
+                android:visibility="gone"/>
+
+            <include
+                android:id="@+id/blocks"
+                layout="@layout/view_agent_step_blocks"
+                android:visibility="gone"/>
+
+            <!-- The reasoning, as prose. -->
+            <TextView
+                android:id="@+id/text"
+                style="@style/SL.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:textIsSelectable="true"
+                android:textSize="14sp"
+                android:visibility="gone"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

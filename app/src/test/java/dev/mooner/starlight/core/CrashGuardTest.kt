@@ -4,6 +4,7 @@ import dev.mooner.starlight.core.CrashGuard.Crash
 import dev.mooner.starlight.core.CrashGuard.State
 import dev.mooner.starlight.core.CrashGuard.Verdict
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -135,5 +136,16 @@ class CrashGuardTest {
         val other = RuntimeException("Unable to start activity", IllegalArgumentException("Unable to find project with id: 5678")
             .also { it.stackTrace = root.stackTrace })
         assertEquals(CrashGuard.signatureOf(wrapped), CrashGuard.signatureOf(other))
+    }
+
+    @Test
+    fun `a crash stays unseen, over restarts too, until it is seen`() {
+        val state = State().started().after(crash("A", time = minute, whileStarting = false))
+        val (next, _) = decide(state)
+        assertEquals("A", next.started().unseen?.signature)
+
+        val seen = next.copy(seenMillis = minute)
+        assertNull(seen.unseen)
+        assertEquals("B", seen.after(crash("B", time = 2 * minute, whileStarting = false)).unseen?.signature)
     }
 }

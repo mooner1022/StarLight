@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A model of a provider: its name, its id in Maple Mono, and a check on the one in use. The code marks that one as selected. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginVertical="1dp"
+    android:background="@drawable/bg_agent_x_option"
     android:gravity="center_vertical"
-    android:minHeight="52dp"
+    android:minHeight="50dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="8dp">
+    android:paddingHorizontal="@dimen/sl_row_pad"
+    android:paddingVertical="@dimen/sl_row_pad_v">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -19,28 +22,27 @@
 
         <TextView
             android:id="@+id/name"
+            style="@style/SL.RowTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/wantedsans_medium"
-            android:textColor="@color/agent_text"
-            android:textSize="15sp"
             tools:text="Claude Opus 5.5"/>
 
         <TextView
             android:id="@+id/id"
+            style="@style/AgentXPath"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/jbmono_nl_regular"
-            android:textColor="@color/agent_text_faint"
-            android:textSize="11sp"
+            android:layout_marginTop="1dp"
+            android:textSize="11.5sp"
             tools:text="claude-opus-5-5"/>
     </LinearLayout>
 
     <ImageView
         android:id="@+id/check"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="@dimen/sl_icon_20"
+        android:layout_height="@dimen/sl_icon_20"
+        android:layout_marginStart="8dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_agent_check"
-        app:tint="@color/agent_accent"/>
+        android:src="@drawable/ic_sl_check"
+        app:tint="@color/sl_text_gold"/>
 </LinearLayout>

@@ -60,6 +60,6 @@
             android:paddingHorizontal="12dp"
             android:text="@string/title_show_all"
             android:textSize="13sp"
-            app:drawableEndCompat="@drawable/ic_round_keyboard_arrow_right_24"/>
+            app:drawableEndCompat="@drawable/ic_debugroom_chevron_right"/>
     </LinearLayout>
 </LinearLayout>

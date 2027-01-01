@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A tool of the Logs tab's toolbar: an icon button as high as the segment beside it, gold while it is on. -->
+    <style name="LogsTool" parent="SL.IconBtn.OnCanvas">
+        <item name="android:layout_width">42dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:background">@drawable/bg_logs_tool</item>
+        <item name="android:padding">10dp</item>
+        <item name="tint">@color/logs_tool_ink</item>
+    </style>
+
+    <!-- The line of a script that a log is about, which opens it. -->
+    <style name="LogPlace" parent="SL.Text.Code">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textColor">@color/sl_text_gold</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <!-- A line of the Logs tab's filter sheet that names a group of what is under it. -->
+    <style name="LogsFilterLabel" parent="SL.SectionLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+</resources>

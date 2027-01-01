@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What a sheet picking the model holds: the provider, the models it offers, a model by its id, and the effort. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="4dp">
+    android:orientation="vertical">
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -16,6 +16,7 @@
             android:id="@+id/providers"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="6dp"
             app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true"/>
@@ -29,99 +30,87 @@
         android:orientation="horizontal">
 
         <TextView
+            style="@style/AgentSectionTitle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/wantedsans_bold"
-            android:text="@string/agent_model"
-            android:textColor="@color/agent_text"
-            android:textSize="14sp"/>
+            android:text="@string/agent_model"/>
 
         <TextView
             android:id="@+id/refresh"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:background="?attr/selectableItemBackground"
-            android:fontFamily="@font/wantedsans_medium"
-            android:gravity="center"
-            android:paddingHorizontal="8dp"
+            style="@style/SL.Btn.Ghost.Sm"
+            android:paddingStart="@dimen/sl_btn_pad_start_icon_sm"
             android:text="@string/agent_refresh_models"
-            android:textColor="@color/agent_accent"
-            android:textSize="13sp"/>
+            app:drawableStartCompat="@drawable/ic_sl_refresh"/>
     </LinearLayout>
 
+    <!-- The models, as rows put here by the code. -->
     <LinearLayout
         android:id="@+id/models"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="vertical"/>
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_agent_sheet_group"
+        android:orientation="vertical"
+        android:padding="4dp"/>
 
     <TextView
         android:id="@+id/modelStatus"
+        style="@style/SL.Text.Caption"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:fontFamily="@font/wantedsans_regular"
-        android:textColor="@color/agent_text_faint"
-        android:textSize="12sp"
+        android:layout_marginTop="6dp"
         android:visibility="gone"/>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_agent_chip_outline"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="4dp">
+        android:orientation="horizontal">
 
         <EditText
             android:id="@+id/customModel"
+            style="@style/SL.Input"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@null"
-            android:fontFamily="@font/jbmono_nl_regular"
+            android:fontFamily="@font/maple_mono_nl_regular"
             android:hint="@string/agent_model_custom_hint"
             android:importantForAutofill="no"
             android:inputType="text|textNoSuggestions"
-            android:maxLines="1"
-            android:textColor="@color/agent_text"
-            android:textColorHint="@color/agent_text_faint"
             android:textSize="13sp"/>
 
         <ImageButton
             android:id="@+id/applyModel"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_agent_send"
+            android:layout_width="@dimen/sl_input_height"
+            android:layout_height="@dimen/sl_input_height"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_sl_btn_primary_sm"
             android:contentDescription="@string/agent_done"
-            android:src="@drawable/ic_agent_check"
-            app:tint="@color/agent_on_gold"/>
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_sl_check"
+            android:stateListAnimator="@animator/sl_press"
+            app:tint="@color/sl_btn_on_gold"/>
     </LinearLayout>
 
     <TextView
         android:id="@+id/effortLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:fontFamily="@font/wantedsans_bold"
-        android:text="@string/agent_effort"
-        android:textColor="@color/agent_text"
-        android:textSize="14sp"/>
+        style="@style/AgentSectionTitle"
+        android:layout_marginTop="18dp"
+        android:text="@string/agent_effort"/>
 
     <HorizontalScrollView
         android:id="@+id/effortScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/efforts"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="6dp"
             app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true"/>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- An entry no known event matches, with a button to take it out. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -6,29 +7,28 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="44dp"
+    android:minHeight="@dimen/sl_touch_target"
     android:orientation="horizontal"
-    android:paddingStart="14dp"
+    android:paddingStart="@dimen/sl_row_pad"
     android:paddingEnd="4dp">
 
     <TextView
         android:id="@+id/entry"
+        style="@style/SL.Text.Code"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:ellipsize="middle"
-        android:fontFamily="@font/jbmono_nl_regular"
         android:maxLines="1"
-        android:textColor="@color/text"
         android:textSize="13sp"
         tools:text="kakaodb.*"/>
 
     <ImageButton
         android:id="@+id/remove"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/ic_round_close_24"
-        app:tint="@color/text_sub"
+        style="@style/SL.IconBtn.Ghost"
+        android:layout_width="@dimen/sl_touch_target"
+        android:layout_height="@dimen/sl_touch_target"
+        android:padding="14dp"
+        android:src="@drawable/ic_sl_close"
         tools:ignore="ContentDescription"/>
 </LinearLayout>

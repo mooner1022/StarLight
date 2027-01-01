@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33FFFFFF">
+<!-- A link out of the store: the repository, the author. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_surface">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="14dp"/>
-            <solid android:color="@color/store_hero_pill"/>
-            <stroke
-                android:width="1dp"
-                android:color="@color/store_hero_pill_stroke"/>
+            <solid android:color="@color/sl_surface"/>
+            <corners android:radius="@dimen/sl_radius_sm"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_card_stroke"/>
         </shape>
     </item>
 </ripple>

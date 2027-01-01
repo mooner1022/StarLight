@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A slider's thumb: an 18dp gold disc with a ring in the colour of the surface it sits on. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/sl_gold_primary"/>
+    <size android:width="18dp" android:height="18dp"/>
+    <stroke android:width="2dp" android:color="@color/sl_surface"/>
+</shape>

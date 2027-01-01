@@ -63,9 +63,12 @@ class IntroActivity : AppCompatActivity() {
         val binding: ItemIntroRowBinding,
         @StringRes val title: Int,
         val isRequired: Boolean,
+        /** Whether Android may refuse to turn it on for an app that wasn't installed from a store. */
+        val isRestricted: Boolean,
         val check: () -> Boolean,
     ) {
         var isGranted: Boolean? = null
+        var isRequested = false
     }
 
     private lateinit var binding: ActivityIntroBinding
@@ -73,6 +76,7 @@ class IntroActivity : AppCompatActivity() {
     private lateinit var done: IntroPageDoneBinding
     private val pages = mutableListOf<View>()
     private val rows = mutableListOf<PermissionRow>()
+    private lateinit var restrictedHelp: ItemIntroRowBinding
 
     private var page = -1
     private var firstPage = PAGE_WELCOME
@@ -150,9 +154,14 @@ class IntroActivity : AppCompatActivity() {
             required.pageContent.addPermission(R.drawable.ic_round_sd_storage_24, R.string.intro_perm_storage, R.string.intro_perm_storage_desc, isRequired = true,
                 check = { checkPermissions(REQUIRED_PERMISSIONS) }, request = ::requestStorage)
         required.pageContent.addPermission(ConfigR.drawable.ic_round_notifications_active_24, R.string.intro_perm_listener, R.string.intro_perm_listener_desc, isRequired = true,
+            isRestricted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
             check = { packageName in NotificationManagerCompat.getEnabledListenerPackages(this) }, request = ::requestListener)
         required.pageContent.addPermission(ConfigR.drawable.ic_round_layers_24, R.string.intro_perm_overlay, R.string.intro_perm_overlay_desc, isRequired = true,
+            isRestricted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM,
             check = { Settings.canDrawOverlays(this) }, request = ::requestOverlay)
+        restrictedHelp = required.pageContent.addRow(ConfigR.drawable.ic_sl_info, R.string.intro_restricted, R.string.intro_restricted_desc)
+        restrictedHelp.root.setOnClickListener { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())) }
+        restrictedHelp.root.isVisible = false
 
         val optional = listPage(R.string.intro_optional_eyebrow, R.string.intro_optional_title, R.string.intro_optional_subtitle)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
@@ -192,15 +201,18 @@ class IntroActivity : AppCompatActivity() {
         @StringRes titleRes: Int,
         @StringRes descriptionRes: Int,
         isRequired: Boolean,
+        isRestricted: Boolean = false,
         check: () -> Boolean,
         request: () -> Unit,
     ) {
         val row = addRow(iconRes, titleRes, descriptionRes)
         row.trailing.isVisible = true
-        val entry = PermissionRow(row, titleRes, isRequired, check)
+        val entry = PermissionRow(row, titleRes, isRequired, isRestricted, check)
         row.root.setOnClickListener {
-            if (entry.isGranted != true)
-                request()
+            if (entry.isGranted == true)
+                return@setOnClickListener
+            entry.isRequested = true
+            request()
         }
         rows += entry
     }
@@ -371,6 +383,7 @@ class IntroActivity : AppCompatActivity() {
             row.isGranted = granted
             row.binding.setGranted(granted, animate && previous == false)
         }
+        restrictedHelp.root.isVisible = rows.any { it.isRestricted && it.isRequested && it.isGranted != true }
         if (page != -1)
             updateButtons(animate)
     }

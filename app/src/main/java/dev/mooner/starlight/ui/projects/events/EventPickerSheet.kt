@@ -12,6 +12,7 @@ import android.widget.ArrayAdapter
 import android.widget.MultiAutoCompleteTextView
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import dev.mooner.configdsl.R as ConfigR
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.ItemEventNoteBinding
 import dev.mooner.starlight.databinding.SheetEventPickerBinding
@@ -40,7 +41,7 @@ internal fun Context.showEventPicker(
             getString(R.string.event_picker_summary_none)
         else
             resources.getQuantityString(R.plurals.event_picker_summary, received, received)
-        binding.summary.setTextColor(getColor(if (received == 0) R.color.status_warning else R.color.text))
+        binding.summary.setTextColor(getColor(if (received == 0) ConfigR.color.sl_attn else ConfigR.color.sl_text_1))
     }
 
     lateinit var list: EventPickerList
@@ -85,7 +86,7 @@ internal fun Context.showEventPicker(
             ItemEventNoteBinding.inflate(inflater, binding.status, true).root.apply {
                 text = "$entry — $status"
                 if (matches.isEmpty())
-                    setTextColor(getColor(R.color.status_warning))
+                    setTextColor(getColor(ConfigR.color.sl_attn))
             }
         }
         updateSummary(items.values.count { typed.isAllowed(it.id) && isAvailable(it.id) })
@@ -103,7 +104,7 @@ internal fun Context.showEventPicker(
 
     showSheet {
         title = getString(R.string.event_picker_title)
-        icon = R.drawable.ic_round_notifications_24
+        icon = ConfigR.drawable.ic_sl_bell
         message = getString(R.string.event_picker_message)
         content(binding.root)
         neutral(getString(R.string.event_picker_edit_ids), autoDismiss = false) { sheet ->

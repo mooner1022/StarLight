@@ -185,9 +185,11 @@ public final class dev/mooner/starlight/plugincore/api/InstanceType : java/lang/
 
 public abstract interface class dev/mooner/starlight/plugincore/chat/ChatRoom {
 	public abstract fun getId ()Ljava/lang/String;
+	public fun getImage ()Landroid/graphics/Bitmap;
 	public abstract fun getName ()Ljava/lang/String;
 	public abstract fun isDebugRoom ()Z
 	public abstract fun isGroupChat ()Z
+	public fun isOpenChat ()Z
 	public abstract fun markAsRead ()Z
 	public abstract fun send (Ljava/lang/String;)Z
 	public fun sendMedia (Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
@@ -195,6 +197,8 @@ public abstract interface class dev/mooner/starlight/plugincore/chat/ChatRoom {
 }
 
 public final class dev/mooner/starlight/plugincore/chat/ChatRoom$DefaultImpls {
+	public static fun getImage (Ldev/mooner/starlight/plugincore/chat/ChatRoom;)Landroid/graphics/Bitmap;
+	public static fun isOpenChat (Ldev/mooner/starlight/plugincore/chat/ChatRoom;)Z
 	public static fun sendMedia (Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
 	public static fun sendMedia (Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
 }
@@ -216,6 +220,12 @@ public final class dev/mooner/starlight/plugincore/chat/ChatSender {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class dev/mooner/starlight/plugincore/chat/ChatThread {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun markAsRead ()Z
+	public abstract fun send (Ljava/lang/String;)Z
+}
+
 public final class dev/mooner/starlight/plugincore/chat/DebugChatRoom : dev/mooner/starlight/plugincore/chat/ChatRoom {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -230,6 +240,7 @@ public final class dev/mooner/starlight/plugincore/chat/DebugChatRoom : dev/moon
 	public static synthetic fun copy$default (Ldev/mooner/starlight/plugincore/chat/DebugChatRoom;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/mooner/starlight/plugincore/chat/DebugChatRoom;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getId ()Ljava/lang/String;
+	public fun getImage ()Landroid/graphics/Bitmap;
 	public fun getName ()Ljava/lang/String;
 	public final fun getOnMarkAsRead ()Lkotlin/jvm/functions/Function0;
 	public final fun getOnSend ()Lkotlin/jvm/functions/Function1;
@@ -237,6 +248,7 @@ public final class dev/mooner/starlight/plugincore/chat/DebugChatRoom : dev/moon
 	public fun hashCode ()I
 	public fun isDebugRoom ()Z
 	public fun isGroupChat ()Z
+	public fun isOpenChat ()Z
 	public fun markAsRead ()Z
 	public fun send (Ljava/lang/String;)Z
 	public fun sendMedia (Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
@@ -260,6 +272,17 @@ public final class dev/mooner/starlight/plugincore/chat/DeletedMessage {
 	public final fun getRoom ()Ldev/mooner/starlight/plugincore/chat/ChatRoom;
 	public final fun getSender ()Ljava/lang/String;
 	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/mooner/starlight/plugincore/chat/EditedMessage {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;J)V
+	public final fun getChatLogId ()J
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getPreviousMessage ()Ljava/lang/String;
+	public final fun getRoom ()Ldev/mooner/starlight/plugincore/chat/ChatRoom;
+	public final fun getSender ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -300,6 +323,8 @@ public final class dev/mooner/starlight/plugincore/chat/MediaSender$Companion {
 
 public final class dev/mooner/starlight/plugincore/chat/Message {
 	public fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJ)V
+	public fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJLjava/lang/String;ZZILdev/mooner/starlight/plugincore/chat/ChatThread;)V
+	public synthetic fun <init> (Ljava/lang/String;Landroid/graphics/Bitmap;Ldev/mooner/starlight/plugincore/chat/ChatSender;Ldev/mooner/starlight/plugincore/chat/ChatRoom;Ljava/lang/String;ZJLjava/lang/String;ZZILdev/mooner/starlight/plugincore/chat/ChatThread;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Landroid/graphics/Bitmap;
 	public final fun component3 ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
@@ -313,10 +338,15 @@ public final class dev/mooner/starlight/plugincore/chat/Message {
 	public final fun getChatLogId ()J
 	public final fun getHasMention ()Z
 	public final fun getImage ()Landroid/graphics/Bitmap;
+	public final fun getMentionsAll ()Z
+	public final fun getMentionsMe ()Z
 	public final fun getMessage ()Ljava/lang/String;
 	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getRawMessage ()Ljava/lang/String;
 	public final fun getRoom ()Ldev/mooner/starlight/plugincore/chat/ChatRoom;
 	public final fun getSender ()Ldev/mooner/starlight/plugincore/chat/ChatSender;
+	public final fun getThread ()Ldev/mooner/starlight/plugincore/chat/ChatThread;
+	public final fun getUnreadCount ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -779,6 +809,7 @@ public final class dev/mooner/starlight/plugincore/logger/LogData {
 	public final fun getFlags ()I
 	public final fun getMessage ()Ljava/lang/String;
 	public final fun getMillis ()J
+	public final fun getProjectId ()Ljava/util/UUID;
 	public final fun getTag ()Ljava/lang/String;
 	public final fun getThreadName ()Ljava/lang/String;
 	public final fun getType ()Ldev/mooner/starlight/plugincore/logger/LogType;
@@ -1597,6 +1628,7 @@ public abstract class dev/mooner/starlight/plugincore/project/Project : dev/moon
 	public abstract fun compile (Z)Z
 	public static synthetic fun compile$default (Ldev/mooner/starlight/plugincore/project/Project;ZILjava/lang/Object;)Z
 	public abstract fun compileAsync ()Lkotlinx/coroutines/flow/Flow;
+	public fun cpuMillis ()J
 	public fun destroy ()V
 	public abstract fun destroy (Z)V
 	public static synthetic fun destroy$default (Ldev/mooner/starlight/plugincore/project/Project;ZILjava/lang/Object;)V
@@ -1614,6 +1646,7 @@ public abstract class dev/mooner/starlight/plugincore/project/Project : dev/moon
 	public abstract fun isEventCallAllowed (Ljava/lang/String;)Z
 	public abstract fun loadInfo ()V
 	public fun queuedEvents ()I
+	public fun recentRuns ()Ljava/util/List;
 	public fun rename (Ljava/lang/String;)V
 	public abstract fun rename (Ljava/lang/String;Z)V
 	public abstract fun requestUpdate ()V
@@ -1680,6 +1713,7 @@ public final class dev/mooner/starlight/plugincore/project/ProjectImpl : dev/moo
 	public fun callFunction (Ljava/lang/String;[Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)V
 	public fun compile (Z)Z
 	public fun compileAsync ()Lkotlinx/coroutines/flow/Flow;
+	public fun cpuMillis ()J
 	public fun destroy (Z)V
 	public final fun getAllowedEventIDs ()Ljava/util/Set;
 	public fun getConfig ()Ldev/mooner/starlight/plugincore/config/data/MutableConfig;
@@ -1696,6 +1730,7 @@ public final class dev/mooner/starlight/plugincore/project/ProjectImpl : dev/moo
 	public fun isEventCallAllowed (Ljava/lang/String;)Z
 	public fun loadInfo ()V
 	public fun queuedEvents ()I
+	public fun recentRuns ()Ljava/util/List;
 	public fun rename (Ljava/lang/String;Z)V
 	public fun requestUpdate ()V
 	public fun runEvent (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
@@ -1712,11 +1747,16 @@ public final class dev/mooner/starlight/plugincore/project/ProjectImpl$Companion
 
 public final class dev/mooner/starlight/plugincore/project/ProjectInfo {
 	public static final field Companion Ldev/mooner/starlight/plugincore/project/ProjectInfo$Companion;
-	public fun <init> (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;)V
 	public synthetic fun <init> (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ldev/mooner/starlight/plugincore/project/Shutdown;)V
+	public synthetic fun <init> (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ldev/mooner/starlight/plugincore/project/Shutdown;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/UUID;
 	public final fun component10 ()Ljava/util/Set;
 	public final fun component11 ()Ljava/util/Set;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ldev/mooner/starlight/plugincore/project/Shutdown;
 	public final fun component2 ()I
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
@@ -1725,24 +1765,32 @@ public final class dev/mooner/starlight/plugincore/project/ProjectInfo {
 	public final fun component7 ()Z
 	public final fun component8 ()J
 	public final fun component9 ()Ljava/util/Set;
-	public final fun copy (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;)Ldev/mooner/starlight/plugincore/project/ProjectInfo;
-	public static synthetic fun copy$default (Ldev/mooner/starlight/plugincore/project/ProjectInfo;Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Ldev/mooner/starlight/plugincore/project/ProjectInfo;
+	public final synthetic fun copy (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;)Ldev/mooner/starlight/plugincore/project/ProjectInfo;
+	public final fun copy (Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ldev/mooner/starlight/plugincore/project/Shutdown;)Ldev/mooner/starlight/plugincore/project/ProjectInfo;
+	public static final synthetic fun copy$default (Ldev/mooner/starlight/plugincore/project/ProjectInfo;Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Ldev/mooner/starlight/plugincore/project/ProjectInfo;
+	public static synthetic fun copy$default (Ldev/mooner/starlight/plugincore/project/ProjectInfo;Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Ldev/mooner/starlight/plugincore/project/Shutdown;ILjava/lang/Object;)Ldev/mooner/starlight/plugincore/project/ProjectInfo;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAllowedEventIds ()Ljava/util/Set;
 	public final fun getApiLevels ()Ljava/util/Set;
 	public final fun getCreatedMillis ()J
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getIconColor ()Ljava/lang/String;
 	public final fun getId ()Ljava/util/UUID;
 	public final fun getLanguageId ()Ljava/lang/String;
 	public final fun getMainScript ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPackages ()Ljava/util/Set;
+	public final fun getShutdown ()Ldev/mooner/starlight/plugincore/project/Shutdown;
 	public final fun getVersion ()I
 	public fun hashCode ()I
 	public final fun isEnabled ()Z
 	public final fun isPinned ()Z
 	public final fun setApiLevels (Ljava/util/Set;)V
 	public final fun setEnabled (Z)V
+	public final fun setIcon (Ljava/lang/String;)V
+	public final fun setIconColor (Ljava/lang/String;)V
 	public final fun setPinned (Z)V
+	public final fun setShutdown (Ldev/mooner/starlight/plugincore/project/Shutdown;)V
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1758,6 +1806,7 @@ public final synthetic class dev/mooner/starlight/plugincore/project/ProjectInfo
 }
 
 public final class dev/mooner/starlight/plugincore/project/ProjectInfo$Companion {
+	public final synthetic fun copy$default (Ldev/mooner/starlight/plugincore/project/ProjectInfo;Ljava/util/UUID;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZJLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Ldev/mooner/starlight/plugincore/project/ProjectInfo;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -1766,11 +1815,15 @@ public final class dev/mooner/starlight/plugincore/project/ProjectInfoBuilder {
 	public final fun build ()Ldev/mooner/starlight/plugincore/project/ProjectInfo;
 	public final fun getAllowedEventIds ()Ljava/util/Set;
 	public final fun getApiLevels ()Ljava/util/Set;
+	public final fun getIcon ()Ljava/lang/String;
+	public final fun getIconColor ()Ljava/lang/String;
 	public final fun getLanguageId ()Ljava/lang/String;
 	public final fun getMainScript ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun setAllowedEventIds (Ljava/util/Set;)V
 	public final fun setApiLevels (Ljava/util/Set;)V
+	public final fun setIcon (Ljava/lang/String;)V
+	public final fun setIconColor (Ljava/lang/String;)V
 	public final fun setLanguageId (Ljava/lang/String;)V
 	public final fun setMainScript (Ljava/lang/String;)V
 	public final fun setName (Ljava/lang/String;)V
@@ -1808,6 +1861,37 @@ public final class dev/mooner/starlight/plugincore/project/ProjectManager {
 	public static synthetic fun removeProject$default (Ldev/mooner/starlight/plugincore/project/ProjectManager;Ljava/lang/String;ZILjava/lang/Object;)V
 	public final fun updateProjectInfo (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun updateProjectInfo$default (Ldev/mooner/starlight/plugincore/project/ProjectManager;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class dev/mooner/starlight/plugincore/project/ProjectRun {
+	public final fun getDurationMillis ()J
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getStartMillis ()J
+	public final fun isRunning ()Z
+	public final fun isSlow ()Z
+}
+
+public final class dev/mooner/starlight/plugincore/project/Shutdown {
+	public static final field Companion Ldev/mooner/starlight/plugincore/project/Shutdown$Companion;
+	public fun <init> (Ljava/lang/String;J)V
+	public synthetic fun <init> (Ljava/lang/String;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getError ()Ljava/lang/String;
+	public final fun getMillis ()J
+}
+
+public final synthetic class dev/mooner/starlight/plugincore/project/Shutdown$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/mooner/starlight/plugincore/project/Shutdown$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/mooner/starlight/plugincore/project/Shutdown;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/mooner/starlight/plugincore/project/Shutdown;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/mooner/starlight/plugincore/project/Shutdown$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class dev/mooner/starlight/plugincore/project/event/AllowedEventEntries {

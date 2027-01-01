@@ -18,6 +18,10 @@ import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.plugincore.utils.TimeUtils
 import dev.mooner.starlight.plugincore.utils.getStarLightDirectory
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.io.File
 import java.time.LocalDate
 
@@ -47,6 +51,10 @@ object LogCollector {
     val logs: List<LogData>
         get() = synchronized(mLogs) { mLogs.toList() }
 
+    private val mRevision = MutableStateFlow(0)
+    /** A number that changes each time [logs] do. */
+    val revision: StateFlow<Int> = mRevision.asStateFlow()
+
     private fun createDeque(): ArrayDeque<LogData> {
         return logBufferMaxSize.let(::ArrayDeque)
     }
@@ -61,6 +69,7 @@ object LogCollector {
                         (mLogs as ArrayDeque).removeAt(0)
                     mLogs += data
                 }
+                mRevision.update(Int::inc)
 
                 if (data.type.priority >= LogType.DEBUG.priority) {
                     logFile.appendText("$data\n")
@@ -106,6 +115,7 @@ object LogCollector {
     /** Forgets the logs kept in memory, the ones the app's log screen lists; the files stay. */
     fun clearBuffer() {
         synchronized(mLogs) { mLogs.clear() }
+        mRevision.update(Int::inc)
     }
 
     fun clearLogFiles() {

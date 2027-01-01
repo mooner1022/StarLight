@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One choice of the agent's question, in the look of the app's selection sheets (item_sheet_option). -->
+<!-- One choice of the agent's question: a row on the L2 fill. The code turns the one picked soft gold. -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,10 +7,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    android:minHeight="52dp"
-    app:cardBackgroundColor="@color/background_selection_card"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="@dimen/card_elevation"
+    android:minHeight="48dp"
+    app:cardBackgroundColor="@color/sl_fill_1"
+    app:cardCornerRadius="@dimen/sl_radius_sm"
+    app:cardElevation="0dp"
+    app:rippleColor="@color/sl_ripple_surface"
     app:strokeWidth="0dp">
 
     <LinearLayout
@@ -18,26 +19,22 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp">
+        android:paddingHorizontal="@dimen/sl_row_pad"
+        android:paddingVertical="11dp">
 
         <TextView
             android:id="@+id/label"
+            style="@style/SL.RowTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/wantedsans_medium"
-            android:textColor="@color/text"
-            android:textSize="15.5sp"
+            android:ellipsize="none"
+            android:maxLines="4"
             tools:text="! 로 시작"/>
 
         <TextView
             android:id="@+id/description"
+            style="@style/AgentRowBody"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:fontFamily="@font/wantedsans_medium"
-            android:textColor="@color/agent_text_muted"
-            android:textSize="12.5sp"
             android:visibility="gone"
             tools:text="카카오톡 봇에서 가장 흔한 방식이에요."
             tools:visibility="visible"/>

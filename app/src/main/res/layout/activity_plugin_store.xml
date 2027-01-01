@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/sl_canvas"
     tools:context=".ui.plugins.store.PluginStoreActivity">
 
     <androidx.fragment.app.FragmentContainerView
@@ -13,6 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 
+    <!-- Raised over the page once a plugin waits for the app to restart. -->
     <LinearLayout
         android:id="@+id/restartBar"
         android:layout_width="match_parent"
@@ -20,12 +21,12 @@
         android:layout_gravity="bottom"
         android:layout_margin="16dp"
         android:background="@drawable/bg_store_restart"
-        android:elevation="10dp"
+        android:elevation="8dp"
         android:gravity="center_vertical"
-        android:minHeight="60dp"
+        android:minHeight="56dp"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="8dp"
+        android:paddingStart="@dimen/sl_row_pad"
+        android:paddingEnd="10dp"
         android:visibility="invisible"
         tools:visibility="visible">
 
@@ -38,26 +39,20 @@
 
         <TextView
             android:id="@+id/restartText"
+            style="@style/SL.Text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
+            android:layout_marginHorizontal="@dimen/sl_row_gap"
             android:layout_weight="1"
-            android:fontFamily="@font/nanumsquare_neo_bold"
-            android:textColor="@color/store_star"
+            android:fontFamily="@font/wantedsans_medium"
+            android:lineSpacingExtra="2dp"
             android:textSize="13sp"
             tools:text="플러그인 2개가 재시작을 기다리고 있어요"/>
 
         <TextView
             android:id="@+id/restartAction"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_store_gold_pill"
-            android:fontFamily="@font/nanumsquare_neo_extrabold"
-            android:gravity="center"
-            android:paddingHorizontal="18dp"
-            android:text="@string/plugin_restart"
-            android:textColor="@color/store_on_gold"
-            android:textSize="13sp"/>
+            style="@style/SL.Btn.Primary.Sm"
+            android:text="@string/plugin_restart"/>
     </LinearLayout>
 
     <dev.mooner.starlight.ui.plugins.store.SparkleBurstView

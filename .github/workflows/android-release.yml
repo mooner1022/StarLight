@@ -83,7 +83,7 @@ jobs:
           echo "::error::$dump differs from PluginCore/api/PluginCore.api. Copy the current dump over it before releasing."
           exit 1
         fi
-        ./gradlew :PluginCore:checkKotlinAbi
+        ./gradlew :PluginCore:checkKotlinAbi :ConfigDSL:checkKotlinAbi
 
     - name: Run unit tests
       run: ./gradlew testFullDebugUnitTest :docs-processor:test

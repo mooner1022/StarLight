@@ -2,6 +2,7 @@ package dev.mooner.configdsl
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -9,6 +10,8 @@ import android.widget.TextView
 import androidx.annotation.CallSuper
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import coil.size.Scale
@@ -39,18 +42,31 @@ abstract class DefaultViewHolder(itemView: View): BaseViewHolder(itemView) {
     open val title       : TextView  = itemView.findViewById(R.id.title)
     open val description : TextView  = itemView.findViewById(R.id.description)
 
+    init {
+        alignIconWithTitle(itemView.findViewById(R.id.icon), itemView.findViewById(R.id.title))
+    }
+
+    /** A row that is turned off, as one that depends on a switch which is off is, is dimmed and can't be pressed. */
     @CallSuper
     override fun setEnabled(enabled: Boolean) {
         itemView.isEnabled    = enabled
-        itemView.alpha        = if (enabled) 1f else DISABLED_ALPHA
+        itemView.alpha        = if (enabled) 1f else ResourcesCompat.getFloat(context.resources, R.dimen.sl_dependency_alpha)
         icon.isEnabled        = enabled
         title.isEnabled       = enabled
         description.isEnabled = enabled
     }
+}
 
-    private companion object {
-        const val DISABLED_ALPHA = 0.38f
-    }
+/**
+ * Tells the [icon] of a row where its middle is against a line of text, for a row that hangs its icon on its
+ * [title]'s baseline: the middle of the icon then falls on the middle of the letters of the title's first line,
+ * however much room the platform leaves over and under them, and however many lines the title takes.
+ */
+private fun alignIconWithTitle(icon: ImageView?, title: TextView?) {
+    val height = icon?.layoutParams?.height?.takeIf { it > 0 } ?: return
+    val letters = Rect()
+    (title ?: return).paint.getTextBounds("한", 0, 1, letters)
+    icon.baseline = (height - letters.top - letters.bottom + 1) / 2
 }
 
 data class IconInfo(
@@ -71,7 +87,12 @@ data class IconInfo(
                 iconFile != null ->
                     load(iconFile) { scale(Scale.FIT) }
             }
-            imageTintList = iconTintColor?.let { ColorStateList.valueOf(ConfigDSL.iconTint(context, it)) }
+            imageTintList = when {
+                iconTintColor != null -> ColorStateList.valueOf(ConfigDSL.iconTint(context, iconTintColor))
+                // A line icon is drawn in the secondary ink; a picture from a file keeps its own colours.
+                iconFile == null -> ContextCompat.getColorStateList(context, R.color.sl_text_2)
+                else -> null
+            }
         }
     }
 
@@ -136,6 +157,16 @@ abstract class ConfigOption<VH: BaseViewHolder, T: Any> {
 
     abstract val hasError: Boolean
 
+    /**
+     * Whether this option keeps a value in the config. One that only shows something or does something, as an info
+     * row and a button do, keeps none: it can stand on the status face of a screen that has one, where nothing is
+     * saved (see [dev.mooner.configdsl.options.CategoryConfigOption.FLAG_STATUS]).
+     *
+     * @since 1.3.0
+     */
+    open val storesValue: Boolean
+        get() = true
+
     abstract fun onCreateViewHolder(parent: ViewGroup): VH
 
     abstract fun onDraw(holder: VH, data: T)
@@ -193,6 +224,9 @@ abstract class ConfigOption<VH: BaseViewHolder, T: Any> {
     internal val bindings: MutableList<OptionBinding> = arrayListOf()
 
     internal var visibleRule: ValueRule? = null
+
+    /** The kinds of call whose failure was told once already, of those told only once. */
+    internal val reportedCalls: MutableSet<String> = hashSetOf()
 
     @Volatile
     internal var scope: CoroutineScope? = null

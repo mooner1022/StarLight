@@ -4,6 +4,8 @@ import dev.mooner.starlight.api.ApiLevels
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.Session.projectManager
 import dev.mooner.starlight.plugincore.project.Project
+import dev.mooner.starlight.plugincore.translation.Locale
+import dev.mooner.starlight.plugincore.translation.translate
 import dev.mooner.starlight.plugincore.utils.getStarLightDirectory
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -12,9 +14,13 @@ import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+
+/** A project that can't be imported as it is, as one like it is here; [copyName] is free for a copy of it. */
+internal class ProjectExistsException(val copyName: String): IllegalArgumentException("The project is already here")
 
 /**
  * Moves projects in and out of StarLight as zip files through the system file picker. Google Play
@@ -25,6 +31,9 @@ internal object ProjectArchive {
 
     private const val INFO_FILE_NAME = "project.json"
     private const val KEY_ENABLED = "isEnabled"
+    private const val KEY_SHUTDOWN = "shutdown"
+    private const val KEY_NAME = "name"
+    private const val KEY_ID = "id"
     private val SKIPPED_FILES = setOf("logs.json")
     /** The debug room's chats and the files bots sent there, which can be large and are only for testing. */
     private val SKIPPED_DIRS = setOf("debugroom")
@@ -48,13 +57,14 @@ internal object ProjectArchive {
 
     /**
      * Unpacks a zip made by [export], with its files at the root or in one folder, as a new project
-     * and loads it. Refuses a project whose name or id is already taken.
+     * and loads it. One whose name or id is taken comes in [asCopy], with a name and an id of its own, or is refused
+     * with a [ProjectExistsException].
      *
      * The project comes in turned off, however it was exported: one that was on would be compiled and answer real
      * chats the moment it is imported, which the user didn't ask for. [keepEnabled] leaves it as it was, for putting
      * back a project that was here.
      */
-    fun import(input: InputStream, keepEnabled: Boolean = false): Project {
+    fun import(input: InputStream, keepEnabled: Boolean = false, asCopy: Boolean = false): Project {
         val baseDir = getStarLightDirectory()
         val staging = baseDir.resolve(".project-import").apply {
             deleteRecursively()
@@ -64,20 +74,29 @@ internal object ProjectArchive {
             unzip(input, staging)
             val root = staging.takeIf { it.resolve(INFO_FILE_NAME).isFile }
                 ?: staging.listFiles()?.singleOrNull { it.isDirectory && it.resolve(INFO_FILE_NAME).isFile }
-                ?: throw IllegalArgumentException("$INFO_FILE_NAME not found")
+                ?: throw IllegalArgumentException(translate {
+                    Locale.ENGLISH { "It has no $INFO_FILE_NAME" }
+                    Locale.KOREAN  { "$INFO_FILE_NAME 파일이 없어요" }
+                })
 
+            val infoFile = root.resolve(INFO_FILE_NAME)
             if (!keepEnabled)
-                turnOff(root.resolve(INFO_FILE_NAME))
+                turnOff(infoFile)
             val info = Session.projectLoader.readProjectInfo(root)
-            val name = info.name
-            require(name.isNotBlank() && name != "." && name != ".." && name.none { it == '/' || it == '\\' }) {
-                "Invalid project name: $name"
+            require(info.name.isNotBlank() && info.name != "." && info.name != ".." && info.name.none { it == '/' || it == '\\' }) {
+                translate {
+                    Locale.ENGLISH { "Invalid project name: ${info.name}" }
+                    Locale.KOREAN  { "올바르지 않은 프로젝트 이름이에요: ${info.name}" }
+                }
             }
-            require(projectManager.getProjectByName(name) == null) { "A project named '$name' already exists" }
-            require(projectManager.getProjectById(info.id.toString()) == null) { "This project is already here" }
+            val name = freeName(info.name)
+            if (name != info.name || projectManager.getProjectById(info.id.toString()) != null) {
+                if (!asCopy)
+                    throw ProjectExistsException(name)
+                makeCopy(infoFile, name)
+            }
 
-            val target = baseDir.resolve("projects").resolve(name)
-            require(!target.exists()) { "A folder named '$name' already exists" }
+            val target = projectFolder(name)
             try {
                 if (!root.renameTo(target)) {
                     root.copyRecursively(target)
@@ -94,12 +113,25 @@ internal object ProjectArchive {
         }
     }
 
-    /** Sets the project in [infoFile] to off. Only that key changes: the rest of the file stays as it was exported. */
-    internal fun turnOff(infoFile: File) {
+    /** [name], or the first of `name-2`, `name-3` and so on that no project and no folder has. */
+    private fun freeName(name: String): String =
+        (sequenceOf(name) + generateSequence(2, Int::inc).map { "$name-$it" })
+            .first { projectManager.getProjectByName(it, ignoreCase = true) == null && !isProjectFolderTaken(it) }
+
+    /** Sets the project in [infoFile] to off, and not because of an error it had where it was exported. */
+    internal fun turnOff(infoFile: File) =
+        editInfo(infoFile, KEY_ENABLED to JsonPrimitive(false), KEY_SHUTDOWN to null)
+
+    /** Makes the project in [infoFile] another one than the one it was exported from, named [name]. */
+    internal fun makeCopy(infoFile: File, name: String) =
+        editInfo(infoFile, KEY_NAME to JsonPrimitive(name), KEY_ID to JsonPrimitive(UUID.randomUUID().toString()))
+
+    /** Changes only the keys of [changes], taking out those set to `null`: the rest stays as it was exported. */
+    private fun editInfo(infoFile: File, vararg changes: Pair<String, JsonPrimitive?>) {
         val info = Json.parseToJsonElement(infoFile.readText()).jsonObject
-        if (info[KEY_ENABLED] == JsonPrimitive(false))
-            return
-        infoFile.writeText(JsonObject(info + (KEY_ENABLED to JsonPrimitive(false))).toString())
+        val edited = JsonObject((info + changes).mapNotNull { (key, value) -> value?.let { key to it } }.toMap())
+        if (edited != info)
+            infoFile.writeText(edited.toString())
     }
 
     private fun unzip(input: InputStream, dir: File) {

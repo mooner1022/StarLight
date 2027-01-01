@@ -1,5 +1,6 @@
 package dev.mooner.starlight.utils
 
+import android.graphics.drawable.LayerDrawable
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
@@ -44,11 +45,24 @@ private val LOG = LoggerFactory.logger {  }
 fun bindPageHeader(scroll: NestedScrollView, header: ViewSkyHeaderBinding, vararg alsoFading: View) {
     header.nightStars?.brightness = 0.75f
 
+    // The page's back button floats over the content: once rows scroll under it, it gets a disc to stand on.
+    val backDisc = (scroll.parent as? android.view.ViewGroup)?.findViewById<View>(R.id.leave)?.let { back ->
+        // A background with insets would replace the button's own padding, and with it the arrow's size.
+        val padding = intArrayOf(back.paddingLeft, back.paddingTop, back.paddingRight, back.paddingBottom)
+        back.setBackgroundResource(R.drawable.bg_page_back)
+        back.setPadding(padding[0], padding[1], padding[2], padding[3])
+        (back.background?.mutate() as? LayerDrawable)?.findDrawableByLayerId(R.id.page_back_chip)
+    }
+    backDisc?.alpha = 0
+    val discFrom = dpToPx(scroll.context, 40f)
+    val discOver = dpToPx(scroll.context, 40f)
+
     scroll.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
         val alpha = (1f - scrollY / 200f).coerceIn(0f, 1f)
         header.root.alpha = alpha
         for (view in alsoFading)
             view.alpha = alpha
+        backDisc?.alpha = (((scrollY - discFrom) / discOver).coerceIn(0f, 1f) * 255).toInt()
     })
 }
 
@@ -191,21 +205,20 @@ private fun ComponentActivity.showPageBehindSystemBars(rootView: View) {
 }
 
 /**
- * Makes the sky taller by [topInset], the status bar's height, so that it runs up behind the status bar
- * while everything in it that is placed against the title keeps its place below that line.
+ * Turns the sky into the backdrop of a page that shows the app's own mark: the emblem stands upright in the
+ * middle, in the place that `view_app_mark` leaves for it above the name, and the sky gathers around it there
+ * and not at the header's end.
  */
-/**
- * Turns the sky into the backdrop of a page whose own mark is the emblem: the emblem stands upright in the
- * middle, [sizeDp] across with its center [centerFromTopDp] below the status bar, and the sky gathers around
- * it there and not at the header's end.
- */
-fun ViewSkyHeaderBinding.showEmblemCentered(sizeDp: Float, centerFromTopDp: Float) {
-    val density = root.resources.displayMetrics.density
-    emblem.showCentered(sizeDp * density, centerFromTopDp * density, washSpread = 1.5f)
+fun ViewSkyHeaderBinding.showAppMark() {
+    emblem.showCentered(size = dpToPx(root.context, 100f), centerFromTop = dpToPx(root.context, 74f), washSpread = 1.5f)
     // The night's glow at the end of the header would sit to one side of a centered emblem.
     nightGlow?.isVisible = false
 }
 
+/**
+ * Makes the sky taller by [topInset], the status bar's height, so that it runs up behind the status bar
+ * while everything in it that is placed against the title keeps its place below that line.
+ */
 fun ViewSkyHeaderBinding.extendBehindStatusBar(topInset: Int) {
     root.updateLayoutParams {
         height = root.resources.getDimensionPixelSize(R.dimen.sky_header_height) + topInset

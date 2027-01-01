@@ -9,6 +9,7 @@ import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.model.TurnUsage
 import dev.mooner.starlight.agent.provider.ProviderKind
 import dev.mooner.starlight.agent.runtime.LiveRun
+import dev.mooner.starlight.ui.common.RoundedCodePlugin
 import io.noties.markwon.AbstractMarkwonPlugin
 import io.noties.markwon.LinkResolver
 import io.noties.markwon.Markwon
@@ -27,8 +28,9 @@ internal object AgentUi {
         build(context, linkResolver)
 
     private fun build(context: Context, linkResolver: LinkResolver?): Markwon {
-        val mono = ResourcesCompat.getFont(context, R.font.jbmono_nl_regular)
+        val mono = ResourcesCompat.getFont(context, R.font.maple_mono_nl_regular)
         return Markwon.builder(context)
+            .usePlugin(RoundedCodePlugin())
             .usePlugin(object : AbstractMarkwonPlugin() {
                 override fun configureConfiguration(builder: MarkwonConfiguration.Builder) {
                     if (linkResolver != null)
@@ -97,6 +99,15 @@ internal object AgentUi {
 
     fun dp(context: Context, value: Int): Int =
         (value * context.resources.displayMetrics.density).toInt()
+
+    /** How long the step going on now has taken, as the chat's working line ends: "· 4s", "· 1m 13s". */
+    fun elapsed(context: Context, millis: Long): String {
+        val seconds = millis / 1000
+        return if (seconds < 60)
+            context.getString(R.string.agent_elapsed_seconds, seconds)
+        else
+            context.getString(R.string.agent_elapsed_minutes, seconds / 60, seconds % 60)
+    }
 }
 
 /**

@@ -7,6 +7,9 @@
 package dev.mooner.starlight.core
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -58,7 +61,13 @@ internal object CrashGuard {
         val blocked: Crash? = null,
         /** The next start is to be a safe one; only that one. */
         val safeStart: Boolean = false,
-    )
+        /** The crashes up to this time are ones the user has seen. */
+        val seenMillis: Long = 0,
+    ) {
+        /** The latest crash, unless the user has seen it. */
+        val unseen: Crash?
+            get() = crashes.lastOrNull()?.takeIf { it.time > seenMillis }
+    }
 
     /** A start that ended without an error report. */
     internal const val INTERRUPTED = "interrupted"
@@ -74,6 +83,10 @@ internal object CrashGuard {
     private val json = Json { ignoreUnknownKeys = true }
 
     private lateinit var file: File
+
+    private val mUnseen = MutableStateFlow<Crash?>(null)
+    /** The latest crash that the app came back from, until the user has seen it. */
+    val unseen: StateFlow<Crash?> = mUnseen.asStateFlow()
 
     fun init(context: Context) {
         file = File(context.noBackupFilesDir, "crash_guard.json")
@@ -117,6 +130,11 @@ internal object CrashGuard {
     @Synchronized
     fun dismiss(safeStart: Boolean = false) =
         save(State(safeStart = safeStart))
+
+    /** The user has seen what happened. */
+    @Synchronized
+    fun see() =
+        load().let { state -> save(state.copy(seenMillis = state.crashes.lastOrNull()?.time ?: 0)) }
 
     internal fun recorded(state: State, crash: Crash): State =
         state.copy(
@@ -183,6 +201,7 @@ internal object CrashGuard {
         }
 
     private fun save(state: State) {
+        mUnseen.value = state.unseen
         try {
             val temp = File(file.path + ".tmp")
             temp.writeText(json.encodeToString(State.serializer(), state))

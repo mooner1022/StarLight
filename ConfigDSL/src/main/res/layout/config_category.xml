@@ -2,45 +2,38 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/transparent">
+    android:layout_height="wrap_content">
 
+    <!-- The group's name: a label over it, with nothing in front. -->
     <TextView
         android:id="@+id/title"
+        style="@style/SL.SectionLabel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
         android:layout_marginTop="16dp"
-        android:fontFamily="@font/nanumsquare_round_extrabold"
-        android:text="TEXT"
+        android:layout_marginEnd="4dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textSize="14sp"
-        android:layout_marginStart="@dimen/card_radius"
-        android:layout_marginEnd="@dimen/card_radius"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        tools:text="TEXT"/>
 
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
+    <!-- The group is one card; its rows are parted by hairlines that start at their text. -->
+    <LinearLayout
+        android:id="@+id/itemContainer"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        app:layout_goneMarginTop="12dp"
-        app:cardBackgroundColor="@color/cardview"
-        app:cardElevation="0dp"
-        app:cardMaxElevation="0dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_sl_card"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/title"
-        app:cardCornerRadius="@dimen/card_radius">
-
-        <LinearLayout
-            android:id="@+id/itemContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"/>
-    </androidx.cardview.widget.CardView>
+        app:layout_goneMarginTop="12dp"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

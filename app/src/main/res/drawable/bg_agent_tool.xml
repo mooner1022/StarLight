@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What a tool was given and what it returned, under its line. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/agent_surface"/>
-    <corners android:radius="16dp"/>
+    <solid android:color="@color/sl_fill_1"/>
+    <corners android:radius="@dimen/sl_radius_sm"/>
 </shape>

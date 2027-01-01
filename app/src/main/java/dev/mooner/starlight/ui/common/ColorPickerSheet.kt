@@ -9,7 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
@@ -17,6 +16,7 @@ import androidx.core.widget.doAfterTextChanged
 import com.google.android.flexbox.FlexboxLayout
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.SheetColorPickerBinding
+import dev.mooner.configdsl.R as SlR
 
 /**
  * Picks a color in the app's sheet: one of [colors], then one of its shades if it has any, or with [allowCustom] any
@@ -35,7 +35,7 @@ fun Context.showColorPickerSheet(
     var result: Int? = null
     val sheet = showSheet {
         this.title = title
-        icon = R.drawable.ic_round_palette_24
+        icon = SlR.drawable.ic_sl_palette
         content(picker.view)
         negative(R.string.cancel)
         positive(R.string.ok) { result = picker.current }
@@ -69,9 +69,9 @@ private class ColorPicker(
     private var alpha = selected?.let(Color::alpha) ?: 0xFF
 
     private val density = context.resources.displayMetrics.density
-    private val behind = ContextCompat.getColor(context, R.color.cardview)
-    private val ring = ContextCompat.getColor(context, R.color.main_bright)
-    private val border = ColorUtils.setAlphaComponent(ContextCompat.getColor(context, R.color.text), 0x40)
+    private val behind = ContextCompat.getColor(context, SlR.color.sl_surface)
+    private val ring = ContextCompat.getColor(context, SlR.color.sl_gold_deep)
+    private val border = ColorUtils.setAlphaComponent(ContextCompat.getColor(context, SlR.color.sl_text_1), 0x40)
 
     /** Set while this writes into the field, so the field doesn't write back. */
     private var isUpdatingField = false
@@ -122,16 +122,10 @@ private class ColorPicker(
     private fun showCustom(custom: Boolean) {
         binding.palettePage.isVisible = !custom
         binding.custom.isVisible = custom
-        binding.modePalette.setPicked(!custom)
-        binding.modeCustom.setPicked(custom)
+        binding.modePalette.setSegmentPicked(!custom)
+        binding.modeCustom.setSegmentPicked(custom)
         if (!custom)
             renderPalette()
-    }
-
-    private fun TextView.setPicked(picked: Boolean) {
-        background = if (picked) ContextCompat.getDrawable(context, R.drawable.bg_segment_selected) else null
-        setTextColor(ContextCompat.getColor(context, if (picked) R.color.agent_on_gold else R.color.agent_text))
-        isSelected = picked
     }
 
     private fun pick(color: Int, source: Source) {
@@ -209,7 +203,7 @@ private class ColorPicker(
                 FrameLayout.LayoutParams(size - margin, size - margin, Gravity.CENTER))
             if (isPicked)
                 addView(ImageView(context).apply {
-                    setImageResource(dev.mooner.configdsl.R.drawable.ic_round_check_24)
+                    setImageResource(SlR.drawable.ic_sl_check)
                     imageTintList = ColorStateList.valueOf(checkColorOn(shown))
                 }, FrameLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt(), Gravity.CENTER))
             setOnClickListener { pick(color, Source.PALETTE) }
@@ -225,7 +219,7 @@ private class ColorPicker(
         }
 
     private fun checkColorOn(color: Int): Int {
-        val dark = ContextCompat.getColor(context, R.color.store_night_light)
+        val dark = ContextCompat.getColor(context, SlR.color.sl_on_gold)
         return if (ColorUtils.calculateContrast(dark, color) >= ColorUtils.calculateContrast(Color.WHITE, color)) dark else Color.WHITE
     }
 

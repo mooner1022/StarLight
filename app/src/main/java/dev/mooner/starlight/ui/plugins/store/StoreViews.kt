@@ -27,6 +27,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -116,7 +117,11 @@ class StarFieldView @JvmOverloads constructor(
 
     private val animator = TimeAnimator().apply {
         setTimeListener { _, total, _ ->
-            time = total / 1000f
+            val now = total / 1000f
+            // The twinkle is slow, so a few frames a second are enough to carry it; a shooting star takes them all.
+            if (shooting == null && now - time < FRAME_INTERVAL)
+                return@setTimeListener
+            time = now
             if (shooting == null && time >= nextShootingAt && width > 0)
                 shooting = ShootingStar(
                     startX = width * Random.nextFloat() * 0.6f + width * 0.35f,
@@ -212,7 +217,7 @@ class StarFieldView @JvmOverloads constructor(
         // Still while nobody sees it: hidden by day, or under another screen.
         if (!isVisible) {
             animator.cancel()
-        } else if (!animator.isStarted) {
+        } else if (!animator.isStarted && ValueAnimator.areAnimatorsEnabled()) {
             // The animator counts from zero again each time it starts, so what is timed against it starts over.
             time = 0f
             shooting = null
@@ -225,6 +230,11 @@ class StarFieldView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         animator.cancel()
         super.onDetachedFromWindow()
+    }
+
+    private companion object {
+        /** In seconds. */
+        const val FRAME_INTERVAL = 0.066f
     }
 }
 
@@ -380,9 +390,9 @@ class StoreInstallButton @JvmOverloads constructor(
     private val fill = View(context)
     private val label = TextView(context)
 
-    private val goldColor = context.getColor(R.color.store_gold)
-    private val softColor = context.getColor(R.color.store_gold_soft)
-    private val restartColor = context.getColor(R.color.store_restart_button)
+    private val goldColor = context.getColor(SlR.color.sl_gold_primary)
+    private val softColor = context.getColor(SlR.color.sl_gold_soft)
+    private val fillColor = context.getColor(SlR.color.sl_fill_1)
 
     private var state: StoreInstallState? = null
     private var colorAnimator: ValueAnimator? = null
@@ -393,8 +403,13 @@ class StoreInstallButton @JvmOverloads constructor(
     var compact: Boolean = false
         set(value) {
             field = value
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (value) 12f else 15f)
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (value) 12f else 13.5f)
+            radius = resources.getDimension(if (value) SlR.dimen.sl_radius_btn_sm else SlR.dimen.sl_radius_btn)
+            shape.cornerRadius = radius
+            invalidateOutline()
         }
+
+    private var radius = 0f
 
     init {
         background = shape
@@ -404,12 +419,12 @@ class StoreInstallButton @JvmOverloads constructor(
         clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, view.height / 2f)
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
             }
         }
         fill.background = GradientDrawable(
             GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(context.getColor(R.color.store_gold_deep), goldColor)
+            intArrayOf(context.getColor(SlR.color.sl_gold_deep), goldColor)
         )
         fill.alpha = 0.55f
         fill.pivotX = 0f
@@ -417,14 +432,10 @@ class StoreInstallButton @JvmOverloads constructor(
         addView(fill, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         label.gravity = Gravity.CENTER
         label.maxLines = 1
-        label.typeface = ResourcesCompat.getFont(context, R.font.nanumsquare_neo_bold)
+        label.typeface = ResourcesCompat.getFont(context, R.font.wantedsans_bold)
+        label.includeFontPadding = false
         addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         compact = false
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        shape.cornerRadius = h / 2f
     }
 
     fun setState(state: StoreInstallState, animate: Boolean) {
@@ -444,17 +455,18 @@ class StoreInstallButton @JvmOverloads constructor(
         }
         val (backgroundColor, textColor) = when (state) {
             StoreInstallState.NotInstalled,
-            is StoreInstallState.UpdateAvailable -> goldColor to context.getColor(R.color.store_on_gold)
-            StoreInstallState.PendingRestart     -> restartColor to goldColor
+            is StoreInstallState.UpdateAvailable -> goldColor to context.getColor(SlR.color.sl_on_gold)
+            // Restarting is the next thing to do, though not this page's main one: the soft gold of a tonal button.
+            StoreInstallState.PendingRestart     -> softColor to context.getColor(SlR.color.sl_text_gold)
             is StoreInstallState.Downloading,
-            StoreInstallState.Verifying          -> softColor to context.getColor(R.color.text)
+            StoreInstallState.Verifying          -> softColor to context.getColor(SlR.color.sl_text_1)
             StoreInstallState.Installed,
-            StoreInstallState.Incompatible       -> softColor to context.getColor(R.color.text_sub)
+            StoreInstallState.Incompatible       -> fillColor to context.getColor(SlR.color.sl_text_2)
         }
         isEnabled = state == StoreInstallState.NotInstalled ||
                 state is StoreInstallState.UpdateAvailable ||
                 state == StoreInstallState.PendingRestart
-        alpha = if (state == StoreInstallState.Incompatible) 0.6f else 1f
+        alpha = if (state == StoreInstallState.Incompatible) DISABLED_ALPHA else 1f
 
         val sameKind = previous is StoreInstallState.Downloading && state is StoreInstallState.Downloading
         if (animate && previous != null && !sameKind)
@@ -547,5 +559,10 @@ class StoreInstallButton @JvmOverloads constructor(
         pulseAnimator?.cancel()
         pulseAnimator = null
         super.onDetachedFromWindow()
+    }
+
+    private companion object {
+        /** A plugin this app can't run: the look of a disabled control. */
+        const val DISABLED_ALPHA = 0.38f
     }
 }

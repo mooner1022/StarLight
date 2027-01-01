@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- An outlined button with no fill: the ring around the button's rounded rectangle. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/transparent" />
-    <corners android:radius="10dp" />
-    <stroke android:width="4px" android:color="#696969" />
+    <corners android:radius="@dimen/sl_radius_btn" />
+    <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_ring" />
 </shape>

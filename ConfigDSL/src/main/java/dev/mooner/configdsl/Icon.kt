@@ -2,6 +2,13 @@ package dev.mooner.configdsl
 
 import androidx.annotation.DrawableRes
 
+/**
+ * The icons an option, a button or a plugin can name.
+ *
+ * Add new ones at the end only, and never rename, reorder or remove one. Plugins are built against these names, a
+ * serialized [Icon] is saved by its [name], and the buttons a user adds to a project are saved by their position
+ * ([ordinal]): an icon put in the middle would turn every button after it into another.
+ */
 @Suppress("unused")
 enum class Icon(
     @DrawableRes
@@ -261,5 +268,268 @@ enum class Icon(
     ),
     WRAP_TEXT(
         drawableRes = R.drawable.ic_round_wrap_text_24
+    ),
+
+    // Added in 1.3.0, after everything before it: see the note on this enum.
+    HOME(
+        drawableRes = R.drawable.ic_sl_home
+    ),
+    SEARCH(
+        drawableRes = R.drawable.ic_sl_search
+    ),
+    MENU(
+        drawableRes = R.drawable.ic_sl_menu
+    ),
+    MORE(
+        drawableRes = R.drawable.ic_sl_more
+    ),
+    ARROW_BACK(
+        drawableRes = R.drawable.ic_sl_arrow_left
+    ),
+    ARROW_DOWNWARD(
+        drawableRes = R.drawable.ic_sl_arrow_down
+    ),
+    UNFOLD_LESS(
+        drawableRes = R.drawable.ic_sl_unfold_less
+    ),
+    SORT(
+        drawableRes = R.drawable.ic_sl_sort
+    ),
+    FILTER(
+        drawableRes = R.drawable.ic_sl_filter
+    ),
+    PLAY(
+        drawableRes = R.drawable.ic_sl_play
+    ),
+    STOP(
+        drawableRes = R.drawable.ic_sl_stop
+    ),
+    SAVE(
+        drawableRes = R.drawable.ic_sl_save
+    ),
+    UNDO(
+        drawableRes = R.drawable.ic_sl_rewind
+    ),
+    ATTACH(
+        drawableRes = R.drawable.ic_sl_attach
+    ),
+    CHAT(
+        drawableRes = R.drawable.ic_sl_chat
+    ),
+    REPLY(
+        drawableRes = R.drawable.ic_sl_reply
+    ),
+    USERS(
+        drawableRes = R.drawable.ic_sl_users
+    ),
+    VISIBILITY(
+        drawableRes = R.drawable.ic_sl_eye
+    ),
+    SHIELD(
+        drawableRes = R.drawable.ic_sl_shield
+    ),
+    SPARKLE(
+        drawableRes = R.drawable.ic_sl_sparkle
+    ),
+    LIGHTBULB(
+        drawableRes = R.drawable.ic_sl_thinking
+    ),
+    PALETTE(
+        drawableRes = R.drawable.ic_sl_palette
+    ),
+    IMAGE(
+        drawableRes = R.drawable.ic_sl_image
+    ),
+    CALENDAR(
+        drawableRes = R.drawable.ic_sl_calendar
+    ),
+    CODE(
+        drawableRes = R.drawable.ic_sl_code
+    ),
+    TOOLS(
+        drawableRes = R.drawable.ic_sl_tools
+    ),
+    SERVER(
+        drawableRes = R.drawable.ic_sl_server
+    ),
+    SCREEN(
+        drawableRes = R.drawable.ic_sl_screen
+    ),
+    WIFI(
+        drawableRes = R.drawable.ic_sl_wifi
+    ),
+    PULSE(
+        drawableRes = R.drawable.ic_sl_pulse
+    ),
+    BAR_CHART(
+        drawableRes = R.drawable.ic_sl_usage
+    ),
+    TASKS(
+        drawableRes = R.drawable.ic_sl_tasks
+    ),
+    LOGS(
+        drawableRes = R.drawable.ic_sl_logs
+    ),
+    NOTE(
+        drawableRes = R.drawable.ic_sl_note
+    ),
+    FILE_ADD(
+        drawableRes = R.drawable.ic_sl_file_add
+    ),
+    PLUGINS(
+        drawableRes = R.drawable.ic_sl_plugins
+    ),
+    VIEW_DAY(
+        drawableRes = R.drawable.ic_sl_view_day
+    ),
+    ALIGN_RIGHT(
+        drawableRes = R.drawable.ic_sl_align_right
+    ),
+    UNFOLD_MORE(
+        drawableRes = R.drawable.ic_sl_unfold_more
+    ),
+    PAUSE(
+        drawableRes = R.drawable.ic_sl_pause
+    ),
+    UPLOAD(
+        drawableRes = R.drawable.ic_sl_upload
+    ),
+    CLOUD_UPLOAD(
+        drawableRes = R.drawable.ic_sl_cloud_upload
+    ),
+    CLOUD_OFF(
+        drawableRes = R.drawable.ic_sl_cloud_off
+    ),
+    SYNC(
+        drawableRes = R.drawable.ic_sl_sync
+    ),
+    HISTORY(
+        drawableRes = R.drawable.ic_sl_history
+    ),
+    HOURGLASS(
+        drawableRes = R.drawable.ic_sl_hourglass
+    ),
+    ALARM(
+        drawableRes = R.drawable.ic_sl_alarm
+    ),
+    LOCK_OPEN(
+        drawableRes = R.drawable.ic_sl_lock_open
+    ),
+    VISIBILITY_OFF(
+        drawableRes = R.drawable.ic_sl_eye_off
+    ),
+    NOTIFICATIONS_OFF(
+        drawableRes = R.drawable.ic_sl_bell_off
+    ),
+    USER_ADD(
+        drawableRes = R.drawable.ic_sl_user_add
+    ),
+    GLOBE(
+        drawableRes = R.drawable.ic_sl_globe
+    ),
+    SMARTPHONE(
+        drawableRes = R.drawable.ic_sl_smartphone
+    ),
+    CAMERA(
+        drawableRes = R.drawable.ic_sl_camera
+    ),
+    MIC(
+        drawableRes = R.drawable.ic_sl_mic
+    ),
+    MUSIC(
+        drawableRes = R.drawable.ic_sl_music
+    ),
+    VIDEO(
+        drawableRes = R.drawable.ic_sl_video
+    ),
+    VOLUME(
+        drawableRes = R.drawable.ic_sl_volume
+    ),
+    HEADPHONES(
+        drawableRes = R.drawable.ic_sl_headphones
+    ),
+    AT(
+        drawableRes = R.drawable.ic_sl_at
+    ),
+    HASH(
+        drawableRes = R.drawable.ic_sl_hash
+    ),
+    EMOJI(
+        drawableRes = R.drawable.ic_sl_emoji
+    ),
+    HELP(
+        drawableRes = R.drawable.ic_sl_help
+    ),
+    BLOCK(
+        drawableRes = R.drawable.ic_sl_block
+    ),
+    FLAG(
+        drawableRes = R.drawable.ic_sl_flag
+    ),
+    TAG(
+        drawableRes = R.drawable.ic_sl_tag
+    ),
+    GIFT(
+        drawableRes = R.drawable.ic_sl_gift
+    ),
+    TROPHY(
+        drawableRes = R.drawable.ic_sl_trophy
+    ),
+    CROWN(
+        drawableRes = R.drawable.ic_sl_crown
+    ),
+    CART(
+        drawableRes = R.drawable.ic_sl_cart
+    ),
+    CARD(
+        drawableRes = R.drawable.ic_sl_card
+    ),
+    PAID(
+        drawableRes = R.drawable.ic_sl_paid
+    ),
+    BUG(
+        drawableRes = R.drawable.ic_sl_bug
+    ),
+    TERMINAL(
+        drawableRes = R.drawable.ic_sl_terminal
+    ),
+    DATABASE(
+        drawableRes = R.drawable.ic_sl_database
+    ),
+    CHIP(
+        drawableRes = R.drawable.ic_sl_chip
+    ),
+    ROBOT(
+        drawableRes = R.drawable.ic_sl_robot
+    ),
+    GAME(
+        drawableRes = R.drawable.ic_sl_game
+    ),
+    DICE(
+        drawableRes = R.drawable.ic_sl_dice
+    ),
+    FIRE(
+        drawableRes = R.drawable.ic_sl_fire
+    ),
+    BOLT(
+        drawableRes = R.drawable.ic_sl_bolt
+    ),
+    DROPLET(
+        drawableRes = R.drawable.ic_sl_droplet
+    ),
+    BOOK(
+        drawableRes = R.drawable.ic_sl_book
+    ),
+    MAP(
+        drawableRes = R.drawable.ic_sl_map
+    ),
+    COMPASS(
+        drawableRes = R.drawable.ic_sl_compass
+    ),
+    TREND(
+        drawableRes = R.drawable.ic_sl_trend
+    ),
+    PIE_CHART(
+        drawableRes = R.drawable.ic_sl_pie_chart
     ),
 }

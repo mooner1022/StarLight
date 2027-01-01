@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.divider.MaterialDividerItemDecoration
 import dev.mooner.configdsl.*
 import dev.mooner.configdsl.adapters.ConfigAdapter
+import dev.mooner.configdsl.adapters.FormRecyclerView
 import dev.mooner.configdsl.adapters.ListRecyclerAdapter
 import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.configdsl.utils.PrimitiveTypedString
@@ -89,7 +90,10 @@ data class ListConfigOption(
             adapter = recyclerAdapter
             if (itemDecorationCount == 0)
                 addItemDecoration(MaterialDividerItemDecoration(context, MaterialDividerItemDecoration.VERTICAL).apply {
+                    // A hairline between two items, none after the last.
                     isLastItemDecorated = false
+                    dividerColor = context.getColor(R.color.sl_line)
+                    dividerThickness = resources.getDimensionPixelSize(R.dimen.sl_stroke)
                 })
         }
         recyclerAdapter.notifyItemRangeInserted(0, data.size)
@@ -97,10 +101,7 @@ data class ListConfigOption(
         holder.buttonAddList.setOnClickListener {
             val configData: MutableMap<String, JsonElement> = mutableMapOf()
             val context = holder.itemView.context
-            val recycler = RecyclerView(context).apply {
-                overScrollMode = View.OVER_SCROLL_NEVER
-                isNestedScrollingEnabled = false
-            }
+            val recycler = FormRecyclerView(context)
             val configAdapter = ConfigAdapter.Builder(context) {
                 bind(recycler)
                 onValueUpdated { _, id, _, jsonData ->
@@ -154,6 +155,11 @@ data class ListConfigOption(
 
         val buttonAddList: Button = itemView.findViewById(R.id.buttonAdd)
         val recyclerViewList: RecyclerView = itemView.findViewById(R.id.recyclerView)
+
+        init {
+            // The items' presses stop at the inner list's rounded corners.
+            itemView.findViewById<View>(R.id.listBlock)?.clipToOutline = true
+        }
 
         internal var touchHelper: ItemTouchHelper? = null
 

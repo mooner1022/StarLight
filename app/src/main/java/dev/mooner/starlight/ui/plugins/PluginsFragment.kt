@@ -17,13 +17,18 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.mikepenz.fastadapter.FastAdapter
 import com.mikepenz.fastadapter.GenericItem
 import com.mikepenz.fastadapter.adapters.ItemAdapter
@@ -32,6 +37,7 @@ import dev.mooner.starlight.MainActivity
 import dev.mooner.starlight.BuildConfig
 import dev.mooner.starlight.R
 import dev.mooner.starlight.databinding.FragmentPluginsBinding
+import dev.mooner.starlight.databinding.ItemSheetActionBinding
 import dev.mooner.starlight.plugincore.Session.pluginManager
 import dev.mooner.starlight.plugincore.config.GlobalConfig
 import dev.mooner.starlight.plugincore.config.GlobalConfig.getDefaultCategory
@@ -44,11 +50,14 @@ import dev.mooner.starlight.plugincore.plugin.PluginCategory
 import dev.mooner.starlight.plugincore.plugin.PluginInfo
 import dev.mooner.starlight.plugincore.plugin.PluginState
 import dev.mooner.starlight.plugincore.plugin.StarlightPlugin
+import dev.mooner.starlight.ui.common.Sheet
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.ui.plugins.setup.PluginSetupPrompter
 import dev.mooner.starlight.ui.plugins.setup.pluginsNeedingSetup
 import dev.mooner.starlight.ui.plugins.setup.showPluginSetupSheet
 import dev.mooner.starlight.ui.plugins.store.PluginStoreActivity
+import dev.mooner.starlight.ui.presets.ListRowPosition
+import dev.mooner.starlight.ui.presets.setStartIcon
 import dev.mooner.starlight.utils.align.Align
 import dev.mooner.starlight.utils.align.toGridItems
 import dev.mooner.starlight.utils.createFailurePeek
@@ -58,6 +67,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import dev.mooner.configdsl.R as SlR
 
 class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callback {
 
@@ -104,13 +114,11 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
             updateAlignChip()
 
             alignPlugin.setOnClickListener(this@PluginsFragment)
-            pluginStore.setOnClickListener(this@PluginsFragment)
             searchPlugin.setOnClickListener(this@PluginsFragment)
             searchClose.setOnClickListener(this@PluginsFragment)
             installPlugin.setOnClickListener(this@PluginsFragment)
             // Play builds load no plugin code, so there is nothing to install.
             if (!BuildConfig.DYNAMIC_PLUGINS) {
-                pluginStore.visibility = View.GONE
                 installPlugin.visibility = View.GONE
             }
 
@@ -131,7 +139,11 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
             }
 
             recyclerViewPluginList.layoutManager = LinearLayoutManager(requireContext())
+            // FastAdapter tells of a new list by position: rows also found by ID would go missing where they were.
+            fastAdapter.setHasStableIds(false)
             recyclerViewPluginList.adapter = fastAdapter
+            // A row that changes only takes on another part of its card's shape: no cross-fade for that.
+            (recyclerViewPluginList.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
         }
 
         submitList()
@@ -151,6 +163,12 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
         }
     }
 
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // The text typed comes back on its own and filters the list again, so its bar has to show.
+        binding.searchBar.isVisible = binding.searchInput.text.isNotEmpty()
+    }
+
     override fun onResume() {
         super.onResume()
         if (_binding != null)
@@ -160,10 +178,9 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
     override fun onClick(view: View) {
         when(view.id) {
             R.id.align_plugin   -> showAlignDialog()
-            R.id.plugin_store   -> startActivity(Intent(requireContext(), PluginStoreActivity::class.java))
             R.id.search_plugin  -> setSearchVisible(binding.searchBar.visibility != View.VISIBLE)
             R.id.searchClose    -> setSearchVisible(false)
-            R.id.install_plugin -> pickPluginFile.launch(arrayOf("*/*"))
+            R.id.install_plugin -> showInstallSourceSheet()
         }
     }
 
@@ -177,7 +194,7 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.plugin_disable_title, info.name)
             message = getString(R.string.plugin_dependents_warning, dependents.joinToString())
-            icon = R.drawable.ic_round_warning_24
+            icon = SlR.drawable.ic_sl_warning
             positive(R.string.plugin_disable) {
                 setPluginEnabled(item, info, false)
             }
@@ -212,6 +229,44 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
 
     override fun onSetup(item: PluginListItem, plugin: StarlightPlugin) {
         requireContext().showPluginSetupSheet(plugin, viewLifecycleOwner) { onPluginsChanged() }
+    }
+
+    /**
+     * Where a new plugin comes from. The store leads, as that is where "install" takes most people; a file is for a
+     * plugin that isn't in it, or a build of one's own.
+     */
+    private fun showInstallSourceSheet() {
+        val context = requireContext()
+        lateinit var sheet: Sheet
+        sheet = context.showSheet {
+            lifecycleOwner = viewLifecycleOwner
+            title = getString(R.string.plugin_install_title)
+            icon = SlR.drawable.ic_sl_add
+            content { inflater, parent ->
+                fun source(@DrawableRes icon: Int, @StringRes title: Int, @StringRes description: Int, isMain: Boolean, open: () -> Unit) {
+                    val row = ItemSheetActionBinding.inflate(inflater, parent, true)
+                    row.icon.setImageResource(icon)
+                    row.title.setText(title)
+                    row.description.setText(description)
+                    if (isMain) {
+                        row.root.setCardBackgroundColor(ContextCompat.getColor(context, SlR.color.sl_gold_soft))
+                        row.icon.imageTintList = ContextCompat.getColorStateList(context, SlR.color.sl_text_gold)
+                    }
+                    row.root.setOnClickListener {
+                        sheet.dismiss()
+                        open()
+                    }
+                }
+                source(SlR.drawable.ic_sl_cloud_download, R.string.plugin_install_from_store,
+                    R.string.plugin_install_from_store_description, isMain = true) {
+                    startActivity(Intent(context, PluginStoreActivity::class.java))
+                }
+                source(SlR.drawable.ic_sl_file, R.string.plugin_install_from_file,
+                    R.string.plugin_install_from_file_description, isMain = false) {
+                    pickPluginFile.launch(arrayOf("*/*"))
+                }
+            }
+        }
     }
 
     private fun onPluginFilePicked(uri: Uri) {
@@ -284,7 +339,7 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.plugin_install_title)
             this.message = message
-            icon = R.drawable.ic_round_plugins_24
+            icon = SlR.drawable.ic_sl_plugins
             positive(R.string.plugin_install) {
                 installed = true
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -337,8 +392,8 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
         requireContext().showSheet {
             lifecycleOwner = viewLifecycleOwner
             title = getString(R.string.align_title)
-            icon = R.drawable.ic_round_sort_by_alpha_24
-            grid(aligns.toGridItems(), selected = aligns.indexOf(alignState)) { sheet, index ->
+            icon = SlR.drawable.ic_sl_sort
+            grid(aligns.toGridItems(requireContext()), selected = aligns.indexOf(alignState)) { sheet, index ->
                 alignState = aligns[index]
                 isReversed = sheet.isChecked(0)
                 update()
@@ -388,6 +443,10 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
         val order = groups.keys.sortedBy(PluginCategory::ordinal)
         return order.flatMapIndexed { i, category ->
             val members = groups.getValue(category)
+            // A category is one card: its header is the top of it, and its plugins are the rest.
+            members.forEachIndexed { index, item ->
+                item.rowPosition = if (index == members.lastIndex) ListRowPosition.BOTTOM else ListRowPosition.MIDDLE
+            }
             listOf(PluginCategoryHeaderItem(category, requireContext().pluginCategoryName(category), members.size, isFirst = i == 0)) + members
         }
     }
@@ -406,12 +465,12 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
                 !isEmpty -> visibility = View.GONE
                 isFiltered -> {
                     visibility = View.VISIBLE
-                    setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0)
+                    setCompoundDrawablesWithIntrinsicBounds(0, SlR.drawable.ic_sl_search, 0, 0)
                     text = getString(R.string.plugin_search_empty)
                 }
                 else -> {
                     visibility = View.VISIBLE
-                    setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_box_empty, 0, 0)
+                    setCompoundDrawablesWithIntrinsicBounds(0, SlR.drawable.ic_sl_plugins, 0, 0)
                     text = getString(if (BuildConfig.DYNAMIC_PLUGINS) R.string.no_plugins else R.string.plugins_unavailable)
                 }
             }
@@ -425,14 +484,14 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
             when {
                 pluginManager.requiresRestart -> {
                     notice.visibility = View.VISIBLE
-                    noticeIcon.setImageResource(R.drawable.ic_round_refresh_24)
+                    noticeIcon.setImageResource(SlR.drawable.ic_sl_refresh)
                     noticeText.setText(R.string.plugin_notice_restart)
                     noticeAction.setText(R.string.plugin_restart)
                     noticeAction.setOnClickListener { requireContext().restartApplication() }
                 }
                 isSafeMode -> {
                     notice.visibility = View.VISIBLE
-                    noticeIcon.setImageResource(R.drawable.ic_safe_mode)
+                    noticeIcon.setImageResource(SlR.drawable.ic_sl_shield)
                     noticeText.setText(R.string.plugin_notice_safe_mode)
                     noticeAction.setText(R.string.plugin_safe_mode_off)
                     noticeAction.setOnClickListener {
@@ -449,7 +508,7 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
                         return@with
                     }
                     notice.visibility = View.VISIBLE
-                    noticeIcon.setImageResource(R.drawable.ic_round_construction_24)
+                    noticeIcon.setImageResource(SlR.drawable.ic_sl_construction)
                     noticeText.text = resources.getQuantityString(R.plurals.plugin_notice_setup, pending.size, pending.size)
                     noticeAction.setText(R.string.plugin_setup_start)
                     noticeAction.setOnClickListener {
@@ -473,9 +532,9 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
     }
 
     private fun updateAlignChip() {
-        binding.alignPlugin.setChipIconResource(alignState.icon)
+        binding.alignPlugin.setStartIcon(alignState.icon)
         binding.alignPlugin.text = getString(R.string.aligned_by)
-            .format(if (isReversed) alignState.reversedName else alignState.name)
+            .format(getString(if (isReversed) alignState.reversedLabel else alignState.label))
     }
 
     private fun update() {
@@ -500,16 +559,18 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
         @JvmStatic
         private val ALIGN_GANADA: Align<PluginListItem> = Align(
             name = "가나다 순",
-            reversedName = "가나다 역순",
-            icon = R.drawable.ic_round_sort_by_alpha_24,
+            label = R.string.align_name,
+            reversedLabel = R.string.align_name_reversed,
+            icon = SlR.drawable.ic_sl_sort,
             comparator = compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }
         )
 
         @JvmStatic
         private val ALIGN_FILE_SIZE: Align<PluginListItem> = Align(
             name = "파일 크기 순",
-            reversedName = "파일 크기 역순",
-            icon = R.drawable.ic_round_plugins_24,
+            label = R.string.align_file_size,
+            reversedLabel = R.string.align_file_size_reversed,
+            icon = SlR.drawable.ic_sl_plugins,
             comparator = compareByDescending { it.entry?.file?.length() ?: 0L }
         )
 

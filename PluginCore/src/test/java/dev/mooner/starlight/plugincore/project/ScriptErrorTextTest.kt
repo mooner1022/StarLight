@@ -26,9 +26,11 @@ class ScriptErrorTextTest {
     @Test
     fun thePlaceIsOnTheFirstLineByThePathInsideTheProject() {
         val project = tmp.newFolder("bot")
-        val error = PlacedError("TypeError: x is not a function", 12, 5, File(project, "lib/util.js").canonicalPath)
+        // With the separator of the system the test runs on, as the path of the error has it.
+        val path = File("lib", "util.js").path
+        val error = PlacedError("TypeError: x is not a function", 12, 5, File(project, path).canonicalPath)
 
-        assertEquals("PlacedError: TypeError: x is not a function (lib/util.js:12:5)", ScriptErrorText.of(error, project))
+        assertEquals("PlacedError: TypeError: x is not a function ($path:12:5)", ScriptErrorText.of(error, project))
     }
 
     @Test

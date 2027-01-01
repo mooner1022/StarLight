@@ -6,12 +6,14 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
+import androidx.annotation.IntegerRes
 import androidx.fragment.app.Fragment
 import dev.mooner.configdsl.utils.PeekType
 import dev.mooner.peekalert.PeekAlert
 import dev.mooner.peekalert.PeekAlertBuilder
 import dev.mooner.peekalert.createPeekAlert
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 
 /*
  * The app's alerts. Every alert is the same quiet card, set apart from the page by its outline and its shadow:
@@ -24,17 +26,23 @@ import dev.mooner.starlight.R
  * How much of the user's attention an alert asks for.
  *
  * [INFO] and [SUCCESS] answer something the user just did, and are gone soon. [WARNING] and [ERROR] are what the
- * user shouldn't miss: they stay longer. The icon is all that has the level's color.
+ * user shouldn't miss: they stay longer. [ACCENT] is for what a script or the store has to say. The icon is all that
+ * has the level's color; [duration] is the integer resource that says how long the alert stays.
  */
 enum class PeekLevel(
     @DrawableRes val icon: Int,
     @ColorRes val tint: Int,
-    val showMillis: Long,
+    @IntegerRes val duration: Int,
 ) {
-    INFO(dev.mooner.configdsl.R.drawable.ic_round_info_24, R.color.peek_icon, 3000L),
-    SUCCESS(dev.mooner.configdsl.R.drawable.ic_round_check_24, R.color.peek_success, 2500L),
-    WARNING(R.drawable.ic_round_warning_24, R.color.peek_warning, 4500L),
-    ERROR(dev.mooner.configdsl.R.drawable.ic_round_error_24, R.color.peek_error, 5000L),
+    INFO(SlR.drawable.ic_sl_info, SlR.color.sl_text_2, SlR.integer.sl_peek_info_ms),
+    SUCCESS(SlR.drawable.ic_sl_check, SlR.color.sl_ok, SlR.integer.sl_peek_info_ms),
+    WARNING(SlR.drawable.ic_sl_warning, SlR.color.sl_attn, SlR.integer.sl_peek_warn_ms),
+    ERROR(SlR.drawable.ic_sl_warning, SlR.color.sl_danger, SlR.integer.sl_peek_error_ms),
+    ACCENT(SlR.drawable.ic_sl_sparkle, SlR.color.sl_text_gold, SlR.integer.sl_peek_accent_ms);
+
+    /** How long, in milliseconds, an alert of this level stays. */
+    fun showMillis(context: Context): Long =
+        context.resources.getInteger(duration).toLong()
 }
 
 val PeekType.level: PeekLevel
@@ -44,14 +52,13 @@ val PeekType.level: PeekLevel
         PeekType.ERROR   -> PeekLevel.ERROR
     }
 
-private const val RADIUS_DP = 14
 private const val PADDING_DP = 12
 private const val ICON_DP = 20
 private const val ELEVATION_DP = 6f
 /** A line alone is the whole alert; under a title it is the smaller of two. */
-private const val TEXT_SP = 14f
-private const val TITLE_SP = 13f
-private const val BODY_SP = 12f
+private const val TEXT_SP = 13.5f
+private const val TITLE_SP = 13.5f
+private const val BODY_SP = 12.5f
 private const val BODY_MAX_LINES = 3
 private const val TEXT_MAX_LINES = 4
 
@@ -61,33 +68,33 @@ private const val TEXT_MAX_LINES = 4
  */
 fun PeekAlertBuilder.look(context: Context, level: PeekLevel, text: String, title: String? = null) {
     width = ViewGroup.LayoutParams.WRAP_CONTENT
-    cornerRadius = dp(RADIUS_DP).toFloat()
+    cornerRadius = context.resources.getDimension(SlR.dimen.sl_radius_md)
     paddingDp = PADDING_DP
     iconSizeDp = ICON_DP
     elevationDp = ELEVATION_DP
     draggable = true
-    autoHideMillis = level.showMillis
-    backgroundColor(res = R.color.peek_surface)
-    stroke(res = R.color.peek_stroke)
+    autoHideMillis = level.showMillis(context)
+    backgroundColor(res = SlR.color.sl_elevated)
+    stroke(res = SlR.color.sl_ring)
     iconRes = level.icon
     iconTint(res = level.tint)
 
     if (title == null) {
         text(text) {
-            textColor(R.color.peek_text)
+            textColor(SlR.color.sl_text_1)
             textSize = TEXT_SP
-            typeface = getTypeface(context, R.font.nanumsquare_round_bold)
+            typeface = getTypeface(context, R.font.wantedsans_medium)
         }
     } else {
         title(title) {
-            textColor(R.color.peek_text)
+            textColor(SlR.color.sl_text_1)
             textSize = TITLE_SP
-            typeface = getTypeface(context, R.font.nanumsquare_neo_extrabold)
+            typeface = getTypeface(context, R.font.wantedsans_bold)
         }
         text(text) {
-            textColor(R.color.peek_text_sub)
+            textColor(SlR.color.sl_text_2)
             textSize = BODY_SP
-            typeface = getTypeface(context, R.font.nanumsquare_neo_regular)
+            typeface = getTypeface(context, R.font.wantedsans_regular)
             maxLines = BODY_MAX_LINES
         }
     }
@@ -104,24 +111,24 @@ fun PeekAlert.look(
     title: String? = null,
     @DrawableRes icon: Int = level.icon,
 ): PeekAlert = apply {
-    setAutoHide(level.showMillis)
+    setAutoHide(level.showMillis(context))
     setIcon(icon)
     setIconTint(res = level.tint)
     setTitle(title)
     setText(text)
     setAction(text = null) {}
     if (title == null) {
-        setTextColor(res = R.color.peek_text)
+        setTextColor(res = SlR.color.sl_text_1)
         setTextSize(TEXT_SP)
-        getTypeface(context, R.font.nanumsquare_round_bold)?.let(::setTextTypeface)
+        getTypeface(context, R.font.wantedsans_medium)?.let(::setTextTypeface)
         setTextMaxLines(TEXT_MAX_LINES)
     } else {
-        setTitleColor(res = R.color.peek_text)
+        setTitleColor(res = SlR.color.sl_text_1)
         setTitleSize(TITLE_SP)
-        getTypeface(context, R.font.nanumsquare_neo_extrabold)?.let(::setTitleTypeface)
-        setTextColor(res = R.color.peek_text_sub)
+        getTypeface(context, R.font.wantedsans_bold)?.let(::setTitleTypeface)
+        setTextColor(res = SlR.color.sl_text_2)
         setTextSize(BODY_SP)
-        getTypeface(context, R.font.nanumsquare_neo_regular)?.let(::setTextTypeface)
+        getTypeface(context, R.font.wantedsans_regular)?.let(::setTextTypeface)
         setTextMaxLines(BODY_MAX_LINES)
     }
 }

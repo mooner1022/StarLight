@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bottom sheet: L1 with the large radius at its top, in a neutral ring that is left open at the bottom edge. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="-2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/sl_surface"/>
+            <corners android:topLeftRadius="@dimen/sl_radius_lg" android:topRightRadius="@dimen/sl_radius_lg"/>
+            <stroke android:width="@dimen/sl_stroke" android:color="@color/sl_ring"/>
+        </shape>
+    </item>
+</layer-list>

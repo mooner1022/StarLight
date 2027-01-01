@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
+import java.util.concurrent.ConcurrentHashMap
 
 /** When the agent asks before running a tool. */
 enum class ApprovalPolicy(val id: String) {
@@ -114,12 +115,18 @@ class AgentSettings internal constructor(context: Context) {
             provider = null
     }
 
+    /** The models last read from each provider's stored list, with that list: a chat asks many times a second. */
+    private val readModels = ConcurrentHashMap<ProviderKind, Pair<String, List<ModelInfo>>>()
+
     fun cachedModels(kind: ProviderKind): List<ModelInfo> {
         val json = prefs.getString("models.${kind.id}", null) ?: return kind.defaultModels
-        return runCatching { AgentJson.decodeFromString<List<StoredModel>>(json) }.getOrNull()
+        readModels[kind]?.let { (source, models) -> if (source == json) return models }
+        val models = runCatching { AgentJson.decodeFromString<List<StoredModel>>(json) }.getOrNull()
             ?.map { ModelInfo(it.id, it.name, it.context) }
             ?.ifEmpty { null }
             ?: kind.defaultModels
+        readModels[kind] = json to models
+        return models
     }
 
     fun setCachedModels(kind: ProviderKind, models: List<ModelInfo>) {

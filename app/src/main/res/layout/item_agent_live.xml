@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What the agent is doing now: what it has written so far, then the line with the star pulse and how long it took. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -6,20 +7,21 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="4dp"
+    android:paddingTop="2dp"
     android:paddingBottom="8dp">
 
     <TextView
         android:id="@+id/thinking"
+        style="@style/SL.Text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="18dp"
         android:layout_marginBottom="4dp"
         android:ellipsize="start"
-        android:fontFamily="@font/wantedsans_regular"
+        android:lineSpacingExtra="3dp"
         android:maxLines="3"
-        android:textColor="@color/agent_text_faint"
-        android:textSize="13sp"
+        android:textColor="@color/sl_text_3"
+        android:textSize="12.5sp"
         android:visibility="gone"
         tools:text="프로젝트 목록을 먼저 확인해야겠다…"
         tools:visibility="visible"/>
@@ -33,30 +35,50 @@
         android:paddingVertical="4dp"
         android:visibility="gone"/>
 
-    <LinearLayout
-        android:layout_width="wrap_content"
+    <!-- The time follows the phase's text at once; a long phase wraps before it pushes the time out. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="18dp"
-        android:layout_marginTop="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_marginHorizontal="17dp"
+        android:layout_marginTop="5dp">
 
-        <ImageView
+        <dev.mooner.starlight.ui.agent.StarPulseView
             android:id="@+id/spark"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_agent_sparkle"
-            app:tint="@color/agent_gold"/>
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
 
         <TextView
             android:id="@+id/phase"
+            style="@style/SL.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="7dp"
             android:fontFamily="@font/wantedsans_medium"
-            android:textColor="@color/agent_text_muted"
-            android:textSize="13sp"
-            tools:text="생각하는 중…"/>
-    </LinearLayout>
+            android:lineSpacingExtra="2dp"
+            android:paddingTop="1dp"
+            android:textSize="12.5sp"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@+id/elapsed"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toEndOf="@+id/spark"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="생각하는 중"/>
+
+        <TextView
+            android:id="@+id/elapsed"
+            style="@style/SL.Text.Code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:paddingTop="2dp"
+            android:textColor="@color/sl_text_3"
+            android:textSize="11.5sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/phase"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="· 4초"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </LinearLayout>

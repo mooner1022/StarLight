@@ -34,6 +34,14 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_1_8
     }
+    // The public API, dumped to api/ConfigDSL.api: checkKotlinAbi fails when the code no longer matches it, and
+    // updateKotlinAbi rewrites it. A plugin is built against this library as it is against PluginCore, so what is
+    // taken from here, or changed, breaks the plugins that were built with it.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {
+        // Android has no main compilation; every variant's classes are dumped together.
+        binariesSource.set(org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource.NON_TEST_COMPILATIONS)
+    }
 }
 
 dependencies {

@@ -4,9 +4,11 @@
     <!-- One line that shrinks to stay clear of the header art, which a long title would run under. -->
     <style name="PageTitle">
         <item name="android:fontFamily">@font/nanumsquare_neo_extrabold</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">@color/sl_text_1</item>
         <item name="android:textSize">28sp</item>
-        <item name="android:gravity">bottom</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:maxLines">1</item>
         <item name="autoSizeTextType">uniform</item>
         <item name="autoSizeMinTextSize">18sp</item>
@@ -15,22 +17,23 @@
     </style>
 
     <style name="PageSubtitle">
-        <item name="android:fontFamily">@font/nanumsquare_neo_regular</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:fontFamily">@font/wantedsans_regular</item>
+        <item name="android:textColor">@color/sl_text_2</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
-    <!-- 48dp to touch, around a 28dp arrow. -->
+    <!-- 48dp to touch, around a 22dp arrow. -->
     <style name="PageBackButton">
-        <item name="android:layout_width">48dp</item>
-        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_width">@dimen/sl_touch_target</item>
+        <item name="android:layout_height">@dimen/sl_touch_target</item>
         <item name="android:layout_marginStart">6dp</item>
         <item name="android:layout_marginTop">6dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:contentDescription">@string/back</item>
-        <item name="android:padding">10dp</item>
+        <item name="android:padding">11dp</item>
         <item name="android:scaleType">fitCenter</item>
-        <item name="android:src">@drawable/ic_round_arrow_left_24</item>
-        <item name="tint">@color/text</item>
+        <item name="android:src">@drawable/ic_sl_arrow_left</item>
+        <item name="tint">@color/sl_text_1</item>
     </style>
 </resources>

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The editor's side drawer: the project's name and status over tabs for its files, logs and problems. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/sl_canvas"
     android:orientation="vertical"
     tools:context=".ui.editor.drawer.FileTreeDrawerFragment">
 
@@ -13,19 +14,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
+        android:paddingHorizontal="@dimen/sl_gutter"
         android:paddingTop="20dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="10dp">
 
         <TextView
             android:id="@+id/textProjectName"
+            style="@style/SL.Text.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/nanumsquare_neo_bold"
             android:maxLines="1"
-            android:textColor="@color/text"
-            android:textSize="20sp"
             tools:text="DiscordTest"/>
 
         <LinearLayout
@@ -45,14 +44,12 @@
 
             <TextView
                 android:id="@+id/textProjectStatus"
+                style="@style/SL.Text.Sub"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:fontFamily="@font/nanumsquare_neo_regular"
                 android:maxLines="1"
-                android:textColor="@color/text_sub"
-                android:textSize="13sp"
                 tools:text="JS(NeonJS) · Running"/>
         </LinearLayout>
     </LinearLayout>
@@ -60,23 +57,21 @@
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayout"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="40dp"
         android:background="@color/transparent"
         app:tabGravity="fill"
-        app:tabIndicatorColor="@color/main_dark"
+        app:tabIndicatorColor="@color/sl_gold_deep"
         app:tabIndicatorFullWidth="false"
-        app:tabIndicatorHeight="3dp"
+        app:tabIndicatorHeight="2dp"
         app:tabMode="fixed"
         app:tabRippleColor="@color/transparent"
-        app:tabSelectedTextColor="@color/text"
-        app:tabTextAppearance="@style/EditorDrawerTabText"
-        app:tabTextColor="@color/text_sub"/>
+        app:tabSelectedTextColor="@color/sl_text_1"
+        app:tabTextAppearance="@style/EditorDrawerTab"
+        app:tabTextColor="@color/sl_text_2"/>
 
     <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:alpha="0.25"
-        android:background="@color/text_sub"/>
+        style="@style/SL.Hairline"
+        android:layout_width="match_parent"/>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"

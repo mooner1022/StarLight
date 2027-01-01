@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleCoroutineScope
 import coil.load
 import coil.transform.RoundedCornersTransformation
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.agent.AgentHub
 import dev.mooner.starlight.agent.ApprovalPolicy
 import dev.mooner.starlight.agent.model.AgentJson
@@ -303,9 +304,9 @@ class Composer(
             val file = hub.attachments.file(attachment) ?: return
             chip.thumb.imageTintList = null
             chip.thumb.setPadding(0, 0, 0, 0)
-            chip.thumb.load(file) { transformations(RoundedCornersTransformation(AgentUi.dp(context, 10).toFloat())) }
+            chip.thumb.load(file) { transformations(RoundedCornersTransformation(AgentUi.dp(context, 6).toFloat())) }
         } else {
-            chip.thumb.setImageResource(if (attachment.kind == AttachmentKind.PDF || attachment.kind == AttachmentKind.TEXT) R.drawable.ic_round_article_24 else R.drawable.ic_agent_attach)
+            chip.thumb.setImageResource(if (attachment.kind == AttachmentKind.PDF || attachment.kind == AttachmentKind.TEXT) SlR.drawable.ic_sl_file_text else SlR.drawable.ic_sl_attach)
         }
     }
 
@@ -328,7 +329,7 @@ class Composer(
         binding.stop.isVisible = isRunning
         val enabled = canSend()
         binding.send.isEnabled = enabled
-        binding.send.alpha = if (enabled) 1f else 0.4f
+        binding.send.alpha = if (enabled) 1f else 0.38f
     }
 }
 

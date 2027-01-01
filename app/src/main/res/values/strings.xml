@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">StarLight</string>
-    <string name="app_version" translatable="false">v1.2.0 ✦</string>
+    <string name="app_version" translatable="false">v1.3.0 ✦</string>
     <string name="nav_header_title" translatable="false">Project StarLight 🌟</string>
     <string name="nav_header_subtitle" translatable="false">@string/app_version</string>
     <string name="nav_header_desc">Project StarLight Logo</string>
@@ -66,6 +66,36 @@
     <string name="menu_warnings">Messages</string>
 
     <string name="project_duplicate_name">Name cannot be duplicated.</string>
+    <string name="project_folder_exists">A folder with this name is already in the projects folder.</string>
+    <string name="project_rename_recompiles">The folder is renamed too. A running project is recompiled.</string>
+    <string name="project_rename_script_exists">A main script with that name already exists.</string>
+    <string name="project_rename_compiling">The project is being compiled. Try again when it\'s done.</string>
+    <string name="project_rename_failed">Unable to rename the project.</string>
+    <string name="diagnostic_turn_on">Turn on</string>
+    <string name="diagnostic_add">Add</string>
+    <string name="diagnostic_fix_error">Fix error</string>
+    <string name="diagnostic_open">Open</string>
+    <string name="logs_page_notices">Notices</string>
+    <string name="logs_page_logs">Logs</string>
+    <string name="logs_show_cards">Show as cards</string>
+    <string name="logs_show_text">Show as text</string>
+    <string name="logs_all_well">Nothing needs attention</string>
+    <string name="notices_problems">Needs attention</string>
+    <string name="notices_news">Good to know</string>
+    <string name="notices_see_all">Mark all seen</string>
+    <string name="notices_empty">Nothing to check</string>
+    <string name="notices_empty_note">Problems show up here.</string>
+    <string name="project_error_view">View error</string>
+    <string name="project_recompile">Recompile</string>
+    <string name="project_recompiling">Compiling…</string>
+    <string name="project_recompiled">%s is on again</string>
+    <string name="project_recompile_failed">%s couldn\'t be compiled</string>
+    <string name="project_errors_earlier">Earlier errors</string>
+    <string name="project_errors_logs">View logs</string>
+    <plurals name="logs_problems">
+        <item quantity="one">%d thing needs attention</item>
+        <item quantity="other">%d things need attention</item>
+    </plurals>
     <string name="project_name_format_error">Name can only contain English, Korean, Number, -, and _.</string>
     <string name="project_select_language">Please select a language to be used.</string>
     <string name="project_edit">Edit</string>
@@ -91,11 +121,32 @@
     <string name="new_project_step_events">Choose events</string>
     <string name="new_project_step_config">%s settings</string>
     <string name="new_project_step_config_description">Applied to this project. You can change them later in the project settings.</string>
+    <string name="new_project_step_icon">Choose an icon</string>
+    <string name="new_project_step_icon_description">How the project shows in the list. You can change it later in the project settings.</string>
+    <string name="project_config_icon_title">Change icon</string>
+    <string name="project_config_icon_message">The icon and the color this project shows with in the list.</string>
+    <string name="project_config_icon_done">Icon changed.</string>
+    <string name="project_icon_letter">First letter of the name</string>
+    <string name="project_icon_color_gold">Gold</string>
+    <string name="project_icon_color_green">Green</string>
+    <string name="project_icon_color_blue">Blue</string>
+    <string name="project_icon_color_purple">Purple</string>
+    <string name="project_icon_color_gray">Gray</string>
+    <string name="project_icon_color_custom">Another color</string>
+    <string name="project_icon_color_title">Icon color</string>
     <string name="next">Next</string>
     <string name="previous">Back</string>
     <string name="project_create_failed">Failed to create project %s</string>
 
     <string name="aligned_by">Align: %s</string>
+    <string name="align_name">Name (A–Z)</string>
+    <string name="align_name_reversed">Name (Z–A)</string>
+    <string name="align_created">Newest first</string>
+    <string name="align_created_reversed">Oldest first</string>
+    <string name="align_compiled">Compiled first</string>
+    <string name="align_compiled_reversed">Not compiled first</string>
+    <string name="align_file_size">Largest first</string>
+    <string name="align_file_size_reversed">Smallest first</string>
     <string name="default_placeholder" translatable="false">DEFAULT</string>
 
     <string name="no_projects">There are no projects yet! (⊙_⊙;)</string>
@@ -103,6 +154,8 @@
     <string name="project_import_from_file">Import from a zip file</string>
     <string name="project_import_done">Imported %s. It is off: compile it and turn it on when you are ready.</string>
     <string name="project_import_failed">Couldn\'t import the project: %s</string>
+    <string name="project_import_exists_title">This project is already here</string>
+    <string name="project_import_exists_message">Import it as \'%s\'?</string>
     <string name="project_export_done">Exported %s.</string>
     <string name="project_export_failed">Couldn\'t export the project: %s</string>
     <string name="plugins_unavailable">Plugins aren\'t available in the Google Play version.</string>
@@ -119,6 +172,24 @@
     <string name="debugroom_copied">Copied the message.</string>
     <string name="debugroom_file_missing">%1$s · File is gone</string>
     <string name="debugroom_chat_unreadable">The saved chat couldn\'t be read, so the room starts empty. The old file is kept as %1$s.</string>
+    <string name="debugroom_marked_as_read">Marked as read</string>
+    <string name="debugroom_no_project">Couldn\'t find the project \'%s\' :(</string>
+    <string name="debugroom_no_profile_image">Couldn\'t find the profile image \'%s\', so the default one is used.</string>
+    <string name="debugroom_error_details">Details</string>
+    <string name="debugroom_error_title">%s error log</string>
+    <string name="debugroom_general">General</string>
+    <string name="debugroom_room_name">Room name</string>
+    <string name="debugroom_name">Name</string>
+    <string name="debugroom_name_required">Enter a name.</string>
+    <string name="debugroom_package">App package</string>
+    <string name="debugroom_send_with_enter">Send with Enter</string>
+    <string name="debugroom_bot">Bot</string>
+    <string name="debugroom_sender">Sender</string>
+    <string name="debugroom_profile_image">Set profile image</string>
+    <string name="debugroom_bubble_color">Set chat bubble color</string>
+    <string name="debugroom_danger">Danger zone</string>
+    <string name="debugroom_clear_chat">Clear chat history</string>
+    <string name="debugroom_clear_chat_ask">Delete the whole chat history of this debug room?</string>
     <string name="color_picker_none">No color picked</string>
     <string name="color_picker_shades">Shades</string>
     <string name="color_picker_custom">Custom</string>
@@ -155,6 +226,13 @@
     <string name="editor_unsaved_changes">Unsaved changes</string>
     <string name="editor_replace">Replace</string>
     <string name="editor_goto_line">Go to line</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_indent">Indent</string>
+    <string name="editor_cursor_left">Move cursor left</string>
+    <string name="editor_cursor_right">Move cursor right</string>
+    <string name="editor_no_main_script">Unable to locate main script file \'%s\'</string>
+    <string name="open_in_editor">Open in editor</string>
 
     <string name="action_previous_step">Prev.</string>
     <string name="action_next_step">Next</string>
@@ -170,23 +248,26 @@
     <string name="logs_filter_no_match">No logs match the filter.</string>
     <string name="logs_filter_clear">Clear filter</string>
     <string name="log_filter_settings">Log filter</string>
-    <string name="log_filter_auto_scroll">Auto scroll</string>
     <string name="log_filter_types">Types</string>
     <string name="log_filter_tags">Tags</string>
     <string name="log_filter_message">Message(Regexp)</string>
-    <string name="log_type_text">Text</string>
-    <string name="log_type_card">Card</string>
 
     <string name="home_edit_title">Edit widgets</string>
-    <string name="home_edit_hint">Drag to move · Pull edges to resize</string>
+    <string name="home_edit_hint">Hold to move · Pull edges to resize</string>
     <string name="home_edit_add">Add widget</string>
     <string name="home_edit_remove">Remove widget</string>
     <string name="home_edit_settings">Widget settings</string>
     <string name="home_edit_done">Done</string>
+    <string name="home_edit_removed">Removed %s</string>
+    <string name="home_edit_undo">Undo</string>
     <string name="home_edit_entry">Long-press a widget to edit</string>
     <string name="home_empty_title">No widgets yet</string>
     <string name="home_empty_description">Add widgets to check your bot at a glance.</string>
     <string name="home_add_widget">Add widget</string>
+    <string name="home_widget_size" translatable="false">%1$d × %2$d</string>
+    <string name="home_widget_no_preview">No preview</string>
+    <string name="home_widgets_basic">Basics</string>
+    <string name="home_widgets_usage">Resource usage</string>
     <string name="widget_load_failed">Couldn\'t load this widget</string>
     <string name="widget_uptime">Uptime</string>
     <string name="widget_logs">Logs</string>
@@ -194,6 +275,17 @@
     <string name="widget_logs_empty">No logs yet!</string>
     <string name="widget_status">Bot status</string>
     <string name="widget_messages">Messages</string>
+    <string name="widget_cpu">CPU</string>
+    <string name="widget_cpu_ranking">CPU ranking</string>
+    <string name="widget_cpu_share">CPU share</string>
+    <string name="widget_cpu_usage">CPU usage</string>
+    <string name="widget_cpu_stacked">Stacked CPU</string>
+    <string name="widget_cpu_by_time">CPU by time</string>
+    <string name="widget_cpu_by_project">CPU by project</string>
+    <string name="widget_runs">Recent runs</string>
+    <string name="widget_memory">App memory</string>
+    <string name="widget_memory_short">Memory</string>
+    <string name="widget_load">App load</string>
     <string name="widget_errors">Errors</string>
     <string name="widget_jobs">Running jobs</string>
     <string name="widget_script">Script</string>
@@ -224,7 +316,8 @@
         <item quantity="other">%d items</item>
     </plurals>
     <string name="subtitle_plugins_issues">%1$d plug-ins installed, %2$d need attention.</string>
-    <string name="plugin_store">Store</string>
+    <string name="plugin_face_status">Status</string>
+    <string name="plugin_faces">Status or settings</string>
     <string name="plugin_install">Install</string>
     <string name="plugin_search_hint">Search plugins</string>
     <string name="plugin_search_empty">No matching plugins.</string>
@@ -272,6 +365,10 @@
     <string name="plugin_setup_error">The plugin failed while handling the setup: %s</string>
     <string name="plugin_setup_completed">%s is set up.</string>
     <string name="plugin_install_title">Install plugin</string>
+    <string name="plugin_install_from_store">Find in the Plugin Store</string>
+    <string name="plugin_install_from_store_description">Browse plugins and install them right there.</string>
+    <string name="plugin_install_from_file">Install from a .slp file</string>
+    <string name="plugin_install_from_file_description">Pick a plugin file you already have.</string>
     <string name="plugin_install_new">This plugin will be newly installed.</string>
     <string name="plugin_install_update">Updates %1$s → %2$s.</string>
     <string name="plugin_install_reinstall">Reinstalls the same version (%s).</string>
@@ -387,6 +484,8 @@
     <string name="intro_required_eyebrow">REQUIRED</string>
     <string name="intro_required_title">Allow access</string>
     <string name="intro_required_subtitle">StarLight needs these to run bots. Tap each one to open its settings.</string>
+    <string name="intro_restricted">Can\'t turn it on?</string>
+    <string name="intro_restricted_desc">Tap App info &gt; ⋮ &gt; Allow restricted settings, then try again.</string>
     <string name="intro_optional_eyebrow">RECOMMENDED</string>
     <string name="intro_optional_title">Nice to have</string>
     <string name="intro_optional_subtitle">Recommended for bots that keep running. You can change these later in Settings.</string>
@@ -407,7 +506,7 @@
     <string name="align_title">Sort by</string>
     <string name="crash_channel">Error reports</string>
     <string name="crash_recovered_title">StarLight restarted after an error</string>
-    <string name="crash_blocked_title">StarLight didn\'t start because the same error kept happening.</string>
+    <string name="crash_blocked_title">StarLight didn\'t start because the same error kept happening</string>
     <string name="crash_interrupted_report">StarLight stopped twice in a row while starting, without leaving an error report. A plugin with native code, or the device running out of memory, may be the cause. Choose Safe mode to open the app without plugins and without running the enabled projects.</string>
     <string name="crash_share">Share log</string>
     <string name="crash_share_title">Share error log</string>
@@ -417,6 +516,26 @@
     <string name="safe_start_title">Running in safe mode</string>
     <string name="safe_start_text">Plugins weren\'t loaded and enabled projects weren\'t started. Turn off the project or plugin that crashed, then restart.</string>
     <string name="safe_start_restart">Restart</string>
+    <string name="service_title">StarLight is running</string>
+    <string name="service_text">Taking care of your bots :)</string>
+    <string name="service_channel">Foreground service</string>
+    <string name="logs_channel">Log notifications</string>
+    <string name="logs_copied">Copied the log to the clipboard.</string>
+    <string name="script_notification_channel">NotificationApi</string>
+    <string name="permission_storage_needed">Android 12 and later need access to all files.</string>
+    <string name="permission_overlay_needed">Display over other apps must be allowed.</string>
+    <string name="app_updated">StarLight has been updated!</string>
+    <string name="app_update_title">New version found (*˙˘˙*)!</string>
+    <string name="app_update_available">A newer version is available:</string>
+    <string name="app_update_ask">Download it?</string>
+    <string name="app_update_no_changelog">(Couldn\'t load the changes.)</string>
+    <string name="app_update_downloading">Downloading...</string>
+    <string name="app_update_downloaded">Downloaded!</string>
+    <string name="app_update_download_failed">The download failed.</string>
+    <string name="app_update_no_permission">Can\'t install the update without permission to install apps.</string>
+    <string name="app_update_allow_install">Allow installing apps first.</string>
+    <string name="app_update_download_title">New version</string>
+    <string name="app_update_download_description">Downloading...</string>
     <string name="api_level_group_starlight">StarLight original</string>
     <string name="api_level_group_msgbot">MessengerBot compatible</string>
     <string name="api_level_original">StarLight original</string>

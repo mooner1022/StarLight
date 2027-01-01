@@ -1,20 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- An event to allow: how it is used, what it is, and a box that is checked when it is allowed. -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:minHeight="52dp"
-    android:paddingVertical="8dp"
-    android:paddingStart="14dp"
-    android:paddingEnd="4dp">
+    android:background="@drawable/bg_settings_event_row"
+    android:minHeight="@dimen/sl_row_min_height"
+    android:paddingStart="@dimen/sl_row_pad"
+    android:paddingTop="@dimen/sl_row_pad_v"
+    android:paddingEnd="@dimen/sl_row_pad"
+    android:paddingBottom="@dimen/sl_row_pad_v">
 
     <LinearLayout
         android:id="@+id/texts"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/sl_row_gap"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/checkbox"
@@ -23,32 +26,30 @@
 
         <TextView
             android:id="@+id/usage"
+            style="@style/SL.Text.Code"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/jbmono_nl_regular"
             android:maxLines="1"
-            android:textColor="@color/text"
-            android:textSize="14sp"
+            android:textSize="13sp"
             tools:text="onMessage(event)"/>
 
         <TextView
             android:id="@+id/description"
+            style="@style/SL.RowBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:fontFamily="@font/wantedsans_regular"
-            android:textColor="@color/text_sub"
-            android:textSize="13sp"
             tools:text="메시지를 받았을 때"/>
 
         <TextView
             android:id="@+id/note"
+            style="@style/SL.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="@font/wantedsans_medium"
-            android:textColor="@color/text_gold"
+            android:textColor="@color/sl_text_gold"
             android:textSize="12sp"
             android:visibility="gone"
             tools:text="메신저봇 API2 방식에서 쓸 수 있어요"
@@ -56,14 +57,13 @@
 
         <TextView
             android:id="@+id/eventId"
+            style="@style/SL.Text.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:alpha="0.8"
             android:ellipsize="middle"
-            android:fontFamily="@font/jbmono_nl_regular"
+            android:fontFamily="@font/maple_mono_nl_regular"
             android:maxLines="1"
-            android:textColor="@color/text_sub"
             android:textSize="11sp"
             tools:text="starlight.message.create"/>
     </LinearLayout>
@@ -72,11 +72,16 @@
         android:id="@+id/checkbox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:buttonTint="@color/main_bright"
         android:clickable="false"
         android:focusable="false"
         android:importantForAccessibility="no"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp"
+        app:buttonCompat="@drawable/bg_settings_checkbox"
+        app:buttonTint="@null"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        app:useMaterialThemeColors="false"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

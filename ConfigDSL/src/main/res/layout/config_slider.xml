@@ -1,83 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<!-- A title row with the value in a badge at its end, and under it the slider, which starts where the title does. -->
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="64dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="8dp">
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/sl_row_pad"
+    android:paddingTop="10dp"
+    android:paddingEnd="@dimen/sl_row_pad"
+    android:paddingBottom="6dp">
 
-    <ImageView
-        android:id="@+id/icon"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="16dp"
-        android:importantForAccessibility="no"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/title"
-        app:tint="@color/text"/>
-
-    <TextView
-        android:id="@+id/title"
-        tools:text="TEXT"
-        android:layout_width="0dp"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="12dp"
-        android:ellipsize="end"
-        android:fontFamily="@font/nanumsquare_round_bold"
-        android:gravity="center_vertical"
-        android:maxLines="2"
-        android:minHeight="24dp"
-        android:textColor="@color/text"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toStartOf="@+id/index"
-        app:layout_constraintStart_toEndOf="@+id/icon"
-        app:layout_constraintTop_toTopOf="parent"/>
+        android:minHeight="@dimen/configdsl_row_top_min_height">
 
-    <TextView
-        android:id="@+id/index"
-        tools:text="42"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/configdsl_field_background"
-        android:fontFamily="@font/nanumsquare_round_bold"
-        android:gravity="center"
-        android:minWidth="40dp"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="2dp"
-        android:textColor="@color/text"
-        android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="@+id/title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/title"/>
+        <ImageView
+            android:id="@+id/icon"
+            style="@style/SL.RowIcon"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBaseline_toBaselineOf="@+id/title"/>
 
-    <TextView
-        android:id="@+id/description"
-        tools:text="Description"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:fontFamily="@font/nanumsquare_round_regular"
-        android:textColor="@color/text_sub"
-        android:textSize="13sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/title"
-        app:layout_constraintTop_toBottomOf="@+id/title"/>
+        <TextView
+            android:id="@+id/title"
+            style="@style/SL.RowTitle.Plain"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sl_row_gap"
+            android:layout_marginEnd="@dimen/sl_row_gap"
+            app:layout_constraintBottom_toTopOf="@+id/description"
+            app:layout_constraintEnd_toStartOf="@+id/index"
+            app:layout_constraintStart_toEndOf="@+id/icon"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed"
+            tools:text="TEXT"/>
+
+        <TextView
+            android:id="@+id/index"
+            style="@style/ConfigDSL.ValueBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="@+id/title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/title"
+            tools:text="42"/>
+
+        <TextView
+            android:id="@+id/description"
+            style="@style/SL.RowBody"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/title"
+            app:layout_constraintTop_toBottomOf="@+id/title"
+            tools:text="Description"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <SeekBar
         android:id="@+id/slider"
-        android:layout_width="0dp"
+        style="@style/ConfigDSL.Slider"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:paddingVertical="8dp"
-        android:progressTint="@color/main_bright"
-        android:thumbTint="@color/main_bright"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/icon"
-        app:layout_constraintTop_toBottomOf="@+id/description"/>
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_marginStart="@dimen/configdsl_row_body_inset"
+        android:layout_marginTop="2dp"/>
+
+</LinearLayout>

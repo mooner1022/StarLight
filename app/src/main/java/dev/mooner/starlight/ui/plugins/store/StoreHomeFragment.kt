@@ -1,8 +1,6 @@
 package dev.mooner.starlight.ui.plugins.store
 
-import android.animation.ArgbEvaluator
 import android.content.res.ColorStateList
-import android.graphics.Outline
 import android.os.Bundle
 import android.transition.AutoTransition
 import android.transition.TransitionManager
@@ -10,16 +8,18 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.view.animation.AnimationUtils
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LayoutAnimationController
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.core.content.getSystemService
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
-import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -27,17 +27,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.carousel.CarouselLayoutManager
-import com.google.android.material.carousel.CarouselSnapHelper
-import com.google.android.material.carousel.HeroCarouselStrategy
 import com.google.android.material.chip.Chip
-import com.google.android.material.transition.Hold
 import dev.mooner.starlight.R
+import dev.mooner.configdsl.R as SlR
 import dev.mooner.starlight.databinding.FragmentStoreHomeBinding
 import dev.mooner.starlight.databinding.ItemStoreInfoBinding
 import dev.mooner.starlight.ui.common.showSheet
-import dev.mooner.starlight.utils.isNightMode
+import dev.mooner.starlight.utils.extendBehindStatusBar
 import dev.mooner.starlight.utils.restartApplication
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -53,15 +51,10 @@ class StoreHomeFragment : Fragment() {
 
     private lateinit var listAdapter: StorePluginAdapter
     private lateinit var featuredAdapter: StoreFeaturedAdapter
-    private val snapHelper = CarouselSnapHelper()
+    private val snapHelper = PagerSnapHelper()
 
     private var shownIndex: StoreIndex? = null
     private var featuredPosition = 0
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        exitTransition = Hold().apply { duration = 450 }
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentStoreHomeBinding.inflate(inflater, container, false)
@@ -70,24 +63,42 @@ class StoreHomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        postponeEnterTransition()
-        (view.parent as? ViewGroup ?: view).doOnPreDraw { startPostponedEnterTransition() }
 
         listAdapter = StorePluginAdapter(
-            onClick = { plugin, card -> store.openDetail(plugin.id, card) },
+            onClick = { plugin, _ -> store.openDetail(plugin.id) },
             onInstall = { plugin -> onInstallClicked(plugin) },
             onCompleted = { button -> store.burst(button) },
         )
-        featuredAdapter = StoreFeaturedAdapter { plugin, card -> store.openDetail(plugin.id, card) }
+        featuredAdapter = StoreFeaturedAdapter(
+            onClick = { plugin, _ -> store.openDetail(plugin.id) },
+            onInstall = { plugin -> onInstallClicked(plugin) },
+            onCompleted = { button -> store.burst(button) },
+        )
 
         with(binding) {
+            skyHeader.nightStars?.brightness = 0.75f
+            val baseBarHeight = dp(60f).toInt()
+            val baseScrollTop = scrollContent.paddingTop
+            ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
+                val topInset = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+                ).top
+                skyHeader.extendBehindStatusBar(topInset)
+                topBarBackground.updateLayoutParams { height = baseBarHeight + topInset }
+                topBar.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = topInset }
+                scrollContent.updatePadding(top = baseScrollTop + topInset)
+                windowInsets
+            }
+            ViewCompat.requestApplyInsets(root)
+
             list.layoutManager = LinearLayoutManager(requireContext())
             list.adapter = listAdapter
             list.layoutAnimation = LayoutAnimationController(
                 AnimationUtils.loadAnimation(requireContext(), R.anim.store_item_enter), 0.12f
             )
 
-            val carousel = CarouselLayoutManager(HeroCarouselStrategy())
+            // One compact card a page; the next one shows at the edge.
+            val carousel = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             featured.layoutManager = carousel
             featured.adapter = featuredAdapter
             snapHelper.attachToRecyclerView(featured)
@@ -138,18 +149,7 @@ class StoreHomeFragment : Fragment() {
             scroll.setOnScrollChangeListener { _, _, scrollY, _, _ -> onScrolled(scrollY) }
         }
 
-        // Stars are the night's. By day the hero is a sunset, which the emblem draws around itself.
-        binding.stars.isVisible = requireContext().isNightMode()
-        // What the hero holds stays inside its rounded bottom corners: the outline is the panel's shape,
-        // reaching above the top edge so that only the bottom corners are round.
-        binding.hero.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                val radius = dp(32f)
-                outline.setRoundRect(0, -radius.toInt(), view.width, view.height, radius)
-            }
-        }
-        binding.hero.clipToOutline = true
-
+        featuredAdapter.installStates = viewModel.installStates.value
         listAdapter.installStates = viewModel.installStates.value
         render(viewModel.state.value)
 
@@ -159,6 +159,7 @@ class StoreHomeFragment : Fragment() {
                 launch {
                     viewModel.installStates.collect { states ->
                         listAdapter.installStates = states
+                        featuredAdapter.installStates = states
                         updateUpdatesCard()
                     }
                 }
@@ -277,8 +278,8 @@ class StoreHomeFragment : Fragment() {
             setTextColor(requireContext().getColorStateList(R.color.store_chip_text))
             chipStrokeColor = requireContext().getColorStateList(R.color.store_chip_stroke_selector)
             chipStrokeWidth = dp(1f)
-            chipCornerRadius = dp(18f)
-            chipMinHeight = dp(38f)
+            chipCornerRadius = resources.getDimension(SlR.dimen.sl_radius_btn)
+            chipMinHeight = resources.getDimension(SlR.dimen.sl_btn_height)
             chipStartPadding = dp(14f)
             chipEndPadding = dp(14f)
             textStartPadding = 0f
@@ -316,7 +317,7 @@ class StoreHomeFragment : Fragment() {
         val order = known.filter(groups::containsKey) + (groups.keys - known.toSet())
         return order.flatMap { id ->
             val members = groups.getValue(id)
-            listOf(StoreListItem.Header(id, index.categoryName(id), members.size)) + members.map(StoreListItem::Row)
+            listOf(StoreListItem.Header(id, index.categoryName(id), members.size)) + members.toRows()
         }
     }
 
@@ -336,7 +337,7 @@ class StoreHomeFragment : Fragment() {
         }
         listAdapter.submitList(
             if (viewModel.category == null) groupByCategory(index, items)
-            else items.map(StoreListItem::Row)
+            else items.toRows()
         )
         updateUpdatesCard()
     }
@@ -398,24 +399,17 @@ class StoreHomeFragment : Fragment() {
         }
     }
 
+    /** The top bar takes the canvas, and then the page's name, as the header scrolls under it. */
     private fun onScrolled(scrollY: Int) {
         val binding = _binding ?: return
         with(binding) {
-            val range = (hero.height - topBar.height).coerceAtLeast(1)
+            val range = title.bottom.coerceAtLeast(1)
             val progress = (scrollY.toFloat() / range).coerceIn(0f, 1f)
-            topBarBackground.alpha = progress
+            topBarBackground.alpha = ((progress - 0.3f) / 0.5f).coerceIn(0f, 1f)
             topTitle.alpha = ((progress - 0.7f) / 0.3f).coerceIn(0f, 1f)
-            val tint = ArgbEvaluator().evaluate(
-                progress,
-                requireContext().getColor(R.color.store_hero_title),
-                requireContext().getColor(R.color.text),
-            ) as Int
-            back.imageTintList = ColorStateList.valueOf(tint)
-            refresh.imageTintList = ColorStateList.valueOf(tint)
-            stars.parallax = scrollY * 0.6f
-            heroText.translationY = scrollY * 0.35f
-            heroText.alpha = 1f - (progress * 1.3f).coerceAtMost(1f)
-            heroEmblem.translationY = scrollY * 0.2f
+            skyHeader.root.translationY = -scrollY * 0.35f
+            skyHeader.root.alpha = (1f - progress * 0.85f).coerceIn(0f, 1f)
+            skyHeader.nightStars?.parallax = scrollY * 0.3f
         }
     }
 

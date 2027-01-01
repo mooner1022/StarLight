@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What went wrong in a project: the error that counts now, and those before it. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/current"
+        style="@style/SL.Text.Code"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_sl_fill"
+        android:lineSpacingExtra="4dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="12dp"
+        android:textIsSelectable="true"
+        tools:text="TypeError: Cannot read properties of undefined"/>
+
+    <TextView
+        android:id="@+id/earlierLabel"
+        style="@style/SL.SectionLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/project_errors_earlier"/>
+
+    <LinearLayout
+        android:id="@+id/earlier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_sl_fill"
+        android:clipToOutline="true"
+        android:orientation="vertical"/>
+</LinearLayout>
