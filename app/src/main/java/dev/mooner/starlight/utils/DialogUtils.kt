@@ -64,7 +64,7 @@ fun Context.showLogsDialog() {
             EventHandler.on<Events.Log.Create>(logUpdateScope) {
                 if (log.type == LogType.VERBOSE && !showInternalLog) return@on
                 recycler.post {
-                    mAdapter.push(log)
+                    mAdapter.push(listOf(log))
                     recycler.smoothScrollToPosition(mAdapter.getItems().size - 1)
                 }
             }

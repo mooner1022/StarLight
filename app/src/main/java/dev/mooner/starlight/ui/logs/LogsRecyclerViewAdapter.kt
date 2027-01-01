@@ -78,26 +78,35 @@ class LogsRecyclerViewAdapter
         data
 
     /**
-     * Adds [log]. Above [limit] shown logs the oldest one leaves the list, and above [capacity] kept logs
-     * the oldest one is forgotten, so a list left open doesn't grow for as long as the app runs. 0 is no bound.
+     * Adds [logs]. Above [capacity] the oldest ones are forgotten and leave the list, so a list left open doesn't
+     * grow for as long as the app runs. 0 is no bound.
      */
-    fun push(log: LogData, limit: Int = 0, capacity: Int = 0) {
-        data += log
+    fun push(logs: List<LogData>, capacity: Int = 0) {
+        data += logs
         if (capacity != 0) {
             while (data.size > capacity)
                 data.removeFirst()
         }
-        if (!filter.matches(log))
+        val matching = logs.filter(filter::matches)
+        if (matching.isEmpty())
             return
-        if (limit != 0 && visibleData.size >= limit) {
-            visibleData.removeAt(0)
-            notifyItemRemoved(0)
-            visibleData += log
-            notifyItemInserted(visibleData.size - 1)
-        } else {
-            visibleData += log
-            notifyItemInserted(visibleData.size - 1)
+        visibleData += matching
+        notifyItemRangeInserted(visibleData.size - matching.size, matching.size)
+        val excess = visibleData.size - capacity
+        if (capacity != 0 && excess > 0) {
+            visibleData.subList(0, excess).clear()
+            notifyItemRangeRemoved(0, excess)
         }
+    }
+
+    /** Catches up with [list], the logs there are now, by adding the ones after the last one held. */
+    fun update(list: List<LogData>, capacity: Int = 0) {
+        val last = data.lastOrNull()
+        val known = list.indexOfLast { it === last }
+        if (known == -1)
+            set(list)
+        else
+            push(list.drop(known + 1), capacity)
     }
 
     fun setViewType(viewType: LogItem.ViewType) {

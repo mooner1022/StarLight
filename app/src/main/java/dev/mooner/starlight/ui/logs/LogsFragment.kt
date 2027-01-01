@@ -34,9 +34,6 @@ import dev.mooner.starlight.databinding.FragmentLogsBinding
 import dev.mooner.starlight.logging.LogCollector
 import dev.mooner.starlight.plugincore.Session
 import dev.mooner.starlight.plugincore.config.GlobalConfig
-import dev.mooner.starlight.plugincore.event.EventHandler
-import dev.mooner.starlight.plugincore.event.Events
-import dev.mooner.starlight.plugincore.event.on
 import dev.mooner.starlight.plugincore.logger.LogData
 import dev.mooner.starlight.plugincore.logger.LogType
 import dev.mooner.starlight.ui.common.Sheet
@@ -44,6 +41,7 @@ import dev.mooner.starlight.ui.common.setNoteLook
 import dev.mooner.starlight.ui.common.setSegmentPicked
 import dev.mooner.starlight.ui.common.showSheet
 import dev.mooner.starlight.utils.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
@@ -55,7 +53,6 @@ class LogsFragment : Fragment(), OnClickListener {
     private val binding get() = _binding!!
 
     private var itemAdapter: LogsRecyclerViewAdapter? = null
-    private var lastHash: Int? = null
 
     private var autoScroll  : Boolean = true
     private var types       : List<LogType> = emptyList()
@@ -70,29 +67,6 @@ class LogsFragment : Fragment(), OnClickListener {
         override fun onChanged() = updateEmptyState()
         override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = updateEmptyState()
         override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = updateEmptyState()
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        lifecycleScope.launch {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val logs = LogCollector.logs.toList()
-                logs.takeIf { l -> l.isNotEmpty() && l[0].hashCode() != lastHash }
-                    ?.let { l ->
-                        if (itemAdapter == null)
-                            createAdapter(binding.recyclerViewLogs, l)
-                        else
-                            itemAdapter!!.set(l)
-                    }
-
-                if (autoScroll && logs.isNotEmpty()) {
-                    binding.recyclerViewLogs.post {
-                        binding.recyclerViewLogs.smoothScrollToPosition(logs.size - 1)
-                    }
-                }
-            }
-        }
     }
 
     override fun onCreateView(
@@ -132,10 +106,21 @@ class LogsFragment : Fragment(), OnClickListener {
         updateFilterChip()
         updateEmptyState()
 
-        EventHandler.on(lifecycleScope, ::onLogCreated)
-        setLastHash()
-
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                LogCollector.revision.collect {
+                    showNewLogs()
+                    // The logs of the meantime are shown together.
+                    delay(UPDATE_INTERVAL_MILLIS)
+                }
+            }
+        }
     }
 
     override fun onClick(v: View) {
@@ -145,14 +130,8 @@ class LogsFragment : Fragment(), OnClickListener {
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        setLastHash()
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
-        setLastHash()
         itemAdapter = null
     }
 
@@ -261,11 +240,6 @@ class LogsFragment : Fragment(), OnClickListener {
             stackFromEnd = true
         }
 
-    private fun setLastHash() {
-        if (itemAdapter != null && itemAdapter!!.itemCount != 0)
-            lastHash = itemAdapter?.getItems()?.get(0)?.hashCode()
-    }
-
     private fun saveLogFilterConfig() {
         GlobalConfig.edit {
             category("logs").apply {
@@ -357,25 +331,11 @@ class LogsFragment : Fragment(), OnClickListener {
         }
     }
 
-    private fun onLogCreated(event: Events.Log.Create) {
-        val log = event.log
-        val showInternalLog = GlobalConfig
-            .category("dev_mode_config")
-            .getBoolean("show_internal_log", false)
-
-        if (log.type == LogType.VERBOSE && !showInternalLog) return
-
-        //mAdapter?.pushLog(log, LOGS_MAX_SIZE)
-        // Avoid infinite-loop
-        //println(itemAdapter)
-        if (itemAdapter == null)
-            return
-
-        binding.recyclerViewLogs.post {
-            itemAdapter?.push(log, limit = 100, capacity = LogCollector.bufferSize)
-            if (autoScroll && itemAdapter != null)
-                binding.recyclerViewLogs.scrollToPosition(itemAdapter!!.itemCount - 1)
-        }
+    private fun showNewLogs() {
+        val adapter = itemAdapter ?: return
+        adapter.update(LogCollector.logs, capacity = LogCollector.bufferSize)
+        if (autoScroll)
+            binding.recyclerViewLogs.scrollToPosition(adapter.itemCount - 1)
     }
 
     /** A chip for filtering by a level: a pill with a dot in the level's color, gold once it is picked. */
@@ -409,5 +369,9 @@ class LogsFragment : Fragment(), OnClickListener {
         note.text = message
         note.isVisible = message != null
         setBackgroundResource(if (message == null) SlR.drawable.bg_sl_input else SlR.drawable.bg_sl_input_error)
+    }
+
+    companion object {
+        private const val UPDATE_INTERVAL_MILLIS = 150L
     }
 }
