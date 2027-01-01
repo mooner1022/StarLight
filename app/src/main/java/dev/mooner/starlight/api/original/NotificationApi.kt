@@ -153,7 +153,9 @@ class NotificationApi: Api<NotificationApi.Notification>() {
             val builder = context.buildNotification()
 
             // The one it replaces is gone from the screen, so its callbacks would answer for this one.
-            posted.put(id, this)?.coroutineScope?.cancel()
+            posted.remove(id)?.coroutineScope?.cancel()
+            if (this.builder.onDismissListener != null || this.builder.onClickListener != null)
+                posted[id] = this
             EventHandler.apply {
                 if (this@Notification.builder.onDismissListener != null)
                     on(coroutineScope, ::onDismiss)
@@ -188,7 +190,7 @@ class NotificationApi: Api<NotificationApi.Notification>() {
 
             private const val CHANNEL_ID = "NotificationApiChannel"
 
-            /** The last notification built for each ID. */
+            /** The last notification built for each ID, if it has callbacks. */
             private val posted = ConcurrentHashMap<Int, Notification>()
 
             /**
