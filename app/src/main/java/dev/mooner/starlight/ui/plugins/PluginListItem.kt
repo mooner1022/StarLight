@@ -135,6 +135,7 @@ class PluginListItem(
             icon.load(SlR.drawable.ic_sl_plugins)
         }
 
+        toggle.contentDescription = name
         toggle.setOnCheckedChangeListener(null)
         if (canToggle()) {
             toggle.isChecked = pluginManager.isPluginEnabled(info!!.id)

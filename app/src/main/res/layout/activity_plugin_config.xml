@@ -125,6 +125,7 @@
         android:layout_marginEnd="@dimen/fab_margin"
         android:layout_marginBottom="@dimen/fab_margin"
         android:clickable="true"
+        android:contentDescription="@string/save"
         android:visibility="invisible"
         android:focusable="true"
         app:backgroundTint="@color/sl_gold_primary"

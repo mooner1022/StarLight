@@ -205,6 +205,11 @@
     <string name="editor_unsaved_changes">Unsaved changes</string>
     <string name="editor_replace">Replace</string>
     <string name="editor_goto_line">Go to line</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_indent">Indent</string>
+    <string name="editor_cursor_left">Move cursor left</string>
+    <string name="editor_cursor_right">Move cursor right</string>
     <string name="editor_no_main_script">Unable to locate main script file \'%s\'</string>
     <string name="open_in_editor">Open in editor</string>
 

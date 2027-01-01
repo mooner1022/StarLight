@@ -398,6 +398,7 @@ class ProjectListItem(
         subtitle.text = "${project.getLanguage().name} · ${context.getString(statusRes)}"
         status.backgroundTintList = ColorStateList.valueOf(context.getColor(dotRes))
 
+        toggle.contentDescription = project.info.name
         toggle.setOnCheckedChangeListener(null)
         toggle.isChecked = project.info.isEnabled
         toggle.isEnabled = project.isCompiled

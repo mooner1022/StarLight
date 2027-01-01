@@ -792,6 +792,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         for (key in HOT_KEYS) {
             val textView = TextView(binding.root.context, null, 0, R.style.EditorHotKey).apply {
                 text = key.toString()
+                HOT_KEY_LABELS[key]?.let { contentDescription = getString(it) }
                 setTextColor(textColors)
                 background = hotKeyBackground(fill, outline, accent)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, capHeight)
@@ -833,9 +834,9 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         }
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private fun View.setRepeatingAction(action: () -> Unit) {
         var repeated = false
+        setOnClickListener { action() }
         val repeat = object : Runnable {
             override fun run() {
                 repeated = true
@@ -855,7 +856,7 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
                     view.isPressed = false
                     view.removeCallbacks(repeat)
                     if (!repeated)
-                        action()
+                        view.performClick()
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     view.isPressed = false
@@ -1491,6 +1492,14 @@ class DefaultEditorActivity : CodeEditorActivity(), WebviewCallback {
         private const val DEFAULT_FONT_SIZE = 15
         private val CSS_RGB = "rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)".toRegex()
         private const val REPEATING_HOT_KEYS = "↺↻←→"
+        /** What a screen reader says for the keys whose symbol doesn't. */
+        private val HOT_KEY_LABELS = mapOf(
+            '↺' to R.string.editor_undo,
+            '↻' to R.string.editor_redo,
+            '⇒' to R.string.editor_indent,
+            '←' to R.string.editor_cursor_left,
+            '→' to R.string.editor_cursor_right,
+        )
         private const val HOT_KEY_REPEAT_DELAY = 400L
         private const val HOT_KEY_REPEAT_INTERVAL = 60L
         private const val HOT_KEY_HEIGHT_DP = 28
