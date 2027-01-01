@@ -34,6 +34,9 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
     private val iconSize = resources.getDimension(SlR.dimen.sl_icon_24)
     private val pillHeight = resources.getDimension(SlR.dimen.sl_nav_item_height)
     private val minTouchWidth = resources.getDimension(SlR.dimen.sl_touch_target)
+    /** The narrowest the bar makes the tab while it is idle. */
+    val minWidth = min(minTouchWidth, resources.getDimension(R.dimen.shell_tab_min_width))
+
     private val padIdle = resources.getDimension(R.dimen.shell_tab_pad_idle)
     private val padStart = resources.getDimension(R.dimen.shell_tab_pad_start)
     private val padEnd = resources.getDimension(R.dimen.shell_tab_pad_end)
@@ -56,15 +59,11 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
         typeface = ResourcesCompat.getFont(context, R.font.wantedsans_bold) ?: Typeface.DEFAULT_BOLD
     }
 
-    // The label, cut at the widest the pill lets it be.
-    private val labelText: CharSequence = item.label.let { label ->
-        val widest = resources.getDimension(R.dimen.shell_tab_label_max)
-        if (labelPaint.measureText(label, 0, label.length) > widest)
-            TextUtils.ellipsize(label, labelPaint, widest, TextUtils.TruncateAt.END)
-        else
-            label
-    }
-    private val labelWidth = labelPaint.measureText(labelText, 0, labelText.length)
+    // The label, cut at the widest the pill and the bar let it be.
+    private val labelMax = resources.getDimension(R.dimen.shell_tab_label_max)
+    private var labelRoom = Float.NaN
+    private var labelText: CharSequence = item.label
+    private var labelWidth = 0f
 
     /** How much room the pill has taken, from 0 (idle) to 1 (open). */
     var layoutProgress = 0f
@@ -78,6 +77,7 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
         val size = iconSize.roundToInt()
         icon.setBounds(0, 0, size, size)
         icon.setTint(idleColor)
+        cutLabel(labelMax)
 
         isClickable = true
         isFocusable = true
@@ -97,6 +97,26 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
         invalidate()
     }
 
+    /**
+     * Cuts the label to what an open tab holds in [widest] px, the most that the bar has for one. That is settled
+     * here and not as the tab is drawn: a tab that is still opening is too narrow for its label as well.
+     */
+    fun fitLabel(widest: Float) =
+        cutLabel(min(labelMax, widest - padStart - iconSize - labelGap - padEnd))
+
+    private fun cutLabel(room: Float) {
+        if (room == labelRoom)
+            return
+        labelRoom = room
+        val label = item.label
+        labelText = if (labelPaint.measureText(label, 0, label.length) > room)
+            TextUtils.ellipsize(label, labelPaint, room, TextUtils.TruncateAt.END)
+        else
+            label
+        labelWidth = labelPaint.measureText(labelText, 0, labelText.length)
+        invalidate()
+    }
+
     /** The width of what the tab draws at [progress]: its padding, the icon and the part of the label that has opened. */
     fun contentWidth(progress: Float = layoutProgress): Float =
         lerp(padIdle, padStart, progress) + iconSize + lerp(padIdle, padEnd, progress) +
@@ -108,7 +128,7 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
 
     /** How much narrower than [preferredWidth] an idle tab can be squeezed to, in px. */
     fun squeezableWidth(): Float =
-        max(0f, minTouchWidth - resources.getDimension(R.dimen.shell_tab_min_width)) * (1f - layoutProgress)
+        (minTouchWidth - minWidth) * (1f - layoutProgress)
 
     override fun setPressed(pressed: Boolean) {
         super.setPressed(pressed)
@@ -160,17 +180,13 @@ internal class BottomNavTab(context: Context, val item: NavItem) : View(context)
         val room = labelRight - labelLeft
         if (room <= 0.5f)
             return
-        val text = if (progress > 0.99f && room < labelWidth - 0.5f)
-            TextUtils.ellipsize(labelText, labelPaint, room, TextUtils.TruncateAt.END)
-        else
-            labelText
         labelPaint.color = activeColor
         labelPaint.alpha = (fade * 255f).roundToInt()
         val metrics = labelPaint.fontMetrics
         val baseline = centerY - (metrics.ascent + metrics.descent) / 2f
         val savedLabel = canvas.save()
         canvas.clipRect(labelLeft, 0f, labelRight, viewHeight)
-        canvas.drawText(text, 0, text.length, labelLeft + (progress - 1f) * labelShift, baseline, labelPaint)
+        canvas.drawText(labelText, 0, labelText.length, labelLeft + (progress - 1f) * labelShift, baseline, labelPaint)
         canvas.restoreToCount(savedLabel)
     }
 }

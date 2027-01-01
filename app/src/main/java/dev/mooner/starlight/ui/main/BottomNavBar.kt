@@ -120,7 +120,15 @@ class BottomNavBar @JvmOverloads constructor(
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        fitLabels()
         layoutTabs()
+    }
+
+    /** Cuts the labels to what the bar has for an open tab: all that is left by the others at their narrowest. */
+    private fun fitLabels() {
+        val spare = width - paddingLeft - paddingRight - tabs.sumOf { it.minWidth.toDouble() }.toFloat()
+        for (tab in tabs)
+            tab.fitLabel(spare + tab.minWidth)
     }
 
     override fun onDetachedFromWindow() {
