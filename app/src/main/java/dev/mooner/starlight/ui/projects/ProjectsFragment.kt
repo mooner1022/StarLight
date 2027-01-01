@@ -15,6 +15,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.getSystemService
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -134,6 +135,12 @@ class ProjectsFragment : Fragment(), View.OnClickListener {
                 showNewProject()
         }
         return binding.root
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // The text typed comes back on its own and filters the list again, so its bar has to show.
+        binding.searchBar.isVisible = binding.searchInput.text.isNotEmpty()
     }
 
     override fun onClick(view: View) {

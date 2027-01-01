@@ -21,6 +21,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -158,6 +159,12 @@ class PluginsFragment : Fragment(), View.OnClickListener, PluginListItem.Callbac
                 }
             }
         }
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // The text typed comes back on its own and filters the list again, so its bar has to show.
+        binding.searchBar.isVisible = binding.searchInput.text.isNotEmpty()
     }
 
     override fun onResume() {
