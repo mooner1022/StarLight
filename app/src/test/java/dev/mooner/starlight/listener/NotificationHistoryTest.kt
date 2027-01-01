@@ -60,6 +60,29 @@ class NotificationHistoryTest {
     }
 
     @Test
+    fun `a text KakaoTalk puts in place of a message's is no edit, and the message keeps its own`() {
+        val hidden = Entry(2, "hidden", isStandIn = true)
+        post(1, entries(1, 2))
+        val change = post(2, entries(1) + hidden)
+        assertTrue(change.edited.isEmpty())
+        assertTrue("not one that just came", change.isOld(2))
+        assertTrue("shown again", post(3, entries(1, 2)).edited.isEmpty())
+
+        post(4, entries(1) + hidden)
+        val edit = post(5, entries(1) + Entry(2, "changed")).edited.single()
+        assertEquals("text 2" to "changed", edit.before.text to edit.after.text)
+
+        post(6, entries(1) + hidden)
+        assertEquals("changed", post(7, entries(1)).deleted.single().text)
+    }
+
+    @Test
+    fun `a message first seen hidden isn't edited when its text shows`() {
+        post(1, listOf(Entry(1, "hidden", isStandIn = true)))
+        assertTrue(post(2, entries(1)).edited.isEmpty())
+    }
+
+    @Test
     fun `the oldest that make room in a full notification aren't deleted`() {
         val first = LongArray(25) { it + 1L }
         post(1, entries(*first))

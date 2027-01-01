@@ -21,19 +21,26 @@ internal class NotificationHistory {
         val text     : String,
         val sender   : String = "",
         val isComment: Boolean = false,
+        /** Whether [text] is KakaoTalk's, in place of the message's own: one its Safebot hid, or whose new text isn't known yet. */
+        val isStandIn: Boolean = false,
     )
 
     data class Edit(val before: Entry, val after: Entry)
 
-    /** What a notification posted again says of the messages it held before: [deleted] and [edited], the oldest first. */
-    class Change(val deleted: List<Entry>, val edited: List<Edit>, private val before: Set<Long>) {
+    /**
+     * What a notification posted again says of the messages it held before: [deleted] and [edited], the oldest first.
+     *
+     * @param changed The messages it held before, if there was any change to them, one [edited] doesn't tell included.
+     */
+    class Change(val deleted: List<Entry>, val edited: List<Edit>, private val changed: Set<Long>) {
 
         /** Whether [chatLogId] was there before a change to the notification's messages: not a message that just came. */
         fun isOld(chatLogId: Long): Boolean =
-            (deleted.isNotEmpty() || edited.isNotEmpty()) && chatLogId in before
+            chatLogId in changed
     }
 
-    private class Shown(val postTime: Long, val entries: List<Entry>)
+    /** @property known The messages with the last text of their own, by ID: one that has only had a stand-in isn't in it. */
+    private class Shown(val postTime: Long, val entries: List<Entry>, val known: Map<Long, Entry>)
 
     private val shown = HashMap<String, Shown>()
 
@@ -48,10 +55,11 @@ internal class NotificationHistory {
         // Noted out of order, as when the listener read the shown notifications while this one was on its way.
         if (before != null && postTime < before.postTime)
             return NOTHING
+        val known = known(entries, before)
         if (entries.isEmpty())
             shown.remove(key)
         else
-            shown[key] = Shown(postTime, entries)
+            shown[key] = Shown(postTime, entries, known)
         if (before == null)
             return NOTHING
 
@@ -60,22 +68,33 @@ internal class NotificationHistory {
         // None is left: a new notification, not the old one with messages gone.
         if (firstKept < 0)
             return NOTHING
+        val deleted = before.entries.filterIndexed { index, entry ->
+            entry.chatLogId !in now && !(isFull && index < firstKept)
+        }
+        val hasNewText = before.entries.any { entry -> now[entry.chatLogId].let { it != null && it.text != entry.text } }
         return Change(
-            deleted = before.entries.filterIndexed { index, entry ->
-                entry.chatLogId !in now && !(isFull && index < firstKept)
+            deleted = deleted.map { before.known[it.chatLogId] ?: it },
+            edited = before.known.values.mapNotNull { entry ->
+                known[entry.chatLogId]?.takeIf { it.text != entry.text }?.let { Edit(entry, it) }
             },
-            edited = before.entries.mapNotNull { entry ->
-                now[entry.chatLogId]?.takeIf { it.text != entry.text }?.let { Edit(entry, it) }
-            },
-            before = before.entries.mapTo(hashSetOf()) { it.chatLogId },
+            changed = if (deleted.isNotEmpty() || hasNewText)
+                before.entries.mapTo(hashSetOf()) { it.chatLogId }
+            else
+                emptySet(),
         )
     }
+
+    /** What is known of [entries]: of one that a stand-in hides now, what was known [before]. */
+    private fun known(entries: List<Entry>, before: Shown? = null): Map<Long, Entry> =
+        entries
+            .mapNotNull { if (it.isStandIn) before?.known?.get(it.chatLogId) else it }
+            .associateBy { it.chatLogId }
 
     /** Notes a notification that was already shown when the listener started, unless a post of it came in since. */
     @Synchronized
     fun restore(key: String, postTime: Long, entries: List<Entry>) {
         if (entries.isNotEmpty())
-            shown.putIfAbsent(key, Shown(postTime, entries))
+            shown.putIfAbsent(key, Shown(postTime, entries, known(entries)))
     }
 
     /** The notification [key] is gone. Returns how many messages it held, `0` when that isn't known. */

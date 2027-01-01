@@ -135,6 +135,11 @@ internal class NotificationMessage(private val bundle: Bundle) {
             else
                 KakaoText.unmark(text, isComment, KakaoText.of(context))
 
+        /** Whether [text], a message's in a notification of [packageName], is KakaoTalk's rather than the message's own. */
+        fun isStandIn(context: Context, packageName: String, text: String, isComment: Boolean): Boolean =
+            packageName == PACKAGE_KAKAO_TALK &&
+                KakaoText.isStandIn(unmark(context, packageName, text, isComment).text, KakaoText.of(context))
+
         @Suppress("DEPRECATION")
         private inline fun <reified T> Bundle.parcelable(key: String): T? =
             get(key) as? T

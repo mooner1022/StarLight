@@ -436,8 +436,10 @@ class NotificationListener: NotificationListenerService() {
             .filter { it.chatLogId != MessageDeduper.NO_ID }
             .map {
                 val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) it.sender else null
+                val isComment = it.isComment(packageName)
                 NotificationHistory.Entry(
-                    it.chatLogId, it.text, sender?.name?.toString().orEmpty(), it.isComment(packageName)
+                    it.chatLogId, it.text, sender?.name?.toString().orEmpty(), isComment,
+                    isStandIn = NotificationMessage.isStandIn(applicationContext, packageName, it.text, isComment)
                 )
             }
 
@@ -458,11 +460,6 @@ class NotificationListener: NotificationListenerService() {
         for (entry in change.deleted)
             fireDeleted(DeletedMessage(textOf(entry), entry.sender, room, sbn.packageName, entry.chatLogId))
         for ((before, after) in change.edited) {
-            val message = textOf(after)
-            if (KakaoText.isStandIn(message, KakaoText.of(applicationContext))) {
-                LOG.debug { "KakaoTalk hid the text of message ${after.chatLogId}: not an edit" }
-                continue
-            }
             // KakaoTalk gives a message its sender from Android 9 on, and holds no messages to edit before that.
             val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
                 NotificationMessage.of(sbn.notification.extras).lastOrNull { it.chatLogId == after.chatLogId }?.loadSender(applicationContext)
@@ -472,7 +469,7 @@ class NotificationListener: NotificationListenerService() {
                 LOG.debug { "Message ${after.chatLogId} was edited, but its notification doesn't say who sent it" }
                 continue
             }
-            val edited = EditedMessage(message, textOf(before), sender, room, sbn.packageName, after.chatLogId)
+            val edited = EditedMessage(textOf(after), textOf(before), sender, room, sbn.packageName, after.chatLogId)
             Session.projectManager.fireEvent<ProjectOnMessageEditEvent>(edited, onFailure = ::logEventFailure)
         }
     }
